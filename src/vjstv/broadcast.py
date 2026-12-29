@@ -118,8 +118,10 @@ class Scheduler:
             state.observed = Observation.UNKNOWN
         elif not advanced_frames:
             state.observed = Observation.DEGRADED
-        elif state.applied_revision is not None:
+        elif state.applied_revision is not None and state.applied_revision == state.desired_revision:
             state.observed = Observation.LIVE
+        elif state.applied_revision is not None:
+            state.observed = Observation.DEGRADED
         else:
             state.observed = Observation.STARTING
         return state.observed
