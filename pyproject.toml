@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=75,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vjstv-intelligence"
+version = "0.1.0"
+description = "Offline-first, evidence-grounded VJs TV engineering intelligence"
+requires-python = ">=3.12,<3.15"
+dependencies = []
+
+[project.scripts]
+vjstv = "vjstv.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
