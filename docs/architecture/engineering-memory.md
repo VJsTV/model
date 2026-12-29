@@ -1,0 +1,7 @@
+# Engineering memory prototype (issue #11)
+
+The append-only SQLite API stores synthetic reviewed claims, decisions and repair records. Evidence is pinned by ID, revision and SHA-256 of exact text; only a literal quotation from at least one approved source is accepted. An operator-provided evidence authorization and reviewer authorization policy is checked on insertion and recall. Expired records, revoked sources, changed text or revisions, failed repairs and conflicting un-superseded statements are excluded. Supersession is same scope and kind, transactional, and cannot revive an earlier record when the replacement expires.
+
+Use only sanitized synthetic examples; a path is private local storage, not a Git artifact. The current API is an extractive prototype, not proof of factual correctness, independent reviewer identity, or a full repair ledger. Production-grade persistent withdrawal/tombstone authority independent of backup restoration, authenticated review records, typed symptom/cause/expected behavior fields, test receipts, and protected storage remain necessary. The caller must enforce genuine authorization and keep the evidence index and review authority current; a restored obsolete authorization database cannot establish valid rights. No private research is imported.
+
+Run make check and make demo. Tests cover current evidence, revisions, digest mismatches, replay, conflicts, failed repair, expiry, supersession, and restored memory under a revoked grant.
