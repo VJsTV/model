@@ -56,6 +56,10 @@ class BroadcastTests(unittest.TestCase):
         sim=self.simulator();sim.tick("ch1",self.now);sim.acknowledge("ch1",self.now,True,True)
         self.assertEqual(sim.tick("ch1",self.now),"ALREADY_APPLIED")
         self.assertEqual(sim.channels["ch1"].observed,Observation.LIVE)
+    def test_stale_applied_revision_not_live(self):
+        sim=self.simulator();sim.tick("ch1",self.now);sim.acknowledge("ch1",self.now,True,True)
+        sim.stage(Schedule("r2",(self.slot(),self.slot("ch2"),self.slot("ch3"))))
+        self.assertEqual(sim.observe("ch1",True,True),Observation.DEGRADED)
     def test_ack_without_apply_rejected(self):
         with self.assertRaises(ContractError): self.simulator().acknowledge("ch1",self.now,True,True)
     def test_naive_schedule_rejected(self):
