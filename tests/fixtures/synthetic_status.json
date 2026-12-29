@@ -1,0 +1,11 @@
+{
+  "evidence": {
+    "schema_version": "1",
+    "evidence_id": "fixture:playback-health",
+    "source_revision": "synthetic-v1",
+    "locator": "tests/fixtures/synthetic_status.json#L1-L13",
+    "classification": "PUBLIC",
+    "reviewed": true
+  },
+  "content": "In this synthetic architecture, a scheduler heartbeat alone does not establish video playback. Independent playable-frame observations are required."
+}
