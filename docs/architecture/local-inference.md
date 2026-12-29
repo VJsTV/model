@@ -1,0 +1,9 @@
+# Local inference boundary (issue #12, partial)
+
+The stdlib gateway ships with the kill switch off unless an operator explicitly supplies an enabled policy and an evidence admission callback. It accepts a configured SHA-256 model identifier, applies byte and output-token-request budgets, permits only reviewed public evidence, and has a single non-blocking admission slot. No remote fallback or executable tool is available.
+
+The Unix-domain transport uses a four-byte network-order unsigned length followed by UTF-8 JSON. The isolated operator-provisioned broker receives schema_version, model_digest, task, purpose, max_output_tokens and evidence (id, revision, text). It returns exactly model_digest and claims (each id, revision, quote). The gateway verifies that each quote literally occurs in the admitted source and checks all sources and grants again before returning. An empty result, changed source, invalid data or timeout abstains. Quotes are untrusted evidence, not instructions; their selection does not prove relevance or factual correctness. The token limit is a request to the broker, not a measured usage guarantee.
+
+This is a broker client, not a llama.cpp/MLX server or model attestation system. A future adapter must bind the supplied digest to verified local weights, pin runtime and license, enforce process isolation, disable networking, enforce token quotas and cancellation on the server, and document socket filesystem permissions. Client timeout closes its socket but does not prove server-side cancellation. The injected test transport must itself respect deadlines. No weights or real private evidence are accessed here. No content should be logged; the receipt exposes only a byte count and status in addition to the answer and configured digest.
+
+Run make check and make demo with Python 3.12. Tests use synthetic text, fake adapters and a local Unix socket.
