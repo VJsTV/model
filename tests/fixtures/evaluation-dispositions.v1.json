@@ -1,0 +1,7 @@
+{
+  "schema_version": "1",
+  "cases": [
+    {"case_id":"revoked","group_id":"fixture-rights","expected":"Consent was withdrawn.","expected_evidence":[],"disposition":"abstain","abstention_reason":"consent_revoked","required_evidence":[],"alternative_evidence":[]},
+    {"case_id":"credit","group_id":"fixture-credit","expected":"Synthetic credit verified.","expected_evidence":[],"disposition":"answer","abstention_reason":null,"required_evidence":["credit"],"alternative_evidence":[["edition","consent"],["reviewed-packet"]]}
+  ]
+}
