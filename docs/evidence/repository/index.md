@@ -12,7 +12,7 @@ apply the source owner’s storage and deletion policy.
 2. Call `ingest(snapshot, read)` with an offline reader bound to the reviewed revision. Classification skips
    generated, private, audit, unsupported, binary-extension, oversized and non-regular entries before the
    reader can open them. For selected entries, verify the expected byte length and digest and admit UTF-8 text.
-3. Query `find` by literal phrase, path or exact symbol. Use `graph` and `impact` to inspect static ownership
+3. Query `find` by literal phrase, path, exact symbol, blob digest or a path with an inclusive line interval. Use `graph` and `impact` to inspect static ownership
    and dependencies. `cite` resolves an evidence ID to its exact excerpt and
    [v1 citation](../../../src/vjstv/schemas/v1/repository-citation.schema.json).
    `lookup` returns the existing evidence contract for the memory and retrieval lanes.

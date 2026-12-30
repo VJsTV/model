@@ -11,7 +11,7 @@ from ..contracts import EvidenceRef, Visibility, opaque_id
 from ..index import literal_fts_phrase
 from .graph import Edge, Node, build_graph
 from .snapshot import (
-    REPOSITORY, REVISION, ManifestEntry, RepositorySnapshot, require_match, sha256, source_language,
+    DIGEST, REPOSITORY, REVISION, ManifestEntry, RepositorySnapshot, require_match, sha256, source_language,
 )
 from .source import Reference, analyze, chunks
 
@@ -203,8 +203,9 @@ class RepositoryIndex:
         return hits
 
     def find(self, query: str = "", *, path: str | None = None, symbol: str | None = None,
+             blob_digest: str | None = None, lines: tuple[int, int] | None = None,
              revision: str | None = None, limit: int = 10) -> tuple[SourceHit, ...]:
-        """Find a literal phrase, path or symbol. An explicit revision selects history."""
+        """Find excerpts by phrase or source coordinates. Explicit revisions select history."""
         if (not isinstance(query, str) or len(query) > 256 or "\0" in query
                 or type(limit) is not int or not 1 <= limit <= 100):
             raise ValueError("invalid source query")
@@ -221,7 +222,13 @@ class RepositoryIndex:
                 return ()
         if symbol is not None and (not isinstance(symbol, str) or len(symbol) > 180):
             raise ValueError("invalid source symbol")
-        if not query.strip() and path is None and not symbol:
+        if blob_digest is not None:
+            require_match(DIGEST, blob_digest, "invalid search blob digest")
+        if lines is not None and (path is None or not isinstance(lines, tuple) or len(lines) != 2
+                                  or any(type(line) is not int for line in lines)
+                                  or not 1 <= lines[0] <= lines[1] <= 999999999):
+            raise ValueError("a line interval requires a path and positive ordered endpoints")
+        if not query.strip() and path is None and not symbol and blob_digest is None:
             return ()
         sql = _ROWS
         params = [self.repository, revision]
@@ -234,6 +241,12 @@ class RepositoryIndex:
         if symbol is not None:
             sql += " AND u.symbol=?"
             params.append(symbol)
+        if blob_digest is not None:
+            sql += " AND b.digest=?"
+            params.append(blob_digest)
+        if lines is not None:
+            sql += " AND u.last>=? AND u.first<=?"
+            params.extend(lines)
         if query.strip():
             sql += " AND repo_fts MATCH ?"
             params.append(literal_fts_phrase(query))

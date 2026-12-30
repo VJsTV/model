@@ -60,6 +60,11 @@ class RepositoryIndexTests(unittest.TestCase):
         self.assertEqual(hit.text.encode(), b"".join(blob.splitlines(keepends=True)[1:5]))
         self.assertEqual(hit.citation.blob_digest, sha256(blob))
         self.assertEqual(hit.citation.revision, self.first)
+        self.assertIn(hit, self.index.find(path=hit.citation.path, blob_digest=sha256(blob), lines=(4, 4)))
+        self.assertFalse(self.index.find(path=hit.citation.path, symbol=hit.citation.symbol, lines=(6, 6)))
+        self.assertIn(hit, self.index.find(blob_digest=sha256(blob)))
+        with self.assertRaises(ValueError):
+            self.index.find(lines=(4, 4))
         self.assertEqual(self.index.lookup(hit.citation.evidence_id), (hit.citation.as_evidence(), hit.text))
         self.assertTrue(all(edge.citation.revision == self.first for edge in self.index.graph()))
         guard_edges = self.index.impact(Node("file", "worker/guards.js"))
