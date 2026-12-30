@@ -4,7 +4,7 @@ import unittest
 
 from vjstv.broadcast_security import (
     Action, AuthenticatedPeer, CredentialInventory, CredentialKind, CredentialMetadata,
-    CredentialState, MachinePolicy, MachineScope, RotationAttestation, RotationRecord,
+    CredentialState, MachinePolicy, MachineScope, ResidualDisposition, RotationAttestation, RotationRecord,
     RotationStatus, RotationStep, SecurityEvent, WorkloadBoundary, Zone, classify_event,
     isolation_violations, verify_rotation,
 )
@@ -58,7 +58,8 @@ class BroadcastSecurityTests(unittest.TestCase):
             replace(revocation, step=RotationStep.CONFIGURATION_VERIFIED, evidence_id="e-configured",
                     actor="fixture-reviewer", observed_at=NOW - timedelta(minutes=10)),
             replace(revocation, step=RotationStep.RESIDUAL_COPIES_REVIEWED, evidence_id="e-reviewed",
-                    actor="fixture-reviewer", observed_at=NOW - timedelta(minutes=5)),
+                    actor="fixture-reviewer", observed_at=NOW - timedelta(minutes=5),
+                    residual_disposition=ResidualDisposition.CONTAINED),
         )
         trusted = frozenset(attestations)
 
@@ -74,6 +75,11 @@ class BroadcastSecurityTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             RotationRecord.parse({**complete.to_wire(), "raw_log": "synthetic-placeholder"})
         self.assertIs(check(replace(complete, exposure_started_at=None)), RotationStatus.ROTATED)
+        residual_open = attestations[:3] + (replace(attestations[3], residual_disposition=ResidualDisposition.OPEN),)
+        self.assertIs(verify_rotation(replace(complete, attestations=residual_open), inventory,
+                                      reviewers=frozenset({"fixture-reviewer"}),
+                                      verify_attestation=frozenset(residual_open).__contains__, now=NOW),
+                      RotationStatus.ROTATED)
         self.assertIs(check(replace(complete, attestations=attestations[:3] + (
             replace(attestations[3], actor="fixture-owner"),
         ))), RotationStatus.ROTATED)

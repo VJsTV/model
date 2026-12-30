@@ -122,6 +122,11 @@ class RotationStep(StrEnum):
     RESIDUAL_COPIES_REVIEWED = "residual_copies_reviewed"
 
 
+class ResidualDisposition(StrEnum):
+    OPEN = "open"
+    CONTAINED = "contained"
+
+
 @dataclass(frozen=True, slots=True)
 class RotationAttestation:
     old_id: str
@@ -130,6 +135,7 @@ class RotationAttestation:
     actor: str
     evidence_id: str
     observed_at: datetime
+    residual_disposition: ResidualDisposition | None = None
 
     def __post_init__(self) -> None:
         for value in (self.old_id, self.replacement_id, self.actor, self.evidence_id):
@@ -137,6 +143,11 @@ class RotationAttestation:
         require_instant(self.observed_at)
         if self.old_id == self.replacement_id or not isinstance(self.step, RotationStep):
             raise ContractError("invalid rotation attestation")
+        if self.step is RotationStep.RESIDUAL_COPIES_REVIEWED:
+            if not isinstance(self.residual_disposition, ResidualDisposition):
+                raise ContractError("residual review requires a disposition")
+        elif self.residual_disposition is not None:
+            raise ContractError("unexpected residual disposition")
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,12 +202,13 @@ class RotationRecord:
         try:
             for item in proofs:
                 if not isinstance(item, Mapping) or item.keys() != {
-                    "old_id", "replacement_id", "step", "actor", "evidence_id", "observed_at",
+                    "old_id", "replacement_id", "step", "actor", "evidence_id", "observed_at", "residual_disposition",
                 }:
                     raise ContractError("invalid rotation attestation fields")
                 attestations.append(RotationAttestation(
                     item["old_id"], item["replacement_id"], RotationStep(item["step"]), item["actor"],
                     item["evidence_id"], datetime.fromisoformat(item["observed_at"]),
+                    ResidualDisposition(item["residual_disposition"]) if item["residual_disposition"] is not None else None,
                 ))
             start = raw["exposure_started_at"]
             end = raw["exposure_ended_at"]
@@ -233,7 +245,7 @@ def verify_rotation(record: RotationRecord, inventory: CredentialInventory, *,
         )
         if eligible:
             try:
-                if verify_attestation(item) is True:
+                if (verify_attestation(item) is True and item.residual_disposition is not ResidualDisposition.OPEN):
                     accepted[item.step] = item.observed_at
             except Exception:
                 return RotationStatus.UNVERIFIED

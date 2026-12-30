@@ -22,15 +22,19 @@
     "attestation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["old_id", "replacement_id", "step", "actor", "evidence_id", "observed_at"],
+      "required": ["old_id", "replacement_id", "step", "actor", "evidence_id", "observed_at", "residual_disposition"],
       "properties": {
         "old_id": {"$ref": "#/$defs/label"},
         "replacement_id": {"$ref": "#/$defs/label"},
         "step": {"enum": ["revoked", "replacement_installed", "configuration_verified", "residual_copies_reviewed"]},
         "actor": {"$ref": "#/$defs/label"},
         "evidence_id": {"$ref": "#/$defs/label"},
-        "observed_at": {"type": "string", "format": "date-time"}
-      }
+        "observed_at": {"type": "string", "format": "date-time"},
+        "residual_disposition": {"enum": [null, "open", "contained"]}
+      },
+      "if": {"properties": {"step": {"const": "residual_copies_reviewed"}}},
+      "then": {"properties": {"residual_disposition": {"enum": ["open", "contained"]}}},
+      "else": {"properties": {"residual_disposition": {"type": "null"}}}
     }
   }
 }

@@ -12,7 +12,7 @@ exports counts by class and state. [Credential metadata schema](credential-metad
 | --- | --- |
 | Unverified | Assigned at intake. A redacted line, removed text or replacement alone leaves revocation unverified |
 | Rotated | Current inventory marks the old credential revoked and the replacement active for the same scope. The custodian supplies authenticated evidence for both actions |
-| Cleared | An approved reviewer other than the custodian verifies the installed configuration and residual copy disposition. The known exposure window closes by verified revocation |
+| Cleared | An approved reviewer other than the custodian verifies the installed configuration and attests that residual copies are contained. The known exposure window closes by verified revocation |
 
 ## Procedure
 
