@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json",
+  "title": "repository-citation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "repository",
+    "revision",
+    "path",
+    "blob_digest",
+    "language",
+    "kind",
+    "symbol",
+    "first_line",
+    "last_line"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^repo:[0-9a-f]{64}$"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}/[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._/-]{1,320}$"
+    },
+    "blob_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "language": {
+      "enum": [
+        "python",
+        "ruby",
+        "javascript",
+        "yaml",
+        "json",
+        "liquid",
+        "documentation",
+        "owners"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "symbol",
+        "route",
+        "key",
+        "front_matter",
+        "reference",
+        "text"
+      ]
+    },
+    "symbol": {
+      "type": "string"
+    },
+    "first_line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "last_line": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}
