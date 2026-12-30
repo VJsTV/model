@@ -9,7 +9,7 @@ from pathlib import Path
 import sqlite3
 
 from .broadcast_security import (
-    Action, AuthenticatedPeer, CredentialKind, MachinePolicy, SecurityEvent, Zone, require_instant,
+    Action, AuthenticatedPeer, CredentialKind, CredentialState, MachinePolicy, SecurityEvent, Zone, require_instant,
 )
 from .contracts import ContractError, opaque_id
 from .release_policy import MAX_REVISION, ReleaseManifestV2, SignatureVerifier, require_digest, signature_valid
@@ -206,7 +206,9 @@ class ReleaseGate:
         if (candidate.signer_id != rules.signer_id or signer is None or not signer.active_at(now)
                 or signer.kind is not CredentialKind.RELEASE_SIGNING or signer.zone is not Zone.RELEASE_APPROVAL
                 or signer.issued_at > candidate.issued_at):
-            return GateDecision(False, "signer_unavailable", SecurityEvent.CREDENTIAL_REVOKED)
+            event = (SecurityEvent.CREDENTIAL_REVOKED if signer and signer.state is CredentialState.REVOKED
+                     else SecurityEvent.INVALID_RELEASE)
+            return GateDecision(False, "signer_unavailable", event)
         return None
 
     def _check(self, candidate: ReleaseManifestV2, signature: bytes, rules: ReleaseRules,
@@ -301,7 +303,7 @@ class ReleaseGate:
         _revision(revision)
         require_digest(manifest_digest)
         require_instant(now)
-        if not machines.permits(peer, Action.STAGE_RELEASE, self.channel, now):
+        if not machines.permits(peer, Action.AUTHORIZE_ACTIVATION, self.channel, now):
             return GateDecision(False, "activation_not_authorized", SecurityEvent.UNAUTHORIZED_OPERATION)
         with self._transaction():
             latest = self._latest()
@@ -326,6 +328,8 @@ class ReleaseGate:
                           installer: AuthenticatedPeer, observer: AuthenticatedPeer, machines: MachinePolicy,
                           rules: ReleaseRules, now: datetime) -> GateDecision:
         require_instant(now)
+        if type(installation) is not InstallationEvidence or type(playback) is not PlaybackEvidence:
+            return GateDecision(False, "independent_evidence_missing", SecurityEvent.VERIFICATION_UNAVAILABLE)
         if (not machines.permits(installer, Action.ATTEST_INSTALLATION, self.channel, now)
                 or not machines.permits(observer, Action.ATTEST_PLAYBACK, self.channel, now)
                 or installer.principal == observer.principal):

@@ -27,7 +27,7 @@ a closed environment and no shell. The published fixture consists of a synthetic
 public key, a detached signature and the signed payload. The private key remains
 outside the repository and outside the gate.
 
-The host supplies authenticated peer claims, current credential metadata and a
+The host supplies authenticated peer claims, a trusted clock, current credential metadata and a
 current owner-approved `ReleaseRules` snapshot. The rules bind the approved
 artifact pair, rights revision, signer, target and epoch. The owner independently
 reviews candidate artifacts and permission state before supplying this snapshot.
@@ -37,7 +37,7 @@ An untrusted machine request cannot supply the trusted policy or identity.
 | Transition | Required evidence |
 | --- | --- |
 | Stage | Authenticated host supervisor, current policy, exact approved artifact pair, valid signature and higher revision. An owner-scoped machine request is required for rollback staging |
-| Authorize activation | Current host authorization, exact manifest digest, active stage and current signing and rights policy. The ledger consumes this authorization once |
+| Authorize activation | Separate host activation scope, exact manifest digest, active stage and current signing and rights policy. The ledger consumes this authorization once |
 | Verify | Authentic installation and playback witnesses, distinct from each other and the staging/activation actors. Both bind to the exact release, installation precedes the fresh player observation, and frames advance |
 | Recover | Latest candidate failed or lost approval. Stage a newly signed higher revision for the most recent previously verified artifact pair still explicitly approved by current rules |
 
@@ -46,7 +46,8 @@ installation mismatch or a verified frozen frame counter records a failure.
 Missing, mismatched, replayed and stale receipts leave verification blocked.
 A scheduler tick or scheduler acknowledgment carries no installation or playback
 verification authority. Ledger receipts retain expected and observed artifact
-hashes, timestamps, role identities and rollback lineage for owner review.
+hashes, timestamps, role identities and rollback lineage for owner review. The
+owner's evidence store uses the [v1 ledger receipt schema](broadcast/release-evidence.v1.schema.json).
 
 ## Replay defense and recovery
 

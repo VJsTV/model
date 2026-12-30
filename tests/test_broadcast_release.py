@@ -58,7 +58,8 @@ class ReleaseGateTests(unittest.TestCase):
             credential("scheduler-a", Zone.SCHEDULER),
         ]
         self.scopes = [MachineScope(key, action, "ch1") for key, action in (
-            ("host-a", Action.STAGE_RELEASE), ("owner-a", Action.STAGE_ROLLBACK),
+            ("host-a", Action.STAGE_RELEASE), ("host-a", Action.AUTHORIZE_ACTIVATION),
+            ("owner-a", Action.STAGE_ROLLBACK),
             ("install-a", Action.ATTEST_INSTALLATION), ("play-a", Action.ATTEST_PLAYBACK),
             ("scheduler-a", Action.REQUEST_CHANNEL_APPLY),
         )]
@@ -137,9 +138,15 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertTrue(self.stage(release).allowed)
         self.assertIsNone(self.gate.last_verified_revision())
         self.assertEqual(self.verify(release).code, "evidence_binding_mismatch")
+        stage_only = MachinePolicy(self.machines.inventory, [MachineScope("host-a", Action.STAGE_RELEASE, "ch1")])
+        self.assertEqual(self.activate(release, machines=stage_only).code, "activation_not_authorized")
         self.assertTrue(self.activate(release).allowed)
         self.assertEqual(self.activate(release).code, "no_matching_staged_release")
         self.assertIsNone(self.gate.last_verified_revision())
+        self.assertEqual(self.gate.verify_deployment(
+            None, None, installer=peer("install-a"), observer=peer("play-a"),
+            machines=self.machines, rules=self.rules, now=LATER,
+        ).code, "independent_evidence_missing")
         self.assertEqual(self.verify(release, observer=peer("install-a")).code, "independent_observers_required")
         self.assertEqual(self.verify(release, observer=peer("play-a", principal="install-a"),
                                      machines=self.policy(shared_playback_identity=True)).code,
@@ -152,6 +159,15 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertEqual(receipt["frames_after"], 20)
         self.assertNotIn("signature", receipt)
         self.assertEqual(self.gate.last_verified_revision(), 1)
+
+    def test_signed_epoch_advance_does_not_reset_revision_and_old_policy_cannot_stage(self):
+        first = candidate(3)
+        self.assertTrue(self.stage(first).allowed)
+        advance = replace(self.rules, epoch=2)
+        self.assertEqual(self.stage(candidate(1, epoch=2), rules=advance).code, "release_replay")
+        self.assertTrue(self.stage(candidate(4, epoch=2), rules=advance).allowed)
+        self.assertEqual(self.gate.evidence_record(3)["failure"], "approval_invalidated_or_expired")
+        self.assertEqual(self.stage(candidate(5)).code, "release_replay")
 
     def test_revocation_after_staging_blocks_activation_and_verification(self):
         release = candidate()
