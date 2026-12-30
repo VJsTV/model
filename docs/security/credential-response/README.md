@@ -30,6 +30,7 @@ exports counts by class and state. [Credential metadata schema](credential-metad
    remaining copies or unknown exposure as open. The public runbook supports
    broadcast, deployment, GitHub, mail and billing credential classes.
 
+Store `RotationRecord.to_wire()` output using the [v1 rotation record schema](rotation-record.v1.schema.json).
 Use a current inventory and an owner-supplied `verify_attestation` implementation
 that binds the complete typed attestation to a trusted record. The examples use
 synthetic receipts. Live clearance requires the owner's provider evidence and an

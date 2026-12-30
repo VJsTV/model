@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 import re
@@ -166,6 +166,46 @@ class RotationRecord:
                 and self.exposure_started_at > self.exposure_ended_at):
             raise ContractError("invalid exposure window")
 
+    def to_wire(self) -> dict:
+        """Serialize metadata for the restricted owner incident store."""
+        body = asdict(self)
+        for key in ("reported_at", "exposure_started_at", "exposure_ended_at"):
+            value = body[key]
+            body[key] = value.isoformat() if value is not None else None
+        body["attestations"] = [
+            {**item, "observed_at": item["observed_at"].isoformat()} for item in body["attestations"]
+        ]
+        return {"schema_version": "1", **body}
+
+    @classmethod
+    def parse(cls, raw: Mapping) -> RotationRecord:
+        if (not isinstance(raw, Mapping) or raw.keys() != {
+            "schema_version", "old_id", "replacement_id", "reported_at", "attestations",
+            "exposure_started_at", "exposure_ended_at", "historical_text_removed",
+        } or raw["schema_version"] != "1"):
+            raise ContractError("invalid rotation record fields")
+        proofs = raw["attestations"]
+        if not isinstance(proofs, list) or len(proofs) > len(RotationStep):
+            raise ContractError("invalid rotation attestations")
+        attestations = []
+        try:
+            for item in proofs:
+                if not isinstance(item, Mapping) or item.keys() != {
+                    "old_id", "replacement_id", "step", "actor", "evidence_id", "observed_at",
+                }:
+                    raise ContractError("invalid rotation attestation fields")
+                attestations.append(RotationAttestation(
+                    item["old_id"], item["replacement_id"], RotationStep(item["step"]), item["actor"],
+                    item["evidence_id"], datetime.fromisoformat(item["observed_at"]),
+                ))
+            start = raw["exposure_started_at"]
+            end = raw["exposure_ended_at"]
+            return cls(raw["old_id"], raw["replacement_id"], datetime.fromisoformat(raw["reported_at"]),
+                       tuple(attestations), datetime.fromisoformat(start) if start is not None else None,
+                       datetime.fromisoformat(end) if end is not None else None, raw["historical_text_removed"])
+        except (ValueError, TypeError):
+            raise ContractError("invalid rotation record") from None
+
 
 class RotationStatus(StrEnum):
     UNVERIFIED = "unverified"
@@ -217,6 +257,7 @@ class Action(StrEnum):
     REQUEST_CHANNEL_APPLY = "request_channel_apply"
     REPORT_SCHEDULER_STATUS = "report_scheduler_status"
     STAGE_RELEASE = "stage_release"
+    AUTHORIZE_ACTIVATION = "authorize_activation"
     STAGE_ROLLBACK = "stage_rollback"
     ATTEST_INSTALLATION = "attest_installation"
     ATTEST_PLAYBACK = "attest_playback"
@@ -229,6 +270,7 @@ _EDGES = {
     Action.REQUEST_CHANNEL_APPLY: (Zone.SCHEDULER, Zone.HOST_SUPERVISOR),
     Action.REPORT_SCHEDULER_STATUS: (Zone.SCHEDULER, Zone.WEBSITE),
     Action.STAGE_RELEASE: (Zone.HOST_SUPERVISOR, Zone.RELEASE_GATE),
+    Action.AUTHORIZE_ACTIVATION: (Zone.HOST_SUPERVISOR, Zone.RELEASE_GATE),
     Action.STAGE_ROLLBACK: (Zone.OWNER_CONSOLE, Zone.RELEASE_GATE),
     Action.ATTEST_INSTALLATION: (Zone.INSTALLATION_OBSERVER, Zone.RELEASE_GATE),
     Action.ATTEST_PLAYBACK: (Zone.PLAYBACK_OBSERVER, Zone.RELEASE_GATE),

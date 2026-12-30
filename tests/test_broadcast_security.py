@@ -70,6 +70,9 @@ class BroadcastSecurityTests(unittest.TestCase):
         self.assertIs(check(replace(record, attestations=attestations[:2])), RotationStatus.ROTATED)
         complete = replace(record, attestations=attestations)
         self.assertIs(check(complete), RotationStatus.CLEARED)
+        self.assertEqual(RotationRecord.parse(complete.to_wire()), complete)
+        with self.assertRaises(ContractError):
+            RotationRecord.parse({**complete.to_wire(), "raw_log": "synthetic-placeholder"})
         self.assertIs(check(replace(complete, exposure_started_at=None)), RotationStatus.ROTATED)
         self.assertIs(check(replace(complete, attestations=attestations[:3] + (
             replace(attestations[3], actor="fixture-owner"),
@@ -100,6 +103,7 @@ class BroadcastSecurityTests(unittest.TestCase):
             (peer("scheduler-a", Zone.HOST_SUPERVISOR, at=NOW - timedelta(minutes=5)),
              Action.REQUEST_CHANNEL_APPLY, "ch1"),
             (peer("scheduler-a", Zone.RELEASE_GATE), Action.STAGE_RELEASE, "ch1"),
+            (peer("scheduler-a", Zone.RELEASE_GATE), Action.AUTHORIZE_ACTIVATION, "ch1"),
             (peer("observer-a", Zone.RELEASE_GATE), Action.ATTEST_INSTALLATION, "ch1"),
         ):
             with self.subTest(identity=identity, action=action, channel=channel):

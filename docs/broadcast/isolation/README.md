@@ -13,7 +13,7 @@ verification with the independent owner-appointed observers. [Pinned product inv
 | Host supervisor → distribution | Read an approved immutable artifact | Local read-only staged copy | Broadcast host owner |
 | Scheduler → host supervisor | Request a channel apply | Channel-scoped request record | Broadcast owner |
 | Scheduler → website | Report scheduler status | Telemetry for the assigned channel | Product owner |
-| Host supervisor → release gate | Stage a verified candidate for one channel | Channel release ledger | Broadcast host owner |
+| Host supervisor → release gate | Stage a verified candidate or request one-time activation with a separate action grant | Channel release ledger | Broadcast host owner |
 | Installation observer → release gate | Attest the specific installed digests | Independent installation evidence | Deployment reviewer |
 | Playback observer → release gate | Attest progressing output for that release | Independent playback evidence | Playback reviewer |
 | Owner console → release gate | Stage a signed, higher-revision rollback request | Channel release ledger | Broadcast owner |
