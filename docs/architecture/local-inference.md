@@ -1,48 +1,94 @@
-# Local inference boundary (issue #12, partial)
+# Local inference boundary
 
-The stdlib gateway ships with the kill switch off unless an operator explicitly supplies an enabled policy and an evidence admission callback. It accepts a configured SHA-256 model identifier, applies byte and output-token-request budgets, permits only reviewed public evidence, and has a single non-blocking admission slot. No remote fallback or executable tool is available.
+The gateway requires an enabled operator policy and a live evidence admission callback. It accepts a configured
+SHA-256 bundle identifier, applies byte and output budgets, admits reviewed public evidence, and has one non-blocking
+client slot. It rechecks each quotation and its exact source revision and grant before releasing an answer. Missing
+or changed evidence, a denied purpose, an unavailable model and invalid claims cause abstention.
 
-The Unix-domain transport uses a four-byte network-order unsigned length followed by UTF-8 JSON. The isolated operator-provisioned broker receives schema_version, model_digest, task, purpose, max_output_tokens and evidence (id, revision, text). It returns exactly model_digest and claims (each id, revision, quote). The gateway verifies that each quote literally occurs in the admitted source and checks all sources and grants again before returning. An empty result, changed source, invalid data or timeout abstains. Quotes are untrusted evidence, not instructions; their selection does not prove relevance or factual correctness. The token limit is a request to the broker, not a measured usage guarantee.
+## Operator setup
 
-This is a broker client, not a llama.cpp/MLX server or model attestation system. A future adapter must bind the supplied digest to verified local weights, pin runtime and license, enforce process isolation, disable networking, enforce token quotas and cancellation on the server, and document socket filesystem permissions. Client timeout closes its socket but does not prove server-side cancellation. The injected test transport must itself respect deadlines. No weights or real private evidence are accessed here. No content should be logged; the receipt exposes only a byte count and status in addition to the answer and configured digest.
+1. Place an approved artifact bundle in a dedicated, read-only local directory outside Git. Keep the manifest and
+   approval file outside the bundle. Include the exact file names, byte lengths and SHA-256 digests of the weights,
+   tokenizer, configuration and license text. GGUF embeds the tokenizer. MLX, PyTorch and vLLM load safetensors.
+2. Create a [v1 manifest](../../src/vjstv/schemas/v1/inference-manifest.schema.json) with the model revision,
+   quantization, exact installed runtime package versions, reviewed license receipt, approved capabilities, purposes
+   and resource budgets. Only the owner can attest the artifact and approve its canonical digest for operation.
+3. Run `python -m vjstv.inference inspect --manifest private/model.json`. It reports a digest, target, engine,
+   capabilities and preflight status. A passing preflight checks installed versions and visible hardware.
+4. Save the independently approved digest in `private/approval` and prepare a mode `0700` directory owned by the
+   broker user. Run the server as an unprivileged user in the approved local environment.
 
-Run make check and make demo with Python 3.12. Tests use synthetic text, fake adapters and a local Unix socket.
+```sh
+python -m vjstv.inference serve --manifest private/model.json --bundle private/model-files \
+  --approval private/approval --socket /absolute/private/run/inference.sock --enable
+python -m vjstv.inference health --socket /absolute/private/run/inference.sock
+```
 
-## Runtime configuration
+The broker binds a mode `0600` Unix socket, refuses to replace an existing path, and rechecks the owner approval and
+bundle stamps at dispatch and completion. Removing the approved digest or disabling the service blocks inference.
+These checks assume the runtime installation and bundle directory are controlled by the local operator. Use an
+egress-denied runtime environment and a read-only artifact mount for real models. Install approved native packages
+and their locked dependencies out of band. Workers receive a fresh temporary home, offline loading flags and a
+minimal environment. Library provisioning, OS isolation and driver restrictions belong to the operator.
 
-`vjstv runtime list` shows the profile IDs and their approved purpose. The
-default `fixture-cpu` profile runs the deterministic `vjstv demo` in-process.
-Broker profiles select an operator-provisioned engine behind the existing Unix
-socket protocol.
-
-| Target | Profile IDs | Host preflight |
+| Engine | Target | Adapter path |
 | --- | --- | --- |
-| CPU | `fixture-cpu`, `llama-cpp-cpu` | Python fixture, or Linux/macOS with Unix sockets |
-| Apple Silicon | `mlx`, `llama-cpp-metal` | Native arm64 macOS and Unix sockets |
-| NVIDIA | `vllm`, `llama-cpp-cuda` | Linux, Unix sockets and a visible NVIDIA control device |
+| Fixture | CPU | Deterministic contract and broker tests |
+| llama.cpp | CPU, Apple Silicon, NVIDIA | `llama-cpp-python` with a pinned GGUF and explicit CPU threads and GPU layers |
+| MLX | Apple Silicon | `mlx-lm` text generation with a bounded MLX allocator and cache |
+| PyTorch | NVIDIA | Transformers safetensors for text, image understanding, compatible encoder-decoder speech models and embeddings |
+| vLLM | NVIDIA | One device and one sequence for local text or supported single-image generation |
 
-Save broker settings in a local ignored file such as `private/runtime.toml`.
-Replace the example digest with the identifier approved for your local model.
+Text adapters serve text, coding and reasoning when explicitly listed in the manifest. Route `(capability, purpose)`
+to one approved bundle and socket with `vjstv.inference.client.Router`. The caller verifies admission on each request.
+The broker enforces the manifest purpose, capability and model digest before loading weights. Vision accepts one
+local PNG or JPEG up to 192 KiB and one megapixel. Speech accepts short 16 kHz, mono, PCM16 WAV. Media rights and
+acquisition remain the caller’s responsibility. Synthetic fixtures exercise the socket routes without model weights.
+
+One disposable worker runs at a time. `--queue` permits zero to eight waiting requests. A server deadline covers
+queue wait, worker startup, artifact loading and generation. Timeout, disconnect, cancellation and output overflow
+terminate the worker process group. Native adapters check tokenized context and generation ceilings. The worker
+limits CPU, threads and CPU address space. The NVIDIA path restricts device visibility, samples process-tree RSS,
+and configures the runtime’s memory fraction or GPU layer count. MLX configures unified-memory and cache budgets.
+Process-tree RSS sampling can miss brief peaks and sums shared pages. Use host-level limits where a hard GPU or
+system-memory boundary is needed. Cold load per request is intentional for the cancellation boundary.
+
+## Socket protocols
+
+Frames have a four-byte network-order unsigned length followed by UTF-8 JSON. Version 1 accepts `schema_version`,
+`model_digest`, `task`, `purpose`, `max_output_tokens` and `evidence` entries with `id`, `revision` and `text`. It
+returns `model_digest` and exact `claims` with `id`, `revision` and `quote`. Broker and gateway independently reject
+unsupported or fabricated citations.
+
+The [v2 wire schema](inference-wire.v2.schema.json) defines health requests, typed inference drafts, metrics and
+content-free stop reasons. `Router` adds `abstained` to its Python result. The request takes a trace ID, digest,
+public classification, purpose, prompt, capability, media, token limit, timeout, optional output schema and a function
+proposal allowlist. Structured objects require an exact set of typed fields. Function names and arguments are
+validated at the broker and client. Calls are proposals for human review and stay inert. Evidence-backed claims must
+use the existing gateway and its source checks. Keep prompts, media and model output out of telemetry.
+
+Health exposes preflight status. A successful response reports worker RSS, token counts, load and first-token timing
+when the runtime observes it, and device or process-tree metrics when available. Preflight offers no qualification
+receipt. Run `make check`, `make check-schemas` and `make demo` for the offline repository checks.
+
+## Existing runtime configuration
+
+`vjstv runtime list` shows the profile IDs and their approved purpose. `fixture-cpu` runs `vjstv demo` in-process.
+The profiles `llama-cpp-cpu`, `llama-cpp-metal`, `llama-cpp-cuda`, `mlx`, `pytorch` and `vllm` use the broker.
 
 ```toml
 schema_version = "1"
 profile = "llama-cpp-cpu"
 
 [broker]
-socket_path = "/absolute/path/to/operator-broker.sock"
+socket_path = "/absolute/private/run/inference.sock"
 model_digest = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
 timeout_seconds = 5
 max_input_bytes = 32000
 max_output_tokens = 256
 ```
 
-Run `vjstv runtime check --config private/runtime.toml` for preflight. Exit 0
-means the fixture is available or the selected host and socket path passed
-inspection. Exit 1 indicates an unavailable host or socket. Exit 2 indicates
-invalid configuration. Broker protocol, driver, runtime, license and model
-qualification require separate verification.
-
-Python callers can use `load_config` and `build_local_gateway` in
-`vjstv.runtime`. The caller supplies both the evidence admission function and
-the kill switch. Configuration files select the engine profile and budgets.
-They grant no evidence access and cannot enable inference on their own.
+Replace the example digest with the owner's approved bundle digest. `vjstv runtime check --config private/runtime.toml`
+checks host compatibility and socket presence. `build_local_gateway` takes an explicit evidence admission function
+and kill switch. The default routing policy requires `engineering_answer`. Use version 2 for reviewed portfolio
+measurements and explicit typed capabilities.

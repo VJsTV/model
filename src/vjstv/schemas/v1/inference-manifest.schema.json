@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/inference-manifest.schema.json",
+  "title": "Local inference bundle manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "revision",
+    "engine",
+    "target",
+    "model_path",
+    "capabilities",
+    "purposes",
+    "packages",
+    "license_id",
+    "license_review",
+    "quantization",
+    "files",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "model_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "engine": {
+      "enum": [
+        "fixture",
+        "llama.cpp",
+        "mlx",
+        "pytorch",
+        "vllm"
+      ]
+    },
+    "target": {
+      "enum": [
+        "cpu",
+        "apple_silicon",
+        "nvidia"
+      ]
+    },
+    "model_path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.\\-/]{1,240}$"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "coding",
+          "reasoning",
+          "text",
+          "vision",
+          "speech",
+          "embedding"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "packages": {
+      "type": "object",
+      "maxProperties": 24,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9.+!_-]{1,64}$"
+      }
+    },
+    "license_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "license_review": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "quantization": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "role",
+          "sha256",
+          "size"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.\\-/]{1,240}$"
+          },
+          "role": {
+            "enum": [
+              "weights",
+              "tokenizer",
+              "config",
+              "license",
+              "fixture"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1099511627776
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 512
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context_tokens",
+        "output_tokens",
+        "timeout_ms",
+        "cpu_threads",
+        "ram_mib",
+        "gpu_device",
+        "gpu_memory_mib",
+        "gpu_fraction_percent",
+        "gpu_layers"
+      ],
+      "properties": {
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 32,
+          "maximum": 262144
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 60000
+        },
+        "cpu_threads": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "ram_mib": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 1048576
+        },
+        "gpu_device": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 31
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gpu_memory_mib": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        },
+        "gpu_fraction_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 95
+        },
+        "gpu_layers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 512
+        }
+      }
+    }
+  }
+}

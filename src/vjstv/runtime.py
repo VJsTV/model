@@ -33,6 +33,7 @@ _PROFILES = {
         RuntimeProfile("mlx", "apple_silicon", "mlx", "unix"),
         RuntimeProfile("llama-cpp-cuda", "nvidia", "llama.cpp", "unix"),
         RuntimeProfile("vllm", "nvidia", "vllm", "unix"),
+        RuntimeProfile("pytorch", "nvidia", "pytorch", "unix"),
     )
 }
 
@@ -139,4 +140,5 @@ def build_local_gateway(
         raise ContractError("a local broker profile is required")
     if not _host_supports(config.profile):
         raise ContractError("runtime profile is unavailable on this host")
-    return LocalInferenceGateway(index, UnixTransport(config.socket_path), config.policy, allowed, enabled)
+    return LocalInferenceGateway(index, UnixTransport(config.socket_path), config.policy, allowed, enabled,
+                                 admitted_purposes=config.profile.purposes)

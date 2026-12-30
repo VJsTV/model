@@ -1,0 +1,377 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v2/inference-wire.v2.schema.json",
+  "title": "Local inference Unix socket version 2",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "op",
+        "classification",
+        "trace_id",
+        "model_digest",
+        "capability",
+        "purpose",
+        "prompt",
+        "output_tokens",
+        "timeout_ms",
+        "media",
+        "output_schema",
+        "functions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "op": {
+          "const": "infer"
+        },
+        "classification": {
+          "const": "PUBLIC"
+        },
+        "trace_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "model_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "capability": {
+          "enum": [
+            "coding",
+            "reasoning",
+            "text",
+            "vision",
+            "speech",
+            "embedding"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120000
+        },
+        "output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "media": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mime",
+                "data"
+              ],
+              "properties": {
+                "mime": {
+                  "enum": [
+                    "image/png",
+                    "image/jpeg",
+                    "audio/wav"
+                  ]
+                },
+                "data": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 262144,
+                  "contentEncoding": "base64"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "output_schema": {
+          "anyOf": [
+            {
+              "type": "object",
+              "maxProperties": 24,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "functions": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "maxProperties": 24,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            "additionalProperties": {
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "model_digest",
+        "trace_id",
+        "output",
+        "metrics"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "status": {
+          "const": "completed"
+        },
+        "model_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "trace_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "output": {
+          "type": [
+            "string",
+            "object",
+            "array"
+          ]
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input_tokens",
+            "output_tokens",
+            "load_ms",
+            "first_token_ms",
+            "peak_worker_rss_bytes",
+            "peak_device_bytes",
+            "peak_process_tree_rss_bytes"
+          ],
+          "properties": {
+            "input_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 262144
+            },
+            "output_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2048
+            },
+            "load_ms": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60000
+            },
+            "first_token_ms": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "peak_worker_rss_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1125899906842624
+            },
+            "peak_device_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1125899906842624
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "peak_process_tree_rss_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1125899906842624
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "model_digest",
+        "engine",
+        "target",
+        "capabilities",
+        "runtime_preflight",
+        "inference_tested"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "status": {
+          "enum": [
+            "preflight_passed",
+            "disabled",
+            "model_unavailable"
+          ]
+        },
+        "model_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "engine": {
+          "enum": [
+            "fixture",
+            "llama.cpp",
+            "mlx",
+            "pytorch",
+            "vllm"
+          ]
+        },
+        "target": {
+          "enum": [
+            "cpu",
+            "apple_silicon",
+            "nvidia"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "coding",
+              "reasoning",
+              "text",
+              "vision",
+              "speech",
+              "embedding"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "runtime_preflight": {
+          "enum": [
+            "preflight_passed",
+            "host_unsupported",
+            "runtime_version_mismatch",
+            "runtime_missing"
+          ]
+        },
+        "inference_tested": {
+          "const": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "op"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "op": {
+          "const": "health"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2"
+        },
+        "status": {
+          "enum": [
+            "cancelled",
+            "timeout",
+            "queue_saturated",
+            "disabled",
+            "model_unavailable",
+            "invalid_input",
+            "invalid_output",
+            "input_budget",
+            "context_budget",
+            "output_budget",
+            "purpose_denied",
+            "capability_unavailable",
+            "out_of_memory",
+            "runtime_error",
+            "worker_failed"
+          ]
+        }
+      }
+    }
+  ]
+}
