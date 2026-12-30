@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/api-audit-summary/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "status", "code"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "status": {"enum": [200, 202, 204, 400, 401, 403, 404, 405, 413, 415, 429, 503]},
+    "code": {"enum": [
+      "invalid_request", "method_denied", "unknown_route", "origin_denied", "body_too_large",
+      "content_type_denied", "invalid_query", "authentication_unavailable", "authentication_denied",
+      "quota_exceeded", "quota_unavailable", "invalid_body", "review_required", "review_flagged",
+      "moderation_unavailable", "preflight_allowed", "accepted"
+    ]}
+  }
+}
