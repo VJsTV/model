@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/grant-decision.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "result",
+    "reason"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/version" },
+    "result": {
+      "enum": [
+        "ALLOW",
+        "DENY",
+        "REVIEW"
+      ]
+    },
+    "reason": { "$ref": "common.schema.json#/$defs/label" },
+    "grant_revision": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/opaqueId" },
+        { "type": "null" }
+      ],
+      "default": null
+    }
+  }
+}

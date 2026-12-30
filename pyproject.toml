@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75,<81"]
+requires = ["setuptools==80.9.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -12,8 +12,14 @@ dependencies = []
 [project.scripts]
 vjstv = "vjstv.cli:main"
 
+[dependency-groups]
+dev = ["jsonschema==4.26.0", "setuptools==80.9.0"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+vjstv = ["fixtures/*.json", "schemas/v1/*.json"]
 
 [tool.ruff]
 line-length = 100

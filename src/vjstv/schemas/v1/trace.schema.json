@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/trace.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trace_id",
+    "provider",
+    "outcome",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/version" },
+    "trace_id": { "$ref": "common.schema.json#/$defs/opaqueId" },
+    "provider": { "$ref": "common.schema.json#/$defs/label" },
+    "outcome": {
+      "enum": [
+        "grounded",
+        "evidence_denied"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/sourceRef" }
+    }
+  },
+  "if": {
+    "properties": {
+      "outcome": { "const": "grounded" }
+    }
+  },
+  "then": {
+    "properties": {
+      "sources": { "minItems": 1 }
+    }
+  },
+  "else": {
+    "properties": {
+      "sources": { "maxItems": 0 }
+    }
+  }
+}
