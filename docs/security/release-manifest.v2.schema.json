@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/broadcast-release/v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "revision", "channel", "host_group", "epoch", "image_digest", "playlist_digest",
+    "grant_revision", "signer_id", "issued_at", "expires_at", "rollback_from_revision", "restore_revision"
+  ],
+  "properties": {
+    "schema_version": {"const": "2"},
+    "revision": {"$ref": "#/$defs/revision"},
+    "channel": {"$ref": "#/$defs/id"},
+    "host_group": {"$ref": "#/$defs/id"},
+    "epoch": {"$ref": "#/$defs/revision"},
+    "image_digest": {"$ref": "#/$defs/digest"},
+    "playlist_digest": {"$ref": "#/$defs/digest"},
+    "grant_revision": {"$ref": "#/$defs/id"},
+    "signer_id": {"$ref": "#/$defs/id"},
+    "issued_at": {"$ref": "#/$defs/instant"},
+    "expires_at": {"$ref": "#/$defs/instant"},
+    "rollback_from_revision": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/revision"}]},
+    "restore_revision": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/revision"}]}
+  },
+  "if": {"properties": {"rollback_from_revision": {"type": "null"}}},
+  "then": {"properties": {"restore_revision": {"type": "null"}}},
+  "else": {"properties": {"restore_revision": {"$ref": "#/$defs/revision"}}},
+  "$defs": {
+    "revision": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "instant": {"type": "string", "format": "date-time", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z(?![\\s\\S])"}
+  }
+}
