@@ -14,9 +14,10 @@ AUDIENCE = "fixture-api"
 
 
 def signed_test_receipt(kind, request, now=NOW, **changes):
+    resource = {Authentication.SCHEDULER: "ch1", Authentication.CONFIRMATION: "synthetic-id"}.get(kind)
     receipt = AuthenticatedRequest(kind, "fixture-provider" if kind is Authentication.PAYMENT_PROVIDER else "fixture-user",
                                    AUDIENCE, request.fingerprint(), now - timedelta(seconds=10),
-                                   now + timedelta(minutes=1))
+                                   now + timedelta(minutes=1), resource)
     return replace(receipt, **changes)
 
 
@@ -77,7 +78,7 @@ class ApiPolicyTests(unittest.TestCase):
         accept = gate(authenticate=lambda *_: proof).authorize(request, NOW)
         self.assertEqual((accept.status, accept.admission.intent), (202, Intent.PAYMENT_CALLBACK))
         for wrong in (replace(proof, audience="foreign-audience"),
-                      replace(proof, authentication=Authentication.SCHEDULER),
+                      replace(proof, authentication=Authentication.OPERATOR),
                       replace(proof, issued_at=NOW - timedelta(minutes=2), expires_at=NOW)):
             self.assertEqual(gate(authenticate=lambda *_: wrong).authorize(request, NOW).code, "authentication_denied")
         altered = replace(request, raw_body=request.raw_body + b" ")
@@ -91,6 +92,14 @@ class ApiPolicyTests(unittest.TestCase):
         self.assertEqual(gate(authenticate=lambda *_: None).authorize(request, NOW).status, 401)
         self.assertIs(gate().authorize(request, NOW).admission.intent, Intent.CONFIRM_SUBSCRIPTION)
         self.assertEqual(gate().authorize(replace(request, query=(("bad", "synthetic-id"),)), NOW).code, "invalid_query")
+        different = replace(request, query=(("confirmation_id", "another-id"),))
+        self.assertEqual(gate().authorize(different, NOW).code, "resource_denied")
+
+    def test_scheduler_authentication_is_channel_scoped(self):
+        first = post("/api/stream/heartbeat", {"channel_id": "ch1", "sequence": 1})
+        second = post("/api/stream/heartbeat", {"channel_id": "ch2", "sequence": 1})
+        self.assertIs(gate().authorize(first, NOW).admission.intent, Intent.STREAM_HEARTBEAT)
+        self.assertEqual(gate().authorize(second, NOW).code, "resource_denied")
 
     def test_fail_closed_dependencies_bounds_and_strict_shapes(self):
         request = post("/api/checkout/webhook", callback_body())

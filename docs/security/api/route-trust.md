@@ -34,10 +34,11 @@ the checked request to the claim. Provider signature verification occurs before
 payload decoding and uses provider-supported validation. The offline gate checks a
 maximum five-minute evidence lifetime. Machine callbacks do not accept browser
 origin claims. Human or browser authorization cannot stand in for a provider or
-scheduler receipt. [Product form guard](https://github.com/VJsTV/website/blob/33adaf75d7a64bd35b088840c5765b4d07af1e24/functions/_lib/guard.js) · [Provider callback source](https://github.com/VJsTV/website/blob/33adaf75d7a64bd35b088840c5765b4d07af1e24/functions/api/checkout/webhook.js)
+scheduler receipt. Scheduler credentials bind the assigned channel, and a
+confirmation receipt binds the specific confirmation record. [Product form guard](https://github.com/VJsTV/website/blob/33adaf75d7a64bd35b088840c5765b4d07af1e24/functions/_lib/guard.js) · [Provider callback source](https://github.com/VJsTV/website/blob/33adaf75d7a64bd35b088840c5765b4d07af1e24/functions/api/checkout/webhook.js)
 
 Closed payload validation rejects unknown fields, wrong types, duplicate JSON
-keys and oversized bodies. Invalid authentication returns 401, origin denial 403,
+keys and oversized bodies. Invalid authentication returns 401, origin or scope denial 403,
 unknown route or wrong method 404 or 405, exceeded quota 429 and unavailable
 authentication or quota services 503. Moderation classification supports a private
 review queue. A clear, flagged or unavailable model result all require a human

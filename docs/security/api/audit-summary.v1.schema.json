@@ -10,7 +10,7 @@
     "code": {"enum": [
       "invalid_request", "method_denied", "unknown_route", "origin_denied", "body_too_large",
       "content_type_denied", "invalid_query", "authentication_unavailable", "authentication_denied",
-      "quota_exceeded", "quota_unavailable", "invalid_body", "review_required", "review_flagged",
+      "quota_exceeded", "quota_unavailable", "invalid_body", "resource_denied", "review_required", "review_flagged",
       "moderation_unavailable", "preflight_allowed", "accepted"
     ]}
   }

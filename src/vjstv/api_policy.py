@@ -140,6 +140,7 @@ class AuthenticatedRequest:
     request_fingerprint: str
     issued_at: datetime
     expires_at: datetime
+    resource_id: str | None = None
 
     def __post_init__(self) -> None:
         opaque_id(self.principal, "API principal")
@@ -151,6 +152,10 @@ class AuthenticatedRequest:
                 or not re.fullmatch(r"[a-f0-9]{64}", self.request_fingerprint)
                 or not timedelta(0) < self.expires_at - self.issued_at <= _MAX_AUTH_AGE):
             raise ContractError("invalid authenticated request receipt")
+        if self.authentication in {Authentication.CONFIRMATION, Authentication.SCHEDULER}:
+            opaque_id(self.resource_id, "authenticated resource")
+        elif self.resource_id is not None:
+            raise ContractError("unexpected authenticated resource")
 
 
 @dataclass(frozen=True, slots=True)
@@ -265,6 +270,7 @@ class ApiGate:
 
         fingerprint = request.fingerprint()
         principal = "anonymous"
+        proof = None
         if rule.authentication is not Authentication.PUBLIC:
             try:
                 proof = self._authenticate(rule.authentication, request, now)
@@ -291,6 +297,10 @@ class ApiGate:
                 return ApiDecision(400, "invalid_body")
             if not _shape(body, rule.body):
                 return ApiDecision(400, "invalid_body")
+        if proof is not None:
+            if (rule.authentication is Authentication.SCHEDULER and proof.resource_id != body["channel_id"]
+                    or rule.authentication is Authentication.CONFIRMATION and proof.resource_id != query["confirmation_id"]):
+                return ApiDecision(403, "resource_denied")
         admission = ApiAdmission(rule.intent, principal, fingerprint, tuple(sorted({**query, **body}.items())))
         if rule.moderation:
             try:
