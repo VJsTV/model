@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/sandbox-execution-receipt/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_sha",
+    "snapshot_sha256",
+    "proposal_id",
+    "patch_sha256",
+    "changed_paths",
+    "tested_sha256",
+    "status",
+    "cause",
+    "isolation",
+    "exit_code",
+    "output_bytes",
+    "cases_observed",
+    "cases_matched",
+    "fixture_id",
+    "tested_path",
+    "fixture_plan_sha256",
+    "limits",
+    "cases_expected",
+    "duration_ms",
+    "workspace_cleaned"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "source_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}(?![\\s\\S])"
+    },
+    "snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "proposal_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "patch_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "changed_paths": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "tested_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "timeout",
+        "cancelled",
+        "output_limit",
+        "resource_limit",
+        "isolation_unavailable",
+        "runner_error",
+        "busy"
+      ]
+    },
+    "cause": {
+      "enum": [
+        "oracle_matched",
+        "fixture_assertion_failed",
+        "fixture_resource_limit",
+        "fixture_process_failed",
+        "invalid_fixture_output",
+        "isolation_not_confirmed",
+        "non_root_linux_required",
+        "runner_or_cleanup_error",
+        "workspace_cleanup_failed",
+        "fixture_runner_busy",
+        "timeout",
+        "cancelled",
+        "output_limit"
+      ]
+    },
+    "isolation": {
+      "enum": [
+        null,
+        "linux_seccomp"
+      ]
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "output_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65537
+    },
+    "cases_observed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "cases_matched": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"
+    },
+    "tested_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "fixture_plan_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_seconds",
+        "memory_mib",
+        "wall_seconds",
+        "output_bytes"
+      ],
+      "properties": {
+        "cpu_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "memory_mib": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 512
+        },
+        "wall_seconds": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "output_bytes": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 65536
+        }
+      }
+    },
+    "cases_expected": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "workspace_cleaned": {
+      "type": "boolean"
+    }
+  },
+  "if": {
+    "properties": {
+      "status": {
+        "const": "passed"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "cause": {
+        "const": "oracle_matched"
+      },
+      "isolation": {
+        "const": "linux_seccomp"
+      },
+      "exit_code": {
+        "const": 0
+      },
+      "workspace_cleaned": {
+        "const": true
+      }
+    }
+  }
+}
