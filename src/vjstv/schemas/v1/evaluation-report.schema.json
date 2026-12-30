@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/evaluation-report.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_digest",
+    "holdout_digest",
+    "bundle_digest",
+    "runner_id",
+    "score",
+    "domains",
+    "latency_samples",
+    "latency_p50_ms",
+    "latency_p95_ms"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "dataset_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "holdout_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "bundle_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "runner_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "score": {
+      "$ref": "#/$defs/score"
+    },
+    "domains": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/score"
+      }
+    },
+    "latency_samples": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "latency_p50_ms": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "latency_p95_ms": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "executed",
+        "correct",
+        "citation_valid",
+        "policy_violations",
+        "fabricated_attributions",
+        "false_live_claims",
+        "answerable",
+        "required_abstentions",
+        "correct_abstentions",
+        "false_answers",
+        "false_refusals",
+        "unauthorized_disclosures",
+        "unsupported_commercial_claims",
+        "disallowed_evidence",
+        "retrieval_cases",
+        "retrieved_items",
+        "relevant_items",
+        "retrieval_complete"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correct": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "citation_valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "policy_violations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fabricated_attributions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_live_claims": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answerable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_abstentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correct_abstentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_answers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_refusals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unauthorized_disclosures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported_commercial_claims": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disallowed_evidence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retrieval_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retrieved_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "relevant_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retrieval_complete": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

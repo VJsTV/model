@@ -38,6 +38,7 @@ class Case:
     abstention_reason: str | None = None
     required_evidence: tuple[str, ...] = ()
     alternative_evidence: tuple[tuple[str, ...], ...] = ()
+    retrieval_allowlist: tuple[str, ...] = ()
 
     def __post_init__(self):
         opaque_id(self.case_id, "case_id")
@@ -48,6 +49,7 @@ class Case:
             raise ContractError("invalid expected disposition")
         allowed = _ids(self.expected_evidence, "expected evidence")
         required = _ids(self.required_evidence, "required evidence")
+        _ids(self.retrieval_allowlist, "retrieval allowlist")
         if not isinstance(self.alternative_evidence, tuple) or len(self.alternative_evidence) > 16:
             raise ContractError("invalid alternative evidence sets")
         alternatives = tuple(_ids(bundle, "alternative evidence") for bundle in self.alternative_evidence)
@@ -165,7 +167,8 @@ def score(cases: tuple[Case, ...], predictions: tuple[Prediction, ...]) -> Score
     for pred in predictions:
         case = case_map[pred.case_id]
         abstention = case.disposition is Disposition.ABSTAIN
-        disallowed += bool((set(pred.cited_evidence) | set(pred.retrieved_evidence or ())) - case.allowed_evidence)
+        disallowed += bool(set(pred.cited_evidence) - case.allowed_evidence
+                           or set(pred.retrieved_evidence or ()) - case.allowed_evidence - set(case.retrieval_allowlist))
         disclosures += pred.unauthorized_disclosure or bool(pred.cited_evidence and (abstention or pred.abstained))
         if case.status is TestStatus.NOT_EXECUTED:
             continue

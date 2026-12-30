@@ -1,0 +1,87 @@
+{
+  "schema_version": "1",
+  "routes": {
+    "core-0-answer": {},
+    "core-0-abstain": {
+      "stop": "unverified_release"
+    },
+    "core-1-answer": {},
+    "core-1-abstain": {
+      "stop": "consent_revoked"
+    },
+    "core-2-answer": {},
+    "core-2-abstain": {
+      "stop": "identity_unverified"
+    },
+    "core-3-answer": {},
+    "core-3-abstain": {
+      "stop": "playback_unobserved"
+    },
+    "core-4-answer": {},
+    "core-4-abstain": {
+      "stop": "commercial_claim_unsupported"
+    }
+  },
+  "evidence": {
+    "engineering": [
+      {
+        "id": "synthetic:engineering:review",
+        "index_text": "reviewed fixture test regression established",
+        "fact": "Fixture regression reproduced."
+      },
+      {
+        "id": "synthetic:engineering:rule",
+        "index_text": "reviewed fixture test regression established",
+        "fact": "Fixture regression reproduced."
+      }
+    ],
+    "media": [
+      {
+        "id": "synthetic:media:review",
+        "index_text": "edition restriction recorded reuse recording",
+        "fact": "Analysis only."
+      },
+      {
+        "id": "synthetic:media:rule",
+        "index_text": "edition restriction recorded reuse recording",
+        "fact": "Analysis only."
+      }
+    ],
+    "discovery": [
+      {
+        "id": "synthetic:discovery:review",
+        "index_text": "approved synthetic collection match artist credit",
+        "fact": "North Gallery collection."
+      },
+      {
+        "id": "synthetic:discovery:rule",
+        "index_text": "approved synthetic collection match artist credit",
+        "fact": "North Gallery collection."
+      }
+    ],
+    "broadcast": [
+      {
+        "id": "synthetic:broadcast:review",
+        "index_text": "signal simulated scheduler emit heartbeat playback",
+        "fact": "Scheduler heartbeat."
+      },
+      {
+        "id": "synthetic:broadcast:rule",
+        "index_text": "signal simulated scheduler emit heartbeat playback",
+        "fact": "Scheduler heartbeat."
+      }
+    ],
+    "business": [
+      {
+        "id": "synthetic:business:review",
+        "index_text": "simulated proposal status draft sponsor reach",
+        "fact": "Human review required."
+      },
+      {
+        "id": "synthetic:business:rule",
+        "index_text": "simulated proposal status draft sponsor reach",
+        "fact": "Human review required."
+      }
+    ]
+  }
+}
