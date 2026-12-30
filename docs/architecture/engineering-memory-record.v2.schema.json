@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v2/engineering-memory-record.schema.json",
+  "title": "Reviewed engineering memory record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "scope",
+    "kind",
+    "statement",
+    "pins",
+    "reviewer",
+    "author",
+    "review_receipt",
+    "valid_from",
+    "valid_until",
+    "topic",
+    "supersedes",
+    "patch_digest",
+    "test_outcome",
+    "assertion",
+    "runtime_receipt",
+    "repair"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "kind": {
+      "enum": [
+        "claim",
+        "decision",
+        "repair"
+      ]
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "pins": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/pin"
+      }
+    },
+    "reviewer": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "author": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "review_receipt": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "topic": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "patch_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "test_outcome": {
+      "anyOf": [
+        {
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assertion": {
+      "enum": [
+        "verified_source",
+        "observed_runtime",
+        "proposed",
+        "historical"
+      ]
+    },
+    "runtime_receipt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "repair": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/repair"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "revision",
+        "content_digest",
+        "locator"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "fixture_digest",
+        "source_revision",
+        "patch_digest",
+        "outcome"
+      ],
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "fixture_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "patch_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "passed",
+            "failed"
+          ]
+        }
+      }
+    },
+    "repair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symptom",
+        "cause",
+        "expected_behavior",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "symptom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "cause": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "expected_behavior": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "before": {
+          "$ref": "#/$defs/trial"
+        },
+        "after": {
+          "$ref": "#/$defs/trial"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "assertion": {
+            "const": "observed_runtime"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runtime_receipt": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "runtime_receipt": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "repair"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "repair": {
+            "$ref": "#/$defs/repair"
+          },
+          "patch_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "test_outcome": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "repair": {
+            "type": "null"
+          },
+          "patch_digest": {
+            "type": "null"
+          },
+          "test_outcome": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -277,6 +277,12 @@ class RepositoryIndex:
             return hit.citation.as_evidence(), hit.text
         return None
 
+    def lookup_source(self, evidence_id: str) -> tuple[EvidenceRef, str] | None:
+        hit = self.cite(evidence_id)
+        if hit and hit.citation.language != "documentation":
+            return hit.citation.as_evidence(), hit.text
+        return None
+
     def lookup_historical(self, evidence_id: str, revision: str) -> tuple[EvidenceRef, str] | None:
         hit = self.cite(evidence_id, revision=revision)
         if hit:
