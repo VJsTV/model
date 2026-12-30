@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/media-multipart-manifest.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "upload_id",
+    "entry",
+    "parts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "upload_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "entry": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/media-restore-manifest.schema.json#/$defs/entry"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/media-asset-manifest.schema.json#/$defs/integrity"
+      },
+      "minItems": 1,
+      "maxItems": 10000
+    }
+  }
+}
