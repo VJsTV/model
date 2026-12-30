@@ -1,7 +1,17 @@
 """Local SQLite FTS5 evidence lookup; never fetches or executes source material."""
 from __future__ import annotations
 import sqlite3
+from typing import Protocol
 from .contracts import EvidenceRef, Visibility
+
+
+class EvidenceLookup(Protocol):
+    def lookup(self, evidence_id: str) -> tuple[EvidenceRef, str] | None: ...
+
+
+def literal_fts_phrase(text: str) -> str:
+    """Treat user input as a literal phrase instead of FTS query syntax."""
+    return '"' + text.replace('"', '""') + '"'
 
 
 class EvidenceIndex:
@@ -34,8 +44,7 @@ class EvidenceIndex:
     def search(self, text: str, limit: int = 5) -> list[tuple[EvidenceRef, str]]:
         if not isinstance(text, str) or not text.strip() or not 1 <= limit <= 20:
             return []
-        # Escape user input as a literal phrase to avoid FTS query injection or syntax errors.
-        phrase = '"' + text.replace('"', '""') + '"'
+        phrase = literal_fts_phrase(text)
         try:
             ids = [row[0] for row in self.db.execute("SELECT id FROM evidence_fts WHERE evidence_fts MATCH ? LIMIT ?", (phrase, limit))]
         except sqlite3.OperationalError:

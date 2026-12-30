@@ -1,7 +1,51 @@
-# Engineering memory prototype (issue #11)
+# Engineering memory
 
-The append-only SQLite API stores synthetic reviewed claims, decisions and repair records. Evidence is pinned by ID, revision and SHA-256 of exact text; only a literal quotation from at least one approved source is accepted. An operator-provided evidence authorization and reviewer authorization policy is checked on insertion and recall. Expired records, revoked sources, changed text or revisions, failed repairs and conflicting un-superseded statements are excluded. Supersession is same scope and kind, transactional, and cannot revive an earlier record when the replacement expires.
+Engineering memory stores reviewed claims, decisions and repair records in a private local SQLite database. A
+[version 2 record](engineering-memory-record.v2.schema.json) pins evidence IDs, source revisions, exact locators
+and the SHA-256 digest of each excerpt. Its statement must appear verbatim in at least one pinned excerpt.
+The review authority confirms the receipt, its independent reviewer and `Record.review_digest()` over the
+record’s canonical JSON. The digest includes the author, reviewer, evidence and claimed outcomes. Persist
+authorized review and test receipts in the caller’s trusted store and provide live verification callbacks.
 
-Use only sanitized synthetic examples; a path is private local storage, not a Git artifact. The current API is an extractive prototype, not proof of factual correctness, independent reviewer identity, or a full repair ledger. Production-grade persistent withdrawal/tombstone authority independent of backup restoration, authenticated review records, typed symptom/cause/expected behavior fields, test receipts, and protected storage remain necessary. The caller must enforce genuine authorization and keep the evidence index and review authority current; a restored obsolete authorization database cannot establish valid rights. No private research is imported.
+| Assertion | Current recall | History |
+| --- | --- | --- |
+| `verified_source` | Current admitted source and live review interval | Exact historical source if still admitted |
+| `observed_runtime` | Pinned evidence plus a separately verified observation receipt | Exact original evidence and observation receipt |
+| `proposed` | Excluded | Available with a valid evidence grant |
+| `historical` | Excluded | Available with a valid evidence grant |
 
-Run make check and make demo. Tests cover current evidence, revisions, digest mismatches, replay, conflicts, failed repair, expiry, supersession, and restored memory under a revoked grant.
+`RepositoryIndex.lookup_source` returns current code and configuration evidence for source assertions.
+A README can be recorded as a historical assertion. The archive reports whether a decision refers to
+past source, was superseded, or has an expired review. Both APIs consult current consent and reviewer
+authorization. Supersession stays within a scope, kind and topic. Contradictions cause recall to abstain
+and return the reviewed alternatives with their evidence pins. The caller can query independent topics.
+
+A repair records a symptom, a cause, expected behavior, a patch digest and a matched pair of trial receipts.
+The first receipt covers a failing baseline. The second covers the same regression fixture and revision
+with the proposed patch digest. The test verifier checks both receipts against an independent record.
+A failed repair stays in the archive and is excluded from current recall. Repairs with different causes
+can be retrieved as alternatives. Integrate with controlled fixture execution by letting the verifier
+resolve the redacted trial receipt IDs to the independently reviewed sandbox results.
+
+## Withdrawal and recovery
+
+Use `RevocationLog` in a separate private database. The owner checkpoint is a count and digest of its
+ordered withdrawal events, published through a separate trusted channel outside memory and index backups.
+Only an authorized owner event can withdraw a record ID, evidence ID, reviewer or receipt ID. `revoke`
+commits the event and returns the checkpoint for publication. Reads fail closed during the interval before
+publication or when a restored log differs from the live checkpoint. Treat a failed publication as an
+authority outage and reconcile it from the owner’s approved event and last published checkpoint. Restoring a
+memory or index backup always requires the current checkpoint, live source revision and live source grants.
+Keep the checkpoint outside the restoration domain. Restore retains the history available in that backup and
+may omit later records. Withdrawal survives an older memory copy and an older withdrawal journal fails closed.
+
+The legacy fixture-only API and payload remain readable in their original mode. Stores configured with a
+withdrawal authority require v2 review receipts for recall. Re-admit older records through independent review
+before relying on them in checkpointed memory. Keep private conversations, personal data and raw test output
+outside the store and Git.
+
+Run `PYTHONPATH=src python -m unittest discover -s tests -p test_engineering_history.py -v` to replay the
+synthetic corpus and restore cases. The tests cover outdated documentation, historical decisions, duplicate
+import, scope-specific contradiction, independent review, multiple causes, failed trial, expired consent,
+a renamed handler and a stale withdrawal journal. Run `make check`, `make check-schemas` and `make demo`
+for the repository-wide checks. [Repository source index](../evidence/repository/index.md)
