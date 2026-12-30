@@ -69,6 +69,14 @@
           "type": "null"
         }
       ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "$defs": {
@@ -175,5 +183,13 @@
         }
       }
     }
+  },
+  "dependentRequired": {
+    "run_id": [
+      "observed_at"
+    ],
+    "observed_at": [
+      "run_id"
+    ]
   }
 }
