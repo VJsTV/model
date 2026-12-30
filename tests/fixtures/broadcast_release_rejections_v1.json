@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "scenarios": {
+    "invalid_signature": "invalid_signature",
+    "missing_verifier": "signature_verifier_missing",
+    "revoked_credential": "signer_unavailable",
+    "unapproved_artifacts": "artifacts_unapproved",
+    "old_epoch": "wrong_epoch",
+    "expired_manifest": "outside_release_window",
+    "cross_host_manifest": "wrong_scope",
+    "withdrawn_rights": "rights_grant_not_current",
+    "unauthorized_host_operation": "stage_not_authorized"
+  }
+}
