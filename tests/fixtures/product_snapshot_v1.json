@@ -1,0 +1,103 @@
+{
+  "schema_version": "1",
+  "repository": "VJsTV/website",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observations": [
+    {
+      "kind": "source",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:worker-router",
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "worker/router.js#L12-L24",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic dispatcher registers a local status handler."
+    },
+    {
+      "kind": "source",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:missing-binding",
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "worker/settings.toml#L2-L5",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic fixture omits the telemetry binding."
+    },
+    {
+      "kind": "source",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:needs-review",
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "worker/router.js#L25-L28",
+        "classification": "PUBLIC",
+        "reviewed": false
+      },
+      "summary": "Synthetic source pending review."
+    },
+    {
+      "kind": "source",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:moved-source",
+        "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "locator": "worker/older-router.js#L6-L9",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic dispatcher at a superseded commit."
+    },
+    {
+      "kind": "documentation",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:stale-readme",
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "README.md#L7-L9",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic README describes a retired service."
+    },
+    {
+      "kind": "generated",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:tracked-output",
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": "_site/status.html#L1-L5",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic build output is tracked."
+    },
+    {
+      "kind": "historical",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:old-audit",
+        "source_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "locator": "docs/audit.md#L3-L6",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic historical claim remains unreconciled."
+    },
+    {
+      "kind": "build",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "product:green-ci",
+        "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "locator": ".github/workflows/check.yml#L2-L9",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "summary": "Synthetic CI passed. Deployment is unobserved."
+    }
+  ]
+}
