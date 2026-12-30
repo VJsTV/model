@@ -10,8 +10,8 @@ import unittest
 from unittest.mock import Mock
 
 from vjstv.contracts import ContractError
-from vjstv.media import MediaState
-from vjstv.media_assets import AssetCatalogue, Integrity, ParentAsset, StorageClass
+from vjstv.media import MediaState, Rendition, RenditionRole
+from vjstv.media_assets import AssetCatalogue, AssetKind, Integrity, ParentAsset, StorageClass
 from vjstv.media_catalog import Catalogue
 from vjstv.media_restore import AssetAuthority, MultipartManifest, RestoreEntry, RestoreManifest, open_restored, verify_or_restore
 from vjstv.media_storage import CHUNK_BYTES, ApprovedBackupReader, IntegrityError, LocalObjectStore, ProviderVersion, copy_verified
@@ -71,6 +71,27 @@ class StorageTests(unittest.TestCase):
         scope = replace(self.derived.object.scope,grant_revision="other")
         with self.assertRaisesRegex(ContractError,"scope"):
             AssetCatalogue(self.catalogue,(self.original,replace(self.derived,object=replace(self.derived.object,scope=scope))))
+
+    def test_sidecars_and_preservation_package_types_restore_as_distinct_assets(self):
+        rows = (self.original,self.derived)
+        renditions = self.catalogue.renditions
+        for kind,role in ((AssetKind.IMAGE,RenditionRole.POSTER),(AssetKind.VIDEO,RenditionRole.PREVIEW),
+                          (AssetKind.AUDIO,RenditionRole.AUDIO),(AssetKind.CAPTIONS,RenditionRole.CAPTIONS),
+                          (AssetKind.TRANSCRIPT,RenditionRole.TRANSCRIPT),(AssetKind.PROJECT,None),
+                          (AssetKind.LICENSE,None),(AssetKind.PACK,None)):
+            label = f"fixture-{kind.value}"
+            payload = f"Synthetic {kind.value} byte fixture, not a media file.".encode()
+            item = replace(self.derived,asset_id=label,kind=kind,format=None,
+                           object=replace(self.derived.object,integrity=pin(payload),storage_class=StorageClass.PRESERVATION))
+            rows += (item,)
+            if role is not None:
+                renditions += (Rendition(label,"full-1",label,role),)
+            self.backup.put(item.object,BytesIO(payload))
+        self.seed()
+        self.current = AssetCatalogue(replace(self.catalogue,renditions=renditions),rows)
+        manifest = RestoreManifest.capture("fixture-all-kinds",tuple(item.asset_id for item in rows[1:]),self.current)
+        receipt = verify_or_restore(manifest,self.backup,self.authority,stage=self.stage)
+        self.assertEqual((receipt.status,receipt.verified_count,receipt.staged_count),("staged",10,10))
 
     def test_scope_isolation_and_atomic_duplicate_put(self):
         body = self.payloads[self.original.asset_id]
