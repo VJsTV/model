@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 import re
 from typing import Protocol
@@ -107,7 +107,9 @@ class ResearchRecord:
     def to_manifest(self) -> dict:
         """Serialize metadata for private storage or an authorized local handoff."""
         fields = asdict(self)
-        fields["modified_at"] = self.modified_at.isoformat() if self.modified_at is not None else None
+        fields["modified_at"] = (
+            self.modified_at.astimezone(timezone.utc).isoformat() if self.modified_at is not None else None
+        )
         return {"schema_version": "1", **fields}
 
 

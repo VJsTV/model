@@ -118,6 +118,21 @@ class DriveInventoryTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             source.read_revision("other", "r1", 100)
 
+    def test_denied_folder_is_not_traversed_and_conflicting_parent_aborts(self):
+        denied = DriveEntry(record("denied", rights=RightsState.DENIED), DriveEntryKind.FOLDER)
+        allowed = DriveEntry(record("folder"), DriveEntryKind.FOLDER)
+        reader = SyntheticReader({("root", None): ([denied, allowed], None),
+                                  ("folder", None): ([], None)})
+        source = GoogleDriveSource(reader, "root")
+        register = AdmissionRegister()
+        self.assertEqual(register.reconcile(source), 1)
+        self.assertEqual(register.records["denied"].rights, RightsState.DENIED)
+        reader.pages["folder", None] = (
+            [DriveEntry(record("folder", "folder"), DriveEntryKind.FOLDER)], None
+        )
+        with self.assertRaisesRegex(ContractError, "conflicting Drive folder parents"):
+            register.reconcile(source)
+
     def test_factual_contradiction_cannot_be_admitted_as_verified_rights(self):
         register = AdmissionRegister()
         register.reconcile(FakeDrive([[record()]]))

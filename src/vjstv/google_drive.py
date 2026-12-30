@@ -56,7 +56,7 @@ class GoogleDriveSource:
             raise ContractError("invalid Google Drive snapshot cursor")
         self._available = {}
         folders = deque([self._root])
-        discovered = {self._root}
+        discovered: dict[str, str | None] = {self._root: None}
         records: list[ResearchRecord] = []
         pages = entries = 0
         while folders:
@@ -81,10 +81,14 @@ class GoogleDriveSource:
                         record = replace(record, rights=RightsState.DENIED)
                     if record.parent_id != parent or record.source_id == self._root:
                         records.append(replace(record, issue=InventoryIssue.OUTSIDE_ROOT))
+                    elif record.issue is not None or record.rights is RightsState.DENIED:
+                        records.append(record)
                     elif entry.kind is DriveEntryKind.FOLDER:
                         if record.source_id not in discovered:
-                            discovered.add(record.source_id)
+                            discovered[record.source_id] = parent
                             folders.append(record.source_id)
+                        elif discovered[record.source_id] != parent:
+                            raise ContractError("conflicting Drive folder parents")
                     elif entry.kind is DriveEntryKind.SHORTCUT:
                         records.append(replace(record, issue=InventoryIssue.SHORTCUT))
                     elif entry.kind is DriveEntryKind.INACCESSIBLE:
