@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/research-import-receipt/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "ingestion_state", "reason", "sha256", "normalized_sha256", "indexed_at"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "source": {"$ref": "https://github.com/VJsTV/model/schemas/research-source-manifest/v1"},
+    "ingestion_state": {"enum": ["indexed", "quarantined", "removed", "withdrawn"]},
+    "reason": {"type": ["string", "null"]},
+    "sha256": {"$ref": "#/$defs/digest"},
+    "normalized_sha256": {"$ref": "#/$defs/digest"},
+    "indexed_at": {"type": ["string", "null"], "format": "date-time"}
+  },
+  "$defs": {
+    "digest": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}(?![\\s\\S])"}
+  }
+}
