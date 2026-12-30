@@ -4,4 +4,7 @@ This is a **purely offline** simulation to support issues #33–35. It does not 
 
 The model deliberately distinguishes scheduler process health from observed playback. A fresh heartbeat alone is insufficient to classify a channel as live.
 
-**Unimplemented / requires independent review:** signed release authentication, per-asset rights evaluator integration, persisted lease recovery, actual frame-probe oracle, audited control-plane API, full failover policies, stress and timing benchmarks. This simulator is not authorization to modify production broadcasting.
+The [offline release gate](../security/release-policy.md) owns signed manifest checks
+and independent deployment evidence. The simulator still needs gate integration,
+per-asset rights checks, persisted lease recovery, a frame-probe oracle, and
+independently reviewed control-plane, failover and timing behavior.

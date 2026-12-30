@@ -1,0 +1,7 @@
+{
+  "schema_version": "1",
+  "signer_id": "signer-a",
+  "public_key_hex": "6ac9c87f7b47805fbea6d860366f23183d45286ec8bc8bc6a7f82c94c0c77b52",
+  "payload": "{\"channel\":\"ch1\",\"epoch\":1,\"expires_at\":\"2026-12-30T12:30:00.000000Z\",\"grant_revision\":\"grant1\",\"host_group\":\"fixture-group\",\"image_digest\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"issued_at\":\"2026-12-30T11:59:00.000000Z\",\"playlist_digest\":\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"restore_revision\":null,\"revision\":1,\"rollback_from_revision\":null,\"schema_version\":\"2\",\"signer_id\":\"signer-a\"}",
+  "signature_hex": "bcb64a2a57c57833b3425b561191ba4ddf752e738d703f15d0515427ef35526da0327d0a7341a8d9cc579ac73ef11e840030e0c248a26cbf6c1138b7dfa2f007"
+}
