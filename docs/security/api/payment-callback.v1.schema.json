@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/simulated-payment-callback/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "order_id", "kind", "product_id", "license_revision", "amount_minor", "currency"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "event_id": {"$ref": "#/$defs/id"},
+    "order_id": {"$ref": "#/$defs/id"},
+    "kind": {"enum": ["paid", "refunded", "disputed"]},
+    "product_id": {"$ref": "#/$defs/id"},
+    "license_revision": {"$ref": "#/$defs/id"},
+    "amount_minor": {"type": "integer", "minimum": 1, "maximum": 100000000},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}(?![\\s\\S])"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"}
+  }
+}

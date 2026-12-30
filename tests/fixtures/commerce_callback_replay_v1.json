@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "scenarios": {
+    "paid_then_refunded": {
+      "events": [["paid-a", "paid"], ["paid-a", "paid"], ["refund-a", "refunded"], ["paid-b", "paid"]],
+      "codes": ["callback_applied", "duplicate_callback", "callback_applied", "callback_ignored"],
+      "state": "refunded"
+    },
+    "refund_arrives_first": {
+      "events": [["refund-a", "refunded"], ["paid-a", "paid"]],
+      "codes": ["callback_applied", "callback_ignored"],
+      "state": "refunded"
+    },
+    "dispute_holds_late_payment": {
+      "events": [["disputed-a", "disputed"], ["paid-a", "paid"]],
+      "codes": ["callback_applied", "callback_ignored"],
+      "state": "held"
+    }
+  }
+}
