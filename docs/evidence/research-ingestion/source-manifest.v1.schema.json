@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/research-source-manifest/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "source_id", "revision", "title", "parent_id", "owner_scope",
+    "rights", "tests", "state", "access", "facts", "document_format", "modified_at",
+    "author_id", "domain", "sha256", "issue"
+  ],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "source_id": {"$ref": "#/$defs/opaqueId"},
+    "revision": {"$ref": "#/$defs/opaqueId"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 250},
+    "parent_id": {"$ref": "#/$defs/opaqueId"},
+    "owner_scope": {"const": "VJsTV"},
+    "rights": {"enum": ["NOT_VERIFIED", "VERIFIED", "DENIED"]},
+    "tests": {"enum": ["NOT_EXECUTED", "PASSED", "FAILED"]},
+    "state": {"enum": ["REVIEW_PENDING", "ADMITTED", "REJECTED", "WITHDRAWN"]},
+    "access": {"enum": ["PUBLIC", "RESTRICTED", "PRIVATE"]},
+    "facts": {"enum": ["REVIEW_PENDING", "VERIFIED", "CONTRADICTORY", "REJECTED"]},
+    "document_format": {"enum": [null, "markdown", "text", "json", "csv", "tsv"]},
+    "modified_at": {"type": ["string", "null"], "format": "date-time"},
+    "author_id": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/opaqueId"}]},
+    "domain": {"$ref": "#/$defs/opaqueId"},
+    "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}(?![\\s\\S])"},
+    "issue": {"enum": [null, "outside_root", "shortcut", "inaccessible", "conflicting_metadata"]}
+  },
+  "$defs": {
+    "opaqueId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"}
+  }
+}
