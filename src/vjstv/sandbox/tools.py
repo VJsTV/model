@@ -7,11 +7,12 @@ from difflib import unified_diff
 from enum import StrEnum
 from hashlib import sha256
 from io import StringIO
-from threading import Lock
+from threading import Event, Lock
 from typing import ClassVar
 
-from vjstv.contracts import ContractError
+from vjstv.contracts import ContractError, opaque_id
 
+from .runner import FixtureRunner
 from .snapshot import SourceSnapshot, require_path, require_sha256, source_text
 
 MAX_PATCH_BYTES = 128 * 1024
@@ -22,6 +23,7 @@ class Tool(StrEnum):
     READ = "read_source"
     SEARCH = "search_sources"
     PROPOSE = "propose_patch"
+    RUN_FIXTURE = "run_fixture"
 
 
 class ToolDenied(PermissionError):
@@ -88,8 +90,20 @@ class ProposePatch:
             raise ContractError("invalid patch edit set")
 
 
-ToolRequest = ListSources | ReadSource | SearchSources | ProposePatch
-_REQUEST_TYPES = {cls.tool: cls for cls in (ListSources, ReadSource, SearchSources, ProposePatch)}
+@dataclass(frozen=True, slots=True)
+class RunFixture:
+    tool: ClassVar[Tool] = Tool.RUN_FIXTURE
+    fixture_id: str
+    proposal_id: str | None = None
+
+    def __post_init__(self) -> None:
+        opaque_id(self.fixture_id, "fixture ID")
+        if self.proposal_id is not None:
+            require_sha256(self.proposal_id)
+
+
+ToolRequest = ListSources | ReadSource | SearchSources | ProposePatch | RunFixture
+_REQUEST_TYPES = {cls.tool: cls for cls in (ListSources, ReadSource, SearchSources, ProposePatch, RunFixture)}
 
 
 def parse_tool_request(raw: Mapping) -> ToolRequest:
@@ -128,15 +142,17 @@ class PatchProposal:
 
 class RepositoryBroker:
     def __init__(self, snapshot: SourceSnapshot, *, capabilities: frozenset[Tool] = frozenset(),
-                 editable_paths: frozenset[str] = frozenset()):
+                 editable_paths: frozenset[str] = frozenset(), fixtures: FixtureRunner | None = None):
         if (not isinstance(snapshot, SourceSnapshot) or not isinstance(capabilities, frozenset)
                 or not all(isinstance(tool, Tool) for tool in capabilities)
                 or not isinstance(editable_paths, frozenset)
-                or not editable_paths <= {item.path for item in snapshot.files}):
+                or not editable_paths <= {item.path for item in snapshot.files}
+                or (fixtures is not None and not isinstance(fixtures, FixtureRunner))):
             raise ContractError("invalid broker scope")
         self._snapshot = snapshot
         self._capabilities = capabilities
         self._editable = editable_paths
+        self._fixtures = fixtures
         self._proposals: dict[str, PatchProposal] = {}
         self._proposal_lock = Lock()
 
@@ -145,7 +161,7 @@ class RepositoryBroker:
         if _REQUEST_TYPES.get(tool) is not type(request) or tool not in self._capabilities:
             raise ToolDenied("tool is outside the approved capability set")
 
-    def dispatch(self, request: ToolRequest) -> dict:
+    def dispatch(self, request: ToolRequest, *, cancel: Event | None = None) -> dict:
         self._require(request)
         envelope = {"schema_version": "1", "source_sha": self._snapshot.source_sha,
                     "snapshot_sha256": self._snapshot.sha256}
@@ -166,7 +182,32 @@ class RepositoryBroker:
                     "first_line": request.first_line, "last_line": last, "text": text}
         if isinstance(request, SearchSources):
             return {**envelope, "matches": self._search(request)}
+        if isinstance(request, RunFixture):
+            return {**envelope, **self._run_fixture(request, cancel)}
         return self._propose(request).to_wire()
+
+    def _run_fixture(self, request: RunFixture, cancel: Event | None) -> dict:
+        runner = self._fixtures
+        if runner is None:
+            raise ToolDenied("fixture execution is unavailable")
+        plan = runner.plan(request.fixture_id)
+        if plan is None or (item := self._snapshot.file(plan.path)) is None:
+            raise ToolDenied("fixture is outside the approved test registry or snapshot")
+        proposal = None
+        source = item.data
+        if request.proposal_id is not None:
+            with self._proposal_lock:
+                proposal = self._proposals.get(request.proposal_id)
+            if proposal is None or len(proposal.edits) != 1 or proposal.edits[0].path != plan.path:
+                raise ToolDenied("proposal is unknown or changes files outside the fixture")
+            source = proposal.edits[0].replacement.encode()
+        return {
+            "proposal_id": proposal.proposal_id if proposal else None,
+            "patch_sha256": proposal.patch_sha256 if proposal else None,
+            "changed_paths": [edit.path for edit in proposal.edits] if proposal else [],
+            "tested_sha256": sha256(source).hexdigest(),
+            **runner.execute(plan, source, cancel),
+        }
 
     def _search(self, request: SearchSources) -> list[dict]:
         matches = []
