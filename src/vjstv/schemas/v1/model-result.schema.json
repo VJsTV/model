@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/model-result.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trace_id",
+    "answer",
+    "citations",
+    "abstained"
+  ],
+  "properties": {
+    "schema_version": { "$ref": "common.schema.json#/$defs/version" },
+    "trace_id": { "$ref": "common.schema.json#/$defs/opaqueId" },
+    "answer": { "type": "string" },
+    "citations": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/opaqueId" }
+    },
+    "abstained": { "type": "boolean" },
+    "provider": {
+      "$ref": "common.schema.json#/$defs/label",
+      "default": "fixture-only"
+    }
+  },
+  "if": {
+    "properties": {
+      "abstained": { "const": true }
+    }
+  },
+  "then": {
+    "properties": {
+      "citations": { "maxItems": 0 }
+    }
+  },
+  "else": {
+    "properties": {
+      "citations": { "minItems": 1 }
+    }
+  }
+}

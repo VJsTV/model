@@ -1,5 +1,5 @@
 import unittest
-from vjstv.contracts import EvidenceRef, ModelRequest, Visibility
+from vjstv.contracts import EvidenceRef, ModelRequest, SourceRef, TraceOutcome, Visibility
 from vjstv.gateway import OfflineGateway
 from vjstv.index import EvidenceIndex
 
@@ -23,6 +23,21 @@ class GatewayTests(unittest.TestCase):
     def test_unknown_abstains(self):
         out = OfflineGateway(self.index).answer(ModelRequest("Explain", "trace-one", ("missing",)))
         self.assertTrue(out.abstained)
+
+    def test_trace_pins_only_the_revision_used_in_the_answer(self):
+        gateway = OfflineGateway(self.index)
+        request = ModelRequest("Explain", "trace-one", ("fixture-one",))
+        result, trace = gateway.answer_with_trace(request)
+        self.assertEqual(trace.trace_id, result.trace_id)
+        self.assertEqual(trace.outcome, TraceOutcome.GROUNDED)
+        self.assertEqual(trace.sources, (SourceRef("fixture-one", "revision-1"),))
+
+        self.index.remove("fixture-one")
+        result, trace = gateway.answer_with_trace(request)
+        self.assertTrue(result.abstained)
+        self.assertEqual(trace.trace_id, result.trace_id)
+        self.assertEqual(trace.outcome, TraceOutcome.EVIDENCE_DENIED)
+        self.assertEqual(trace.sources, ())
 
     def test_mixed_unknown_abstains(self):
         out = OfflineGateway(self.index).answer(ModelRequest("Explain", "trace-one", ("fixture-one", "missing")))

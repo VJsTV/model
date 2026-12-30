@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/common.schema.json",
+  "$defs": {
+    "version": { "const": "1" },
+    "opaqueId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_revision"
+      ],
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/opaqueId" },
+        "source_revision": { "$ref": "#/$defs/opaqueId" }
+      }
+    }
+  }
+}

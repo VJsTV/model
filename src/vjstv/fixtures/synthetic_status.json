@@ -3,7 +3,7 @@
     "schema_version": "1",
     "evidence_id": "fixture:playback-health",
     "source_revision": "synthetic-v1",
-    "locator": "tests/fixtures/synthetic_status.json#L1-L13",
+    "locator": "src/vjstv/fixtures/synthetic_status.json#L1-L11",
     "classification": "PUBLIC",
     "reviewed": true
   },

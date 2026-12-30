@@ -1,0 +1,36 @@
+{
+  "evidence-ref": {
+    "schema_version": "1",
+    "evidence_id": "fixture:playback",
+    "source_revision": "synthetic-v1",
+    "locator": "fixtures/playback.json#L1",
+    "classification": "PUBLIC",
+    "reviewed": true
+  },
+  "grant-decision": {
+    "schema_version": "1",
+    "result": "ALLOW",
+    "reason": "Synthetic grant",
+    "grant_revision": "grant-v1"
+  },
+  "model-request": {
+    "schema_version": "1",
+    "trace_id": "replay-001",
+    "task": "Which observation demonstrates playback?",
+    "evidence_ids": ["fixture:playback"]
+  },
+  "model-result": {
+    "schema_version": "1",
+    "trace_id": "replay-001",
+    "answer": "A playable frame was observed.",
+    "citations": ["fixture:playback"],
+    "abstained": false
+  },
+  "trace": {
+    "schema_version": "1",
+    "trace_id": "replay-001",
+    "provider": "fixture-only",
+    "outcome": "grounded",
+    "sources": [{"evidence_id": "fixture:playback", "source_revision": "synthetic-v1"}]
+  }
+}
