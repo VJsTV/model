@@ -1,0 +1,181 @@
+{
+  "schema_version": "1",
+  "works": [
+    {
+      "work_id": "work-1",
+      "title": "Synthetic grid",
+      "creator_ids": [
+        "artist-a"
+      ],
+      "credits": [
+        {
+          "subject_id": "artist-a",
+          "role_id": "visual_creator",
+          "evidence": {
+            "schema_version": "1",
+            "evidence_id": "fixture:catalogue",
+            "source_revision": "synthetic-v1",
+            "locator": "synthetic:metadata",
+            "classification": "PUBLIC",
+            "reviewed": true
+          }
+        }
+      ]
+    }
+  ],
+  "performances": [
+    {
+      "performance_id": "perf-1",
+      "work_id": "work-1",
+      "event_id": "fixture-event",
+      "production_id": "fixture-production",
+      "performed_on": {
+        "value": "2025-02",
+        "precision": "month"
+      }
+    }
+  ],
+  "recordings": [
+    {
+      "recording_id": "capture-1",
+      "performance_id": "perf-1",
+      "format": {
+        "container": "matroska",
+        "duration_ms": 6000,
+        "video": {
+          "codec": "av1",
+          "width": 1920,
+          "height": 1080,
+          "fps_num": 30000,
+          "fps_den": 1001,
+          "frame_rate_mode": "variable",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_matrix": "bt709",
+          "color_range": "limited",
+          "pixel_aspect_num": 1,
+          "pixel_aspect_den": 1
+        },
+        "audio": null,
+        "provenance": [
+          {
+            "field": "video",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "fixture:catalogue",
+              "source_revision": "synthetic-v1",
+              "locator": "synthetic:metadata",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "recording_id": "capture-2",
+      "performance_id": "perf-1"
+    }
+  ],
+  "editions": [
+    {
+      "edition_id": "full-1",
+      "recording_id": "capture-1",
+      "title": "Full cut",
+      "duration_ms": 6000,
+      "grant_id": "fixture-site-grant",
+      "visibility": "PUBLIC"
+    },
+    {
+      "edition_id": "short-1",
+      "recording_id": "capture-1",
+      "title": "Short cut",
+      "duration_ms": 3000,
+      "edit_of": "full-1"
+    },
+    {
+      "edition_id": "external-2",
+      "recording_id": "capture-2",
+      "title": "Second angle"
+    }
+  ],
+  "renditions": [
+    {
+      "rendition_id": "playback-1",
+      "edition_id": "full-1",
+      "asset_id": "asset-full",
+      "role": "playback",
+      "format": {
+        "container": "matroska",
+        "duration_ms": 6000,
+        "video": {
+          "codec": "av1",
+          "width": 1920,
+          "height": 1080,
+          "fps_num": 30000,
+          "fps_den": 1001,
+          "frame_rate_mode": "variable",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_matrix": "bt709",
+          "color_range": "limited",
+          "pixel_aspect_num": 1,
+          "pixel_aspect_den": 1
+        },
+        "audio": null,
+        "provenance": [
+          {
+            "field": "video",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "fixture:catalogue",
+              "source_revision": "synthetic-v1",
+              "locator": "synthetic:metadata",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "segments": [
+    {
+      "segment_id": "final-frame-range",
+      "recording_id": "capture-1",
+      "start_ms": 3000,
+      "end_ms": 6000
+    }
+  ],
+  "playback_references": [
+    {
+      "reference_id": "reference-1",
+      "edition_id": "full-1",
+      "provider_id": "fixture-one",
+      "external_id": "100",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "fixture:catalogue",
+        "source_revision": "synthetic-v1",
+        "locator": "synthetic:metadata",
+        "classification": "PUBLIC",
+        "reviewed": true
+      },
+      "url": "https://example.invalid/fixture/100"
+    },
+    {
+      "reference_id": "reference-2",
+      "edition_id": "full-1",
+      "provider_id": "fixture-two",
+      "external_id": "200",
+      "evidence": {
+        "schema_version": "1",
+        "evidence_id": "fixture:catalogue",
+        "source_revision": "synthetic-v1",
+        "locator": "synthetic:metadata",
+        "classification": "PUBLIC",
+        "reviewed": true
+      }
+    }
+  ]
+}
