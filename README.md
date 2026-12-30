@@ -18,14 +18,15 @@ make setup
 make check PYTHON=.venv/bin/python
 make check-schemas
 make demo PYTHON=.venv/bin/python
-uv run --no-sync vjstv doctor
-uv run --no-sync vjstv demo --trace
+.venv/bin/vjstv doctor
+.venv/bin/vjstv demo --trace
 ```
 
 Dependency provisioning uses PyPI. The checks and commands run offline afterward.
 The core package has zero runtime dependencies. CI's existing `make check` and
 `make demo` also work directly with system Python 3.12. To build a wheel using the
-locked build backend, run `uv build --wheel --no-build-isolation` after setup.
+locked build backend, run `UV_CACHE_DIR=.uv-cache uv build --wheel --no-build-isolation`
+after setup.
 
 The [v1 contract documentation](docs/architecture/wire-contracts.md) describes the
 schema resources and synthetic replay.
