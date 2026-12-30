@@ -25,7 +25,7 @@ python -m vjstv.inference health --socket /absolute/private/run/inference.sock
 ```
 
 The broker binds a mode `0600` Unix socket, refuses to replace an existing path, and rechecks the owner approval and
-bundle stamps at dispatch and completion. Removing the approved digest or disabling the service blocks inference.
+bundle stamps at dispatch and completion. Removing the approved digest or disabling the service blocks dispatch and cancels active inference.
 These checks assume the runtime installation and bundle directory are controlled by the local operator. Use an
 egress-denied runtime environment and a read-only artifact mount for real models. Install approved native packages
 and their locked dependencies out of band. Workers receive a fresh temporary home, offline loading flags and a
@@ -49,7 +49,9 @@ One disposable worker runs at a time. `--queue` permits zero to eight waiting re
 queue wait, worker startup, artifact loading and generation. Timeout, disconnect, cancellation and output overflow
 terminate the worker process group. Native adapters check tokenized context and generation ceilings. The worker
 limits CPU, threads and CPU address space. The NVIDIA path restricts device visibility, samples process-tree RSS,
-and configures the runtime’s memory fraction or GPU layer count. MLX configures unified-memory and cache budgets.
+and configures the runtime’s memory fraction. MLX configures unified-memory and cache budgets. llama.cpp limits
+offload by GPU layer count on Apple and NVIDIA. Use zero for numeric GPU budget fields the selected adapter does
+not use.
 Process-tree RSS sampling can miss brief peaks and sums shared pages. Use host-level limits where a hard GPU or
 system-memory boundary is needed. Cold load per request is intentional for the cancellation boundary.
 

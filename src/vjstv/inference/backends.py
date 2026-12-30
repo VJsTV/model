@@ -188,7 +188,7 @@ def pytorch(path, manifest, job, start):
                 probe = _FirstToken(start)
                 stream_option = {} if role == "speech" else {"streamer": probe}
                 sequence, = model.generate(**inputs, max_new_tokens=job["output_tokens"], do_sample=False,
-                                           **stream_option)
+                                           return_dict_in_generate=False, **stream_option)
                 tokens = sequence[1:] if role == "speech" else sequence[input_tokens:]
                 output = processor.batch_decode([tokens], skip_special_tokens=True)[0]
                 generated = len(tokens)

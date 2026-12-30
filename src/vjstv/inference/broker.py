@@ -140,10 +140,16 @@ class Broker:
         except (OSError, ValueError):
             pass
 
+    def _approval_current(self):
+        try:
+            return self.approved(self.manifest.digest) is True
+        except OSError:
+            return False
+
     def _health(self):
         if self.enabled() is not True:
             return "disabled"
-        if self.approved(self.manifest.digest) is not True or not self.bundle.unchanged():
+        if not self._approval_current() or not self.bundle.unchanged():
             return "model_unavailable"
         if self.manifest.preflight() != "preflight_passed":
             return "model_unavailable"
@@ -197,9 +203,21 @@ class Broker:
             if manifest.engine == "fixture":
                 job["fixture_key"] = request.prompt.split("\n", 1)[0]
 
+        check_policy_at = 0.0
+
         def cancelled():
+            nonlocal check_policy_at
             # This protocol keeps the client write side open until the reply. Additional input cancels too.
-            return self.stopped.is_set() or bool(select.select([conn], [], [], 0)[0])
+            if self.stopped.is_set() or select.select([conn], [], [], 0)[0]:
+                return True
+            now = monotonic()
+            if now >= check_policy_at:
+                check_policy_at = now + 0.1
+                if self.enabled() is not True:
+                    raise Stop("disabled")
+                if not self._approval_current():
+                    raise Stop("model_unavailable")
+            return False
 
         response = self.worker.run(job, deadline, cancelled)
         if response.get("status") != "completed":

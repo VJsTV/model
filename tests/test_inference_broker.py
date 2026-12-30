@@ -169,6 +169,35 @@ class BrokerTests(unittest.TestCase):
             self.assertEqual(results[0]["status"], "cancelled")
         self.assertEqual(self.router.infer(self.request())["status"], "completed")
 
+    def test_owner_withdrawal_stops_an_active_worker(self):
+        entered = Event()
+        original = self.broker.worker.run
+        results = []
+
+        def observe(*args):
+            entered.set()
+            return original(*args)
+
+        with patch.object(self.broker.worker, "run", side_effect=observe):
+            thread = Thread(target=lambda: results.append(self.router.infer(self.request("delay"))))
+            thread.start()
+            self.assertTrue(entered.wait(1))
+            self.approved = False
+            thread.join(0.7)
+            self.assertFalse(thread.is_alive())
+        self.assertEqual(results[0]["status"], "model_unavailable")
+        self.approved = True
+        self.assertEqual(self.router.infer(self.request())["status"], "completed")
+
+    def test_native_gpu_budget_rejects_fields_the_runtime_cannot_apply(self):
+        raw = {**self.raw, "engine": "llama.cpp", "target":"nvidia", "model_path": "model.gguf",
+               "packages":{"llama-cpp-python":"0.3.8"}, "capabilities":["text"],
+               "files":[self.raw["files"][1], {**self.raw["files"][0], "path":"model.gguf", "role":"weights"}],
+               "limits":{**self.raw["limits"], "gpu_device":0, "gpu_layers":8}}
+        self.assertEqual(Manifest.parse(raw).limits.gpu_layers, 8)
+        with self.assertRaisesRegex(ValueError, "offload layer budget"):
+            Manifest.parse({**raw, "limits":{**raw["limits"], "gpu_fraction_percent":60}})
+
     def test_deadline_and_content_free_responses(self):
         start = monotonic()
         reply = self.router.infer(self.request("delay", timeout_ms=150))

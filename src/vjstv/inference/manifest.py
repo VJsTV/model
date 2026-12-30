@@ -19,7 +19,7 @@ ENGINES = {
     "llama.cpp": ({"cpu", "apple_silicon", "nvidia"}, LANGUAGE, {"llama-cpp-python"}),
     "mlx": ({"apple_silicon"}, LANGUAGE, {"mlx", "mlx-lm"}),
     "pytorch": ({"nvidia"}, CAPABILITIES, {"torch", "transformers", "numpy", "Pillow"}),
-    "vllm": ({"nvidia"}, LANGUAGE | {"vision"}, {"vllm", "transformers", "Pillow"}),
+    "vllm": ({"nvidia"}, LANGUAGE | {"vision"}, {"vllm", "torch", "transformers", "Pillow"}),
 }
 _SHA = re.compile(r"[a-f0-9]{64}")
 _PATH = re.compile(r"[A-Za-z0-9_.\-/]{1,240}")
@@ -174,12 +174,19 @@ class Manifest:
         if target == "cpu" and any((limits.gpu_device is not None, limits.gpu_memory_mib,
                                     limits.gpu_fraction_percent, limits.gpu_layers)):
             raise ValueError("CPU profiles cannot request GPU resources")
-        if target == "nvidia" and (limits.gpu_device is None or not limits.gpu_fraction_percent):
-            raise ValueError("NVIDIA profiles require one device and a memory fraction")
-        if target == "apple_silicon" and (limits.gpu_device is not None or not limits.gpu_memory_mib):
-            raise ValueError("Apple profiles require a unified memory budget")
-        if engine == "llama.cpp" and target != "cpu" and not limits.gpu_layers:
-            raise ValueError("GPU llama.cpp requires an explicit layer count")
+        if target == "nvidia" and limits.gpu_device is None:
+            raise ValueError("NVIDIA profiles require one device")
+        if target == "apple_silicon" and limits.gpu_device is not None:
+            raise ValueError("Apple profiles use the local unified-memory device")
+        if target != "cpu":
+            if engine == "llama.cpp":
+                if not limits.gpu_layers or limits.gpu_memory_mib or limits.gpu_fraction_percent:
+                    raise ValueError("llama.cpp supports an explicit offload layer budget")
+            elif engine == "mlx":
+                if not limits.gpu_memory_mib or limits.gpu_layers or limits.gpu_fraction_percent:
+                    raise ValueError("MLX requires a unified-memory allocator budget")
+            elif not limits.gpu_fraction_percent or limits.gpu_memory_mib or limits.gpu_layers:
+                raise ValueError("CUDA adapter requires an explicit memory fraction")
         return cls(raw["model_id"], raw["revision"], engine, target, path, capabilities, purposes,
                    tuple(sorted(packages.items())), raw["license_id"], raw["license_review"],
                    raw["quantization"], files, limits, canonical(raw))
