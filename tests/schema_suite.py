@@ -1,6 +1,8 @@
 """Verify the shipped schemas against the same vectors as the Python contracts."""
+from datetime import date
 from importlib.resources import files
 import json
+from pathlib import Path
 import unittest
 
 from jsonschema import Draft202012Validator
@@ -8,6 +10,10 @@ from referencing import Registry, Resource
 
 from contract_cases import cases
 from vjstv.cli import demo
+from vjstv.identity import IdentityAccess, IdentityIndex
+from vjstv.identity.contracts import IdentitySnapshot
+from vjstv.identity.review import ReviewJournal
+from vjstv.studios import ProductionAccess, ProductionIndex
 
 
 class SchemaTests(unittest.TestCase):
@@ -31,6 +37,24 @@ class SchemaTests(unittest.TestCase):
         Draft202012Validator(schemas["evidence-ref"], registry=registry).validate(evidence)
         for trace in json.loads(json.dumps(demo(include_trace=True)))["traces"]:
             Draft202012Validator(schemas["trace"], registry=registry).validate(trace)
+
+        fixtures = Path(__file__).parent / "fixtures"
+        identity = json.loads((fixtures / "creative-identities.v1.json").read_bytes())
+        production = json.loads((fixtures / "creative-production.v1.json").read_bytes())
+        for kind, body in (("creative-identities", identity), ("production-credits", production)):
+            Draft202012Validator(schemas[kind], registry=registry).validate(body)
+
+        snapshot = IdentitySnapshot.parse(identity)
+        journal = ReviewJournal(":memory:", snapshot, review_verified=lambda _: False,
+                                evidence_allowed=lambda _: True)
+        self.addCleanup(journal.close)
+        identities = IdentityIndex(snapshot, journal).view(
+            IdentityAccess(lambda _: True, lambda _: True), as_of=date(2026, 1, 1)
+        )
+        allows = ProductionAccess(lambda _: True, lambda _: True, lambda _: True, lambda _: True)
+        view = ProductionIndex.parse(snapshot, production).view(identities, allows)
+        profile = view.public_profile("artist-aurora-a")
+        Draft202012Validator(schemas["creative-public-profile"], registry=registry).validate(profile.to_wire())
 
 
 if __name__ == "__main__":
