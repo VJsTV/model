@@ -39,6 +39,17 @@ class SandboxSourceTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             SourceSnapshot.capture(self.root, COMMIT, {"playback.py": self.digest})
 
+    def test_capture_pins_the_approved_manifest_before_reading(self):
+        class Manifest(dict):
+            def items(self):
+                if getattr(self, "observed", False):
+                    raise AssertionError("manifest was consulted again after approval validation")
+                self.observed = True
+                return super().items()
+
+        snapshot = SourceSnapshot.capture(self.root, COMMIT, Manifest({"playback.py": self.digest}))
+        self.assertEqual(snapshot, self.snapshot)
+
     def test_traversal_symbolic_links_and_hardlinks_are_rejected(self):
         for path in ("../playback.py", "/playback.py", "escape/../playback.py", "./playback.py",
                      ".git/config", ".env.local", "private/key.txt", "bad\\path.py"):

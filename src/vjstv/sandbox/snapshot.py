@@ -83,7 +83,10 @@ class SourceSnapshot:
         """Use operator-approved byte digests from the sanitized, pinned export."""
         if not isinstance(approved_files, Mapping) or not 1 <= len(approved_files) <= MAX_FILES:
             raise ContractError("invalid approved source manifest")
-        for path, digest in approved_files.items():
+        pinned = tuple(approved_files.items())
+        if not 1 <= len(pinned) <= MAX_FILES:
+            raise ContractError("invalid approved source manifest")
+        for path, digest in pinned:
             require_path(path)
             require_sha256(digest)
         files = []
@@ -92,7 +95,7 @@ class SourceSnapshot:
             try:
                 root_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
                 stack.callback(os.close, root_fd)
-                for path, digest in sorted(approved_files.items()):
+                for path, digest in sorted(pinned):
                     item = SourceFile(path, _read_file(root_fd, path))
                     if item.sha256 != digest:
                         raise ContractError("source file differs from its approved digest")
@@ -110,6 +113,7 @@ class SourceSnapshot:
 
 
 def _read_file(root_fd: int, path: str) -> bytes:
+    require_path(path)
     parts = path.split("/")
     with ExitStack() as stack:
         directory = root_fd
