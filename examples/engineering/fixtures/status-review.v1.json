@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "reviewed_records": {
+    "fixture-review:historical-heartbeat": {
+      "reviewer": "fixture-reviewer",
+      "record_digest": "4763b9f976b47e760f97b1fc9fd5f0b8aff9e54120349fae79afbc0d9ff1fcc5"
+    },
+    "fixture-review:reviewed-status-repair": {
+      "reviewer": "fixture-reviewer",
+      "record_digest": "01770bc58e0dd9419c4cdeada3607d02bb13931753a5782693f4064e57dbeac0"
+    }
+  }
+}
