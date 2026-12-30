@@ -7,3 +7,42 @@ The Unix-domain transport uses a four-byte network-order unsigned length followe
 This is a broker client, not a llama.cpp/MLX server or model attestation system. A future adapter must bind the supplied digest to verified local weights, pin runtime and license, enforce process isolation, disable networking, enforce token quotas and cancellation on the server, and document socket filesystem permissions. Client timeout closes its socket but does not prove server-side cancellation. The injected test transport must itself respect deadlines. No weights or real private evidence are accessed here. No content should be logged; the receipt exposes only a byte count and status in addition to the answer and configured digest.
 
 Run make check and make demo with Python 3.12. Tests use synthetic text, fake adapters and a local Unix socket.
+
+## Runtime configuration
+
+`vjstv runtime list` shows the profile IDs and their approved purpose. The
+default `fixture-cpu` profile runs the deterministic `vjstv demo` in-process.
+Broker profiles select an operator-provisioned engine behind the existing Unix
+socket protocol.
+
+| Target | Profile IDs | Host preflight |
+| --- | --- | --- |
+| CPU | `fixture-cpu`, `llama-cpp-cpu` | Python fixture, or Linux/macOS with Unix sockets |
+| Apple Silicon | `mlx`, `llama-cpp-metal` | Native arm64 macOS and Unix sockets |
+| NVIDIA | `vllm`, `llama-cpp-cuda` | Linux, Unix sockets and a visible NVIDIA control device |
+
+Save broker settings in a local ignored file such as `private/runtime.toml`.
+Replace the example digest with the identifier approved for your local model.
+
+```toml
+schema_version = "1"
+profile = "llama-cpp-cpu"
+
+[broker]
+socket_path = "/absolute/path/to/operator-broker.sock"
+model_digest = "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+timeout_seconds = 5
+max_input_bytes = 32000
+max_output_tokens = 256
+```
+
+Run `vjstv runtime check --config private/runtime.toml` for preflight. Exit 0
+means the fixture is available or the selected host and socket path passed
+inspection. Exit 1 indicates an unavailable host or socket. Exit 2 indicates
+invalid configuration. Broker protocol, driver, runtime, license and model
+qualification require separate verification.
+
+Python callers can use `load_config` and `build_local_gateway` in
+`vjstv.runtime`. The caller supplies both the evidence admission function and
+the kill switch. Configuration files select the engine profile and budgets.
+They grant no evidence access and cannot enable inference on their own.

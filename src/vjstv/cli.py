@@ -3,12 +3,14 @@ import argparse
 from dataclasses import asdict
 from importlib.resources import files
 import json
+from pathlib import Path
 import sqlite3
 import sys
 
-from .contracts import EvidenceRef, ModelRequest
+from .contracts import ContractError, EvidenceRef, ModelRequest
 from .gateway import OfflineGateway
 from .index import EvidenceIndex
+from .runtime import RuntimeConfig, capabilities, inspect_runtime, load_config
 
 
 def demo(*, include_trace: bool = False) -> dict:
@@ -67,10 +69,27 @@ def main(argv: list[str] | None = None) -> int:
     demo_parser = commands.add_parser("demo", help="run the synthetic evidence demo")
     demo_parser.add_argument("--trace", action="store_true", help="include versioned evidence traces")
     commands.add_parser("doctor", help="check the local Python, SQLite, and demo resources")
+    runtime = commands.add_parser("runtime", help="list or inspect local runtime profiles")
+    runtime_commands = runtime.add_subparsers(dest="runtime_command", required=True)
+    runtime_commands.add_parser("list", help="list the supported profile configurations")
+    runtime_check = runtime_commands.add_parser("check", help="check a profile on this host")
+    runtime_check.add_argument("--config", type=Path, help="path to a local TOML configuration")
     args = parser.parse_args(argv)
     if args.command == "demo":
         print(json.dumps(demo(include_trace=args.trace), indent=2))
         return 0
+    if args.command == "runtime":
+        if args.runtime_command == "list":
+            print(json.dumps([asdict(profile) for profile in capabilities()], indent=2))
+            return 0
+        try:
+            config = load_config(args.config) if args.config is not None else RuntimeConfig()
+        except ContractError as exc:
+            print(json.dumps({"status": "invalid_configuration", "error": str(exc)}), file=sys.stderr)
+            return 2
+        report = inspect_runtime(config)
+        print(json.dumps(report, indent=2))
+        return 0 if report["status"] in {"fixture_available", "broker_socket_present"} else 1
     result = doctor()
     print(json.dumps(result, indent=2))
     return 0 if result["ok"] else 1
