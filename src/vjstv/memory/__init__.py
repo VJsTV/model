@@ -1,171 +1,223 @@
-"""Append-only reviewed engineering memory with evidence revalidation."""
+"""Append-only engineering memory with live evidence and withdrawal checks."""
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from collections import defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
-import hashlib
 import json
-import re
+from os import PathLike
 import sqlite3
-from typing import Callable
 
 from ..contracts import EvidenceRef, Visibility, opaque_id
-from ..index import EvidenceIndex
+from ..index import EvidenceLookup
+from .records import KINDS, EvidencePin, Record, RepairDetails, TrialReceipt, digest, require_clock
+from .revocation import EMPTY_CHECKPOINT, Revocation, RevocationCheckpoint, RevocationLog
 
-_SHA = re.compile(r"[0-9a-f]{64}")
-KINDS = frozenset({"claim", "decision", "repair"})
-
-
-def digest(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-@dataclass(frozen=True)
-class EvidencePin:
-    evidence_id: str
-    revision: str
-    content_digest: str
-
-    def __post_init__(self):
-        opaque_id(self.evidence_id, "evidence_id")
-        opaque_id(self.revision, "revision")
-        if not isinstance(self.content_digest, str) or not _SHA.fullmatch(self.content_digest):
-            raise ValueError("invalid evidence digest")
+__all__ = [
+    "EMPTY_CHECKPOINT", "Conflict", "EngineeringMemory", "EvidencePin", "HistoricalRecord", "Recall",
+    "Record", "RepairDetails", "Revocation", "RevocationCheckpoint", "RevocationLog", "TrialReceipt", "digest",
+]
 
 
-@dataclass(frozen=True)
-class Record:
-    record_id: str
-    scope: str
-    kind: str
-    statement: str
-    pins: tuple[EvidencePin, ...]
-    reviewer: str
-    valid_until: datetime
-    supersedes: str | None = None
-    patch_digest: str | None = None
-    test_outcome: str | None = None
-
-    def __post_init__(self):
-        for value in (self.record_id, self.scope, self.reviewer):
-            opaque_id(value, "record identifier")
-        if self.kind not in KINDS or not isinstance(self.statement, str) or not self.statement.strip() or len(self.statement) > 2000:
-            raise ValueError("invalid statement")
-        if (not isinstance(self.pins, tuple) or not 1 <= len(self.pins) <= 16
-                or any(not isinstance(p, EvidencePin) for p in self.pins)
-                or len({p.evidence_id for p in self.pins}) != len(self.pins)):
-            raise ValueError("invalid evidence pins")
-        if not isinstance(self.valid_until, datetime) or self.valid_until.utcoffset() is None:
-            raise ValueError("timezone-aware expiry required")
-        if self.supersedes is not None:
-            opaque_id(self.supersedes, "supersedes")
-        if self.kind == "repair":
-            if (not isinstance(self.patch_digest, str) or not _SHA.fullmatch(self.patch_digest)
-                    or self.test_outcome not in {"passed", "failed"}):
-                raise ValueError("repair needs patch digest and test outcome")
-        elif self.patch_digest is not None or self.test_outcome is not None:
-            raise ValueError("repair fields only allowed on repairs")
+@dataclass(frozen=True, slots=True)
+class Conflict:
+    topic: str | None
+    alternatives: tuple[Record, ...]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Recall:
     records: tuple[Record, ...]
     reason: str
+    conflicts: tuple[Conflict, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class HistoricalRecord:
+    record: Record
+    status: str
 
 
 class EngineeringMemory:
-    """Only operator-reviewed public synthetic records may enter this store."""
+    """Store reviewed synthetic engineering records and query with current policy."""
 
-    def __init__(self, index: EvidenceIndex, authorized: Callable[[EvidenceRef], bool],
-                 reviewer_authorized: Callable[[str], bool], path: str = ":memory:"):
+    def __init__(self, index: EvidenceLookup, authorized: Callable[[EvidenceRef], bool],
+                 reviewer_authorized: Callable[[str], bool], path: str | PathLike = ":memory:", *,
+                 revocations: RevocationLog | None = None,
+                 review_verified: Callable[[str, str, str], bool] | None = None,
+                 test_verified: Callable[[TrialReceipt], bool] | None = None,
+                 runtime_verified: Callable[[str, tuple[EvidencePin, ...]], bool] | None = None):
         self.index = index
         self.authorized = authorized
         self.reviewer_authorized = reviewer_authorized
+        self.revocations = revocations
+        self.review_verified = review_verified
+        self.test_verified = test_verified
+        self.runtime_verified = runtime_verified
         self.db = sqlite3.connect(path)
         self.db.execute("""CREATE TABLE IF NOT EXISTS memory (
             id TEXT PRIMARY KEY, scope TEXT NOT NULL, kind TEXT NOT NULL,
             supersedes TEXT UNIQUE, payload TEXT NOT NULL)""")
+        self.db.execute("CREATE INDEX IF NOT EXISTS memory_scope ON memory(scope, kind, id)")
 
-    def close(self):
+    def close(self) -> None:
         self.db.close()
 
-    def _valid(self, record, now):
-        if record.valid_until <= now or self.reviewer_authorized(record.reviewer) is not True:
+    def _withdrawn(self) -> frozenset[tuple[str, str]]:
+        return self.revocations.denied() if self.revocations else frozenset()
+
+    def _verified(self, record: Record, withdrawn: frozenset[tuple[str, str]]) -> bool:
+        if (("record", record.record_id) in withdrawn or ("reviewer", record.reviewer) in withdrawn
+                or self.reviewer_authorized(record.reviewer) is not True):
             return False
+        if record.assertion is None:
+            return self.revocations is None
+        if (self.revocations is None or self.review_verified is None
+                or ("receipt", record.review_receipt) in withdrawn
+                or self.review_verified(record.reviewer, record.review_receipt, record.review_digest()) is not True):
+            return False
+        if record.assertion == "observed_runtime":
+            if (self.runtime_verified is None or ("receipt", record.runtime_receipt) in withdrawn
+                    or self.runtime_verified(record.runtime_receipt, record.pins) is not True):
+                return False
+        if record.repair is not None:
+            return self.test_verified is not None and all(
+                ("receipt", receipt.receipt_id) not in withdrawn and self.test_verified(receipt) is True
+                for receipt in (record.repair.before, record.repair.after)
+            )
+        return True
+
+    def _admitted(self, record: Record, withdrawn: frozenset[tuple[str, str]], *, historical: bool) -> bool:
+        if not self._verified(record, withdrawn):
+            return False
+        past = getattr(self.index, "lookup_historical", None) if historical else None
+        live = self.index.lookup
+        if record.assertion == "verified_source":
+            live = getattr(self.index, "lookup_source", live)
         quoted = False
         for pin in record.pins:
-            entry = self.index.lookup(pin.evidence_id)
+            if ("evidence", pin.evidence_id) in withdrawn:
+                return False
+            entry = past(pin.evidence_id, pin.revision) if past is not None else live(pin.evidence_id)
             if entry is None:
                 return False
             ref, text = entry
-            if (ref.source_revision != pin.revision or digest(text) != pin.content_digest
+            if (ref.evidence_id != pin.evidence_id or ref.source_revision != pin.revision
+                    or (pin.locator is not None and ref.locator != pin.locator)
                     or ref.classification is not Visibility.PUBLIC or not ref.reviewed
-                    or self.authorized(ref) is not True):
+                    or self.authorized(ref) is not True or digest(text) != pin.content_digest):
                 return False
-            # Initial extractive memory: arbitrary generated statements are not admitted.
             quoted = quoted or record.statement in text
         return quoted
 
     @staticmethod
-    def _decode(payload):
-        raw = json.loads(payload)
-        raw["pins"] = tuple(EvidencePin(**pin) for pin in raw["pins"])
-        raw["valid_until"] = datetime.fromisoformat(raw["valid_until"])
-        return Record(**raw)
-
-    @staticmethod
-    def _clock(now):
-        if not isinstance(now, datetime) or now.utcoffset() is None:
-            raise ValueError("timezone-aware clock required")
+    def _active(record: Record, now: datetime) -> bool:
+        return (record.valid_until > now and (record.valid_from is None or record.valid_from <= now)
+                and record.assertion not in {"proposed", "historical"}
+                and record.test_outcome != "failed")
 
     def append(self, record: Record, now: datetime) -> bool:
-        self._clock(now)
-        if not self._valid(record, now):
+        require_clock(now)
+        if record.valid_until <= now or (record.valid_from is not None and now < record.valid_from):
+            raise PermissionError("record is outside its review interval")
+        withdrawn = self._withdrawn()
+        if not self._admitted(record, withdrawn, historical=record.assertion == "historical"):
             raise PermissionError("record lacks current reviewed evidence")
-        raw = asdict(record)
-        raw["valid_until"] = record.valid_until.isoformat()
-        payload = json.dumps(raw, sort_keys=True, separators=(",", ":"))
-        # Reserve the write transaction before looking up supersession state.
+        payload = record.payload()
         self.db.execute("BEGIN IMMEDIATE")
-        try:
+        with self.db:
             existing = self.db.execute("SELECT payload FROM memory WHERE id=?", (record.record_id,)).fetchone()
             if existing is not None:
-                if existing[0] != payload:
+                if Record.parse(json.loads(existing[0])) != record:
                     raise ValueError("record ID collision")
-                self.db.commit()
                 return False
             if record.supersedes:
-                old = self.db.execute("SELECT scope, kind FROM memory WHERE id=?", (record.supersedes,)).fetchone()
-                if old != (record.scope, record.kind):
-                    raise ValueError("supersession must refer to existing same-scope record")
+                previous = self.db.execute("SELECT payload FROM memory WHERE id=?", (record.supersedes,)).fetchone()
+                if previous is None:
+                    raise ValueError("supersession must refer to an existing record")
+                old = Record.parse(json.loads(previous[0]))
+                if (old.scope != record.scope or old.kind != record.kind
+                        or old.conflict_key() != record.conflict_key()):
+                    raise ValueError("supersession must use the same scope, kind and topic")
+                if not self._active(record, now):
+                    raise ValueError("supersession requires a current reviewed assertion")
                 if self.db.execute("SELECT 1 FROM memory WHERE supersedes=?", (record.supersedes,)).fetchone():
                     raise ValueError("record already superseded")
+            if self._withdrawn() != withdrawn:
+                raise PermissionError("withdrawal authority changed during append")
             self.db.execute("INSERT INTO memory VALUES (?, ?, ?, ?, ?)",
                             (record.record_id, record.scope, record.kind, record.supersedes, payload))
-            self.db.commit()
             return True
-        except BaseException:
-            self.db.rollback()
-            raise
 
-    def recall(self, scope: str, kind: str, now: datetime) -> Recall:
-        self._clock(now)
+    @staticmethod
+    def _query(scope: str, kind: str, now: datetime, topic: str | None) -> None:
+        require_clock(now)
         opaque_id(scope, "scope")
         if kind not in KINDS:
             raise ValueError("invalid kind")
-        rows = self.db.execute("""SELECT m.payload FROM memory m WHERE m.scope=? AND m.kind=?
-            AND NOT EXISTS (SELECT 1 FROM memory newer WHERE newer.supersedes=m.id)
-            ORDER BY m.id""", (scope, kind))
-        records = []
+        if topic is not None:
+            opaque_id(topic, "topic")
+
+    def recall(self, scope: str, kind: str, now: datetime, *, topic: str | None = None) -> Recall:
+        self._query(scope, kind, now, topic)
         try:
+            withdrawn = self._withdrawn()
+            rows = self.db.execute("""SELECT m.payload FROM memory m WHERE m.scope=? AND m.kind=?
+                AND NOT EXISTS (SELECT 1 FROM memory newer WHERE newer.supersedes=m.id)
+                ORDER BY m.id""", (scope, kind))
+            groups = defaultdict(list)
             for (payload,) in rows:
-                record = self._decode(payload)
-                if self._valid(record, now) and (record.kind != "repair" or record.test_outcome == "passed"):
-                    records.append(record)
+                record = Record.parse(json.loads(payload))
+                if ((topic is None or record.topic == topic) and self._active(record, now)
+                        and self._admitted(record, withdrawn, historical=False)):
+                    groups[record.conflict_key()].append(record)
+            if self._withdrawn() != withdrawn:
+                return Recall((), "validation_error")
         except Exception:
             return Recall((), "validation_error")
+        records = []
+        conflicts = []
+        for (group_topic, _, _), alternatives in groups.items():
+            if len({record.statement for record in alternatives}) > 1:
+                conflicts.append(Conflict(group_topic, tuple(alternatives)))
+            else:
+                records.extend(alternatives)
+        if conflicts:
+            return Recall((), "conflicting_records", tuple(conflicts))
         if not records:
             return Recall((), "no_current_reviewed_record")
-        if len({r.statement for r in records}) != 1:
-            return Recall((), "conflicting_records")
         return Recall(tuple(records), "reviewed_evidence")
+
+    def history(self, scope: str, kind: str, now: datetime, *, topic: str | None = None) -> tuple[HistoricalRecord, ...]:
+        """Read reviewed archival records with explicit status and the live admission policy."""
+        self._query(scope, kind, now, topic)
+        if self.revocations is None:
+            return ()
+        try:
+            withdrawn = self._withdrawn()
+            rows = self.db.execute("""SELECT m.payload,
+                    EXISTS (SELECT 1 FROM memory newer WHERE newer.supersedes=m.id)
+                FROM memory m WHERE m.scope=? AND m.kind=? ORDER BY m.id""", (scope, kind))
+            records = []
+            for payload, superseded in rows:
+                record = Record.parse(json.loads(payload))
+                if (record.assertion is None or (topic is not None and record.topic != topic)
+                        or record.valid_from > now or not self._admitted(record, withdrawn, historical=True)):
+                    continue
+                if superseded:
+                    status = "superseded"
+                elif record.test_outcome == "failed":
+                    status = "failed_repair"
+                elif record.assertion in {"proposed", "historical"}:
+                    status = record.assertion
+                elif record.valid_until <= now:
+                    status = "expired_review"
+                elif self._admitted(record, withdrawn, historical=False):
+                    status = "current"
+                else:
+                    status = "past_source"
+                records.append(HistoricalRecord(record, status))
+            return tuple(records) if self._withdrawn() == withdrawn else ()
+        except Exception:
+            return ()
