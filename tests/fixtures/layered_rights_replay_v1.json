@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "cases": [
+    {"name": "fully scoped embed", "mutation": "none", "result": "ALLOW", "code": "allowed"},
+    {"name": "embedding never permits broadcasting", "mutation": "broadcast", "result": "DENY", "code": "unlicensed_scope"},
+    {"name": "paid reuse requires its own agreement", "mutation": "campaign", "result": "DENY", "code": "unlicensed_scope"},
+    {"name": "training disabled even with synthetic grant", "mutation": "training", "result": "DENY", "code": "training_disabled"},
+    {"name": "missing music permission", "mutation": "missing_music", "result": "DENY", "code": "unlicensed_scope"},
+    {"name": "separate restriction overrides broader grant", "mutation": "restrict_territory", "result": "DENY", "code": "explicit_denial"},
+    {"name": "unlicensed territory", "mutation": "territory", "result": "DENY", "code": "territory_excluded"},
+    {"name": "expiry boundary", "mutation": "expiry", "result": "DENY", "code": "outside_usage_window"},
+    {"name": "unreviewed candidate revision", "mutation": "conflict", "result": "REVIEW", "code": "agreement_conflict"},
+    {"name": "different rendition", "mutation": "alternate", "result": "REVIEW", "code": "rendition_unverified"},
+    {"name": "stale agreement bundle", "mutation": "stale_bundle", "result": "DENY", "code": "agreement_stale"}
+  ]
+}
