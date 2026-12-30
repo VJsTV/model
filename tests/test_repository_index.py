@@ -218,6 +218,15 @@ class RepositoryIndexTests(unittest.TestCase):
         self.assertEqual(edge.target, Node("symbol", path, "onRequestGet"))
         self.assertEqual(edge.citation.first_line, 1)
 
+    def test_bounded_fallback_keeps_following_lines_and_rejects_mixed_yaml_indent(self):
+        self.files["notes.txt"] = b"before\n" + b"x" * 9000 + b"\nkept after long line\n"
+        self.files["_config.yml"] = b"collections:\n   projects:\n  breaks_indentation:\n"
+        self.ingest()
+        hit, = self.index.find("kept after long line")
+        self.assertEqual((hit.citation.first_line, hit.citation.last_line), (3, 3))
+        self.assertFalse(self.index.find(symbol="collections.projects"))
+        self.assertFalse(any(edge.relationship == "reads_collection" for edge in self.index.graph()))
+
     def test_exact_crlf_spans(self):
         self.files["tools/crlf.py"] = b"\r\ndef exact():\r\n    return 1\r\n"
         self.ingest()

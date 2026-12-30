@@ -70,7 +70,7 @@ def build_graph(files: dict[str, tuple[str, tuple[Reference, ...]]],
                 routes[declaration.split(" ", 1)[1]].add(route)
                 route_declarations[path].append((route, ref))
             if ref.kind == "collection_declaration" and language == "yaml" and path in {"_config.yml", "_config.yaml"}:
-                collections[ref.target].append(Node("collection", path, ref.target))
+                collections[ref.target].append((Node("collection", path, ref.target), ref.line))
 
     edges: set[Edge] = set()
 
@@ -139,14 +139,11 @@ def build_graph(files: dict[str, tuple[str, tuple[Reference, ...]]],
                         add(file, "uses_" + ref.kind, Node("file", target), path, ref.line)
                         break
             elif ref.kind == "collection":
-                for target in collections.get(ref.target, ()):
+                for target, _ in collections.get(ref.target, ()):
                     add(file, "reads_collection", target, path, ref.line)
-        for slug, declarations in collections.items():
-            if path.startswith(f"_{slug}/"):
-                for collection in declarations:
-                    config_refs = files[collection.path][1]
-                    for ref in config_refs:
-                        if ref.kind == "collection_declaration" and ref.target == slug:
-                            add(collection, "contains_source", file, collection.path, ref.line)
+        top, separator, _ = path.partition("/")
+        if separator and top.startswith("_"):
+            for collection, line in collections.get(top[1:], ()):
+                add(collection, "contains_source", file, collection.path, line)
     return tuple(sorted(edges, key=lambda edge: (edge.source, edge.relationship, edge.target,
                                                 edge.citation.path, edge.citation.first_line)))

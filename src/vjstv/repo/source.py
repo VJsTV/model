@@ -148,6 +148,7 @@ def _yaml(lines: list[str]) -> tuple[list[Span], list[Reference]]:
     references: list[Reference] = []
     parents: list[tuple[int, str, bool]] = []
     keys: set[tuple[str, ...]] = set()
+    child_depths: dict[tuple[str, ...], int] = {}
     for number, line in enumerate(lines, 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
@@ -159,8 +160,9 @@ def _yaml(lines: list[str]) -> tuple[list[Span], list[Reference]]:
             parents.pop()
         if (not parents and depth) or (parents and not parents[-1][2]):
             return [], []
-        path = (*[parent[1] for parent in parents], name)
-        if path in keys:
+        parent_path = tuple(parent[1] for parent in parents)
+        path = (*parent_path, name)
+        if path in keys or child_depths.setdefault(parent_path, depth) != depth:
             return [], []
         keys.add(path)
         parents.append((depth, name, not value or value.startswith("#")))
@@ -255,8 +257,7 @@ def chunks(text: str, spans: list[Span], references: list[Reference]) -> Iterato
     lines = [line + "\n" for line in lines[:-1]] + ([lines[-1]] if lines[-1] else [])
     seen: set[Span] = set()
     anchors = [Span("reference", "", line, line) for line in sorted({ref.line for ref in references})]
-    fallback = [Span("text", "", first, min(first + MAX_SPAN - 1, len(lines)))
-                for first in range(1, len(lines) + 1, MAX_SPAN)]
+    fallback = list(_fallback(lines))
     for span in [*spans, *anchors, *fallback]:
         last = min(span.last, span.first + MAX_SPAN - 1, len(lines))
         parts = []
@@ -272,3 +273,20 @@ def chunks(text: str, spans: list[Span], references: list[Reference]) -> Iterato
             if bounded not in seen:
                 seen.add(bounded)
                 yield bounded, "".join(parts)
+
+
+def _fallback(lines: list[str]) -> Iterator[Span]:
+    start = 1
+    size = 0
+    for number, line in enumerate(lines, 1):
+        if number - start == MAX_SPAN or size + len(line) > MAX_TEXT:
+            if number > start:
+                yield Span("text", "", start, number - 1)
+            start = number
+            size = 0
+        if len(line) > MAX_TEXT:
+            start = number + 1
+        else:
+            size += len(line)
+    if start <= len(lines):
+        yield Span("text", "", start, len(lines))
