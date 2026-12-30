@@ -1,0 +1,543 @@
+{
+  "schema_version": "1",
+  "revision": "synthetic-identities-v1",
+  "entities": [
+    {
+      "entity_id": "artist-aurora-a",
+      "kind": "person",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Auróra Grid",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "a-main",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-main",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-main",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        },
+        {
+          "text": "オーロラ・グリッド",
+          "kind": "stage",
+          "proof": {
+            "claim_id": "a-ja",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-ja",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-ja",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": "ja"
+        },
+        {
+          "text": "Aurora Guriddo",
+          "kind": "transliteration",
+          "proof": {
+            "claim_id": "a-trans",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-trans",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-trans",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": "ja-Latn"
+        },
+        {
+          "text": "Grid Echo",
+          "kind": "stage",
+          "proof": {
+            "claim_id": "a-old",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-old",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-old",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": "en",
+          "period": {
+            "until_date": "2025-01-01"
+          }
+        },
+        {
+          "text": "Grid Phase",
+          "kind": "stage",
+          "proof": {
+            "claim_id": "a-new",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-new",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-new",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": "en",
+          "period": {
+            "from_date": "2025-01-01"
+          }
+        },
+        {
+          "text": "Future Grid",
+          "kind": "alias",
+          "proof": {
+            "claim_id": "a-future",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-future",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-future",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": "en",
+          "period": {
+            "from_date": "2028-01-01"
+          }
+        }
+      ],
+      "anchors": [
+        {
+          "kind": "source",
+          "value": "capture-17",
+          "namespace": "synthetic-reference",
+          "proof": {
+            "claim_id": "a-source",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-source",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-source",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        },
+        {
+          "kind": "url",
+          "value": "https://Example.INVALID:443/grid-phase",
+          "shared": false,
+          "proof": {
+            "claim_id": "a-url",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-url",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-url",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        },
+        {
+          "kind": "url",
+          "value": "https://example.invalid/team",
+          "shared": true,
+          "proof": {
+            "claim_id": "a-shared",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-shared",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-shared",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        }
+      ],
+      "facts": [
+        {
+          "field": "country",
+          "value": "JP",
+          "proof": {
+            "claim_id": "a-country",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-country",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-country",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        },
+        {
+          "field": "biography",
+          "value": "Synthetic live visuals practitioner.",
+          "proof": {
+            "claim_id": "a-bio",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-bio",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-bio",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        },
+        {
+          "field": "equipment",
+          "value": "Unlisted equipment",
+          "proof": {
+            "claim_id": "a-private",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:a-private",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:a-private",
+              "classification": "PRIVATE",
+              "reviewed": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "entity_id": "artist-aurora-b",
+      "kind": "person",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Auróra Grid",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "b-main",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:b-main",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:b-main",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [
+        {
+          "kind": "source",
+          "value": "capture-18",
+          "namespace": "synthetic-reference",
+          "proof": {
+            "claim_id": "b-source",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:b-source",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:b-source",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        },
+        {
+          "kind": "url",
+          "value": "https://example.invalid/team",
+          "shared": true,
+          "proof": {
+            "claim_id": "b-shared",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:b-shared",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:b-shared",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        }
+      ],
+      "facts": [
+        {
+          "field": "country",
+          "value": "BR",
+          "proof": {
+            "claim_id": "b-country",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:b-country",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:b-country",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "entity_id": "artist-near",
+      "kind": "person",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Aurora Grids",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "near",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:near",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:near",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [],
+      "facts": []
+    },
+    {
+      "entity_id": "artist-import",
+      "kind": "person",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Fold Pattern",
+          "kind": "alias",
+          "proof": {
+            "claim_id": "import-name",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:import-name",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:import-name",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [
+        {
+          "kind": "source",
+          "value": "fold-record",
+          "namespace": "synthetic-reference",
+          "proof": {
+            "claim_id": "import-source",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:import-source",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:import-source",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          }
+        }
+      ],
+      "facts": []
+    },
+    {
+      "entity_id": "studio-a",
+      "kind": "studio",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Studio Fixture A",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "studio-a-main",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:studio-a-main",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:studio-a-main",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        },
+        {
+          "text": "Original Fixture Studio",
+          "kind": "alias",
+          "proof": {
+            "claim_id": "studio-a-old",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:studio-a-old",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:studio-a-old",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": "en",
+          "period": {
+            "until_date": "2025-01-01"
+          }
+        }
+      ],
+      "anchors": [],
+      "facts": []
+    },
+    {
+      "entity_id": "studio-b",
+      "kind": "studio",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Studio Fixture B",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "studio-b-main",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:studio-b-main",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:studio-b-main",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [],
+      "facts": []
+    },
+    {
+      "entity_id": "collective-a",
+      "kind": "collective",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Auróra Grid",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "collective-a-main",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:collective-a-main",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:collective-a-main",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [],
+      "facts": []
+    },
+    {
+      "entity_id": "team-a",
+      "kind": "team",
+      "visibility": "PUBLIC",
+      "names": [
+        {
+          "text": "Temporary Fixture Team",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "team-a-main",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:team-a-main",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:team-a-main",
+              "classification": "PUBLIC",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [],
+      "facts": []
+    },
+    {
+      "entity_id": "private-artist",
+      "kind": "person",
+      "visibility": "PRIVATE",
+      "names": [
+        {
+          "text": "Hidden Synthetic Person",
+          "kind": "professional",
+          "proof": {
+            "claim_id": "private-name",
+            "state": "verified",
+            "evidence": {
+              "schema_version": "1",
+              "evidence_id": "e:private-name",
+              "source_revision": "synthetic-v1",
+              "locator": "fixture:private-name",
+              "classification": "PRIVATE",
+              "reviewed": true
+            }
+          },
+          "language": null
+        }
+      ],
+      "anchors": [],
+      "facts": []
+    }
+  ],
+  "practitioners": [
+    {
+      "practitioner_id": "practitioner-17",
+      "entity_id": "artist-aurora-a",
+      "proof": {
+        "claim_id": "practice-17",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:practice-17",
+          "source_revision": "synthetic-v1",
+          "locator": "fixture:practice-17",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    }
+  ]
+}
