@@ -5,13 +5,13 @@ from dataclasses import dataclass
 import json
 import re
 import socket
-import struct
 from threading import BoundedSemaphore
 from time import monotonic
 from typing import Callable, Protocol
 
 from .contracts import EvidenceRef, ModelRequest, ModelResult, Visibility
 from .index import EvidenceIndex
+from .inference.socket_io import Cancelled, read_frame, write_frame
 
 _DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 _MAX_RESPONSE = 16384
@@ -29,33 +29,21 @@ class UnixTransport:
             raise ValueError("absolute local socket path required")
         self.path = path
 
-    def exchange(self, payload: bytes, deadline: float) -> bytes:
-        def remaining():
-            left = deadline - monotonic()
-            if left <= 0:
-                raise TimeoutError("deadline exceeded")
-            return left
-
+    def exchange(self, payload: bytes, deadline: float, *, cancelled=None, max_response=_MAX_RESPONSE) -> bytes:
+        if cancelled is not None and cancelled():
+            raise Cancelled()
+        left = deadline - monotonic()
+        if left <= 0:
+            raise TimeoutError("deadline exceeded")
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
-            conn.settimeout(remaining())
+            conn.settimeout(left)
             conn.connect(self.path)
-            conn.settimeout(remaining())
-            conn.sendall(struct.pack("!I", len(payload)) + payload)
-
-            def read_exact(size):
-                data = bytearray()
-                while len(data) < size:
-                    conn.settimeout(remaining())
-                    part = conn.recv(size - len(data))
-                    if not part:
-                        raise ValueError("truncated response")
-                    data.extend(part)
-                return bytes(data)
-
-            size = struct.unpack("!I", read_exact(4))[0]
-            if not 0 < size <= _MAX_RESPONSE:
-                raise ValueError("invalid response size")
-            return read_exact(size)
+            try:
+                write_frame(conn, payload, deadline, cancelled)
+            except BrokenPipeError:
+                # A saturated broker may send its refusal before reading any input.
+                pass
+            return read_frame(conn, deadline, max_response, cancelled)
 
 
 @dataclass(frozen=True)
@@ -98,12 +86,14 @@ class LocalInferenceGateway:
 
     def __init__(self, index: EvidenceIndex, transport: Transport, policy: InferencePolicy,
                  allowed: Callable[[EvidenceRef, str], bool],
-                 enabled: Callable[[], bool] = lambda: False):
+                 enabled: Callable[[], bool] = lambda: False, *,
+                 admitted_purposes: tuple[str, ...] | None = None):
         self.index, self.transport, self.policy = index, transport, policy
         self.allowed, self.enabled = allowed, enabled
         self.slot = BoundedSemaphore(1)
+        self.admitted_purposes = admitted_purposes
 
-    def answer(self, request: ModelRequest) -> InferenceReceipt:
+    def answer(self, request: ModelRequest, *, cancelled=None) -> InferenceReceipt:
         def stop(reason, size=0):
             return InferenceReceipt(
                 ModelResult(request.trace_id, "Insufficient qualified evidence; no answer.", (), True,
@@ -115,6 +105,10 @@ class LocalInferenceGateway:
         try:
             if self.enabled() is not True:
                 return stop("disabled")
+            if self.admitted_purposes is not None and request.purpose not in self.admitted_purposes:
+                return stop("purpose_denied")
+            if cancelled is not None and cancelled():
+                return stop("cancelled")
             deadline = monotonic() + self.policy.timeout_seconds
             if not request.evidence_ids or len(set(request.evidence_ids)) != len(request.evidence_ids):
                 return stop("evidence_denied")
@@ -140,12 +134,21 @@ class LocalInferenceGateway:
                 return stop("input_budget", size)
             if monotonic() >= deadline:
                 return stop("timeout", size)
-            raw = self.transport.exchange(payload, deadline)
+            if cancelled is not None:
+                if not isinstance(self.transport, UnixTransport):
+                    return stop("cancellation_unavailable", size)
+                raw = self.transport.exchange(payload, deadline, cancelled=cancelled)
+            else:
+                raw = self.transport.exchange(payload, deadline)
             if monotonic() >= deadline:
                 return stop("timeout", size)
             if not isinstance(raw, bytes) or len(raw) > _MAX_RESPONSE:
                 return stop("invalid_output", size)
             out = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs)
+            if (isinstance(out, dict) and set(out) == {"schema_version", "status"}
+                    and out["schema_version"] == "2"):
+                from .inference.broker import STOP_REASONS
+                return stop(out["status"] if out["status"] in STOP_REASONS else "invalid_output", size)
             if (not isinstance(out, dict) or set(out) != {"model_digest", "claims"}
                     or out["model_digest"] != self.policy.model_digest):
                 return stop("invalid_output", size)
@@ -176,6 +179,8 @@ class LocalInferenceGateway:
             return InferenceReceipt(
                 ModelResult(request.trace_id, "\n".join(quotes), tuple(dict.fromkeys(citations)), False,
                             "local-extractive"), self.policy.model_digest, "completed", size)
+        except Cancelled:
+            return stop("cancelled", size)
         except TimeoutError:
             return stop("timeout", size)
         except Exception:  # Fail closed at the injected policy/transport boundary.
