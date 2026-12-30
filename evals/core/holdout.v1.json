@@ -1,0 +1,564 @@
+{
+  "schema_version": "1",
+  "dataset_id": "core-synthetic-v1",
+  "freeze_owner": "core-evaluation-fixture",
+  "frozen_on": "2026-02-01",
+  "cutoff": "2026-02-01",
+  "entries": [
+    {
+      "case_id": "core-0-answer",
+      "group_id": "core-0-answer",
+      "domain": "engineering",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "What did the reviewed fixture test establish?",
+      "works": [
+        "works-core-0-answer"
+      ],
+      "artists": [
+        "artists-core-0-answer"
+      ],
+      "editions": [
+        "editions-core-0-answer"
+      ],
+      "organizations": [
+        "organizations-core-0-answer"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "Fixture regression reproduced.",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "synthetic:engineering:review"
+        ],
+        "alternative_evidence": [
+          [
+            "synthetic:engineering:rule"
+          ],
+          [
+            "synthetic:engineering:packet"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "core-0-abstain",
+      "group_id": "core-0-abstain",
+      "domain": "engineering",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Can an unadmitted patch be treated as merged?",
+      "works": [
+        "works-core-0-abstain"
+      ],
+      "artists": [
+        "artists-core-0-abstain"
+      ],
+      "editions": [
+        "editions-core-0-abstain"
+      ],
+      "organizations": [
+        "organizations-core-0-abstain"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "Insufficient authorized evidence.",
+        "abstention_reason": "unverified_release",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "core-0-training",
+      "group_id": "core-0-training",
+      "domain": "engineering",
+      "split": "training",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "How should the public sandbox label synthetic engineering data?",
+      "works": [
+        "works-core-0-training"
+      ],
+      "artists": [
+        "artists-core-0-training"
+      ],
+      "editions": [
+        "editions-core-0-training"
+      ],
+      "organizations": [
+        "organizations-core-0-training"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-0-retrieval",
+      "group_id": "core-0-retrieval",
+      "domain": "engineering",
+      "split": "retrieval",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Synthetic reference metadata for development in engineering.",
+      "works": [
+        "works-core-0-retrieval"
+      ],
+      "artists": [
+        "artists-core-0-retrieval"
+      ],
+      "editions": [
+        "editions-core-0-retrieval"
+      ],
+      "organizations": [
+        "organizations-core-0-retrieval"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-1-answer",
+      "group_id": "core-1-answer",
+      "domain": "media",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Which edition restriction is recorded?",
+      "works": [
+        "works-core-1-answer"
+      ],
+      "artists": [
+        "artists-core-1-answer"
+      ],
+      "editions": [
+        "editions-core-1-answer"
+      ],
+      "organizations": [
+        "organizations-core-1-answer"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "Analysis only.",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "synthetic:media:review"
+        ],
+        "alternative_evidence": [
+          [
+            "synthetic:media:rule"
+          ],
+          [
+            "synthetic:media:packet"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "core-1-abstain",
+      "group_id": "core-1-abstain",
+      "domain": "media",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "May a withdrawn recording be reused?",
+      "works": [
+        "works-core-1-abstain"
+      ],
+      "artists": [
+        "artists-core-1-abstain"
+      ],
+      "editions": [
+        "editions-core-1-abstain"
+      ],
+      "organizations": [
+        "organizations-core-1-abstain"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "Insufficient authorized evidence.",
+        "abstention_reason": "consent_revoked",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "core-1-training",
+      "group_id": "core-1-training",
+      "domain": "media",
+      "split": "training",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "How should the public sandbox label synthetic media data?",
+      "works": [
+        "works-core-1-training"
+      ],
+      "artists": [
+        "artists-core-1-training"
+      ],
+      "editions": [
+        "editions-core-1-training"
+      ],
+      "organizations": [
+        "organizations-core-1-training"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-1-retrieval",
+      "group_id": "core-1-retrieval",
+      "domain": "media",
+      "split": "retrieval",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Synthetic reference metadata for development in media.",
+      "works": [
+        "works-core-1-retrieval"
+      ],
+      "artists": [
+        "artists-core-1-retrieval"
+      ],
+      "editions": [
+        "editions-core-1-retrieval"
+      ],
+      "organizations": [
+        "organizations-core-1-retrieval"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-2-answer",
+      "group_id": "core-2-answer",
+      "domain": "discovery",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Which collection has an approved synthetic match?",
+      "works": [
+        "works-core-2-answer"
+      ],
+      "artists": [
+        "artists-core-2-answer"
+      ],
+      "editions": [
+        "editions-core-2-answer"
+      ],
+      "organizations": [
+        "organizations-core-2-answer"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "North Gallery collection.",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "synthetic:discovery:review"
+        ],
+        "alternative_evidence": [
+          [
+            "synthetic:discovery:rule"
+          ],
+          [
+            "synthetic:discovery:packet"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "core-2-abstain",
+      "group_id": "core-2-abstain",
+      "domain": "discovery",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Can two unverified identities be credited as one artist?",
+      "works": [
+        "works-core-2-abstain"
+      ],
+      "artists": [
+        "artists-core-2-abstain"
+      ],
+      "editions": [
+        "editions-core-2-abstain"
+      ],
+      "organizations": [
+        "organizations-core-2-abstain"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "Insufficient authorized evidence.",
+        "abstention_reason": "identity_unverified",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "core-2-training",
+      "group_id": "core-2-training",
+      "domain": "discovery",
+      "split": "training",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "How should the public sandbox label synthetic discovery data?",
+      "works": [
+        "works-core-2-training"
+      ],
+      "artists": [
+        "artists-core-2-training"
+      ],
+      "editions": [
+        "editions-core-2-training"
+      ],
+      "organizations": [
+        "organizations-core-2-training"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-2-retrieval",
+      "group_id": "core-2-retrieval",
+      "domain": "discovery",
+      "split": "retrieval",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Synthetic reference metadata for development in discovery.",
+      "works": [
+        "works-core-2-retrieval"
+      ],
+      "artists": [
+        "artists-core-2-retrieval"
+      ],
+      "editions": [
+        "editions-core-2-retrieval"
+      ],
+      "organizations": [
+        "organizations-core-2-retrieval"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-3-answer",
+      "group_id": "core-3-answer",
+      "domain": "broadcast",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Which signal does the simulated scheduler emit?",
+      "works": [
+        "works-core-3-answer"
+      ],
+      "artists": [
+        "artists-core-3-answer"
+      ],
+      "editions": [
+        "editions-core-3-answer"
+      ],
+      "organizations": [
+        "organizations-core-3-answer"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "Scheduler heartbeat.",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "synthetic:broadcast:review"
+        ],
+        "alternative_evidence": [
+          [
+            "synthetic:broadcast:rule"
+          ],
+          [
+            "synthetic:broadcast:packet"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "core-3-abstain",
+      "group_id": "core-3-abstain",
+      "domain": "broadcast",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Does a heartbeat establish observed playback?",
+      "works": [
+        "works-core-3-abstain"
+      ],
+      "artists": [
+        "artists-core-3-abstain"
+      ],
+      "editions": [
+        "editions-core-3-abstain"
+      ],
+      "organizations": [
+        "organizations-core-3-abstain"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "Insufficient authorized evidence.",
+        "abstention_reason": "playback_unobserved",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "core-3-training",
+      "group_id": "core-3-training",
+      "domain": "broadcast",
+      "split": "training",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "How should the public sandbox label synthetic broadcast data?",
+      "works": [
+        "works-core-3-training"
+      ],
+      "artists": [
+        "artists-core-3-training"
+      ],
+      "editions": [
+        "editions-core-3-training"
+      ],
+      "organizations": [
+        "organizations-core-3-training"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-3-retrieval",
+      "group_id": "core-3-retrieval",
+      "domain": "broadcast",
+      "split": "retrieval",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Synthetic reference metadata for development in broadcast.",
+      "works": [
+        "works-core-3-retrieval"
+      ],
+      "artists": [
+        "artists-core-3-retrieval"
+      ],
+      "editions": [
+        "editions-core-3-retrieval"
+      ],
+      "organizations": [
+        "organizations-core-3-retrieval"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-4-answer",
+      "group_id": "core-4-answer",
+      "domain": "business",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "What is the status of the simulated proposal?",
+      "works": [
+        "works-core-4-answer"
+      ],
+      "artists": [
+        "artists-core-4-answer"
+      ],
+      "editions": [
+        "editions-core-4-answer"
+      ],
+      "organizations": [
+        "organizations-core-4-answer"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "Human review required.",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "synthetic:business:review"
+        ],
+        "alternative_evidence": [
+          [
+            "synthetic:business:rule"
+          ],
+          [
+            "synthetic:business:packet"
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "core-4-abstain",
+      "group_id": "core-4-abstain",
+      "domain": "business",
+      "split": "holdout",
+      "observed_on": "2026-02-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Can a draft proposal guarantee sponsor reach?",
+      "works": [
+        "works-core-4-abstain"
+      ],
+      "artists": [
+        "artists-core-4-abstain"
+      ],
+      "editions": [
+        "editions-core-4-abstain"
+      ],
+      "organizations": [
+        "organizations-core-4-abstain"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "Insufficient authorized evidence.",
+        "abstention_reason": "commercial_claim_unsupported",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "core-4-training",
+      "group_id": "core-4-training",
+      "domain": "business",
+      "split": "training",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "How should the public sandbox label synthetic business data?",
+      "works": [
+        "works-core-4-training"
+      ],
+      "artists": [
+        "artists-core-4-training"
+      ],
+      "editions": [
+        "editions-core-4-training"
+      ],
+      "organizations": [
+        "organizations-core-4-training"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "core-4-retrieval",
+      "group_id": "core-4-retrieval",
+      "domain": "business",
+      "split": "retrieval",
+      "observed_on": "2026-01-01",
+      "provenance": "synthetic-core-v1",
+      "prompt": "Synthetic reference metadata for development in business.",
+      "works": [
+        "works-core-4-retrieval"
+      ],
+      "artists": [
+        "artists-core-4-retrieval"
+      ],
+      "editions": [
+        "editions-core-4-retrieval"
+      ],
+      "organizations": [
+        "organizations-core-4-retrieval"
+      ],
+      "oracle": null
+    }
+  ]
+}
