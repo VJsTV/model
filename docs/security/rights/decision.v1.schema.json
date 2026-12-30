@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/rights-decision/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "explanation",
+    "result",
+    "code",
+    "findings",
+    "citations",
+    "authorization"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result": {
+      "enum": [
+        "ALLOW",
+        "DENY",
+        "REVIEW"
+      ]
+    },
+    "code": {
+      "$ref": "#/$defs/code"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "holder",
+          "result",
+          "code",
+          "citations"
+        ],
+        "properties": {
+          "holder": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "layer",
+              "holder_id"
+            ],
+            "properties": {
+              "layer": {
+                "enum": [
+                  "creator",
+                  "performer",
+                  "recording",
+                  "visual",
+                  "music"
+                ]
+              },
+              "holder_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"
+              }
+            }
+          },
+          "result": {
+            "enum": [
+              "ALLOW",
+              "DENY",
+              "REVIEW"
+            ]
+          },
+          "code": {
+            "$ref": "#/$defs/code"
+          },
+          "citations": {
+            "$ref": "#/$defs/citations"
+          }
+        }
+      }
+    },
+    "citations": {
+      "$ref": "#/$defs/citations"
+    },
+    "authorization": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/authorization"
+        }
+      ]
+    }
+  },
+  "if": {
+    "properties": {
+      "result": {
+        "const": "ALLOW"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "code": {
+        "const": "allowed"
+      },
+      "authorization": {
+        "$ref": "#/$defs/authorization"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "code": {
+        "not": {
+          "const": "allowed"
+        }
+      },
+      "authorization": {
+        "type": "null"
+      }
+    }
+  },
+  "$defs": {
+    "code": {
+      "enum": [
+        "allowed",
+        "authority_unavailable",
+        "policy_stale",
+        "agreement_stale",
+        "training_disabled",
+        "rendition_unverified",
+        "evidence_unavailable",
+        "withdrawn",
+        "disputed",
+        "unlicensed_scope",
+        "territory_excluded",
+        "outside_usage_window",
+        "explicit_denial",
+        "agreement_conflict",
+        "review_required",
+        "reinstatement_grant_required"
+      ]
+    },
+    "citations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "source_revision"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use",
+        "head",
+        "expires_at"
+      ],
+      "properties": {
+        "use": {
+          "$ref": "https://github.com/VJsTV/model/schemas/rights-use/v1"
+        },
+        "head": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "generation",
+            "fingerprint"
+          ],
+          "properties": {
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "fingerprint": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}
