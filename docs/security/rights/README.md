@@ -30,7 +30,7 @@ Shared training requests always return `training_disabled`.
 | `DENY` | An explicit conflicting restriction, withdrawal, expired license, missing scoped permission, stale policy or disabled capability blocks use |
 | `REVIEW` | A disputed claim, conflicting agreement revisions, unknown rendition or unavailable evidence needs independent review before use |
 
-Use the [v1 decision](decision.v1.schema.json) for reason codes, per-holder findings,
+Use the [v1 decision](decision.v1.schema.json) for reason codes, a short explanation, per-holder findings,
 source ID and revision citations, and a time-bounded dependency. Evidence admission
 is checked for the exact request. Citations contain admitted opaque IDs and
 revisions. Store the full evidence locators, credit terms, records of ownership,

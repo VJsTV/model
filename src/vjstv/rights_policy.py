@@ -9,9 +9,12 @@ from enum import StrEnum
 from hashlib import sha256
 import json
 import re
+from threading import RLock
 
 from .contracts import ContractError, Decision, EvidenceRef, opaque_id
-from .rights import ConsentAction, ConsentEvent, RenditionRights, Rightsholder, RightsAction, RightsTerm, RightsUse, require_instant
+from .rights import (
+    ConsentAction, ConsentEvent, RenditionRights, Rightsholder, RightsAction, RightsTerm, RightsUse, require_instant,
+)
 
 
 class RightsReason(StrEnum):
@@ -31,6 +34,26 @@ class RightsReason(StrEnum):
     AGREEMENT_CONFLICT = "agreement_conflict"
     REVIEW_REQUIRED = "review_required"
     REINSTATEMENT_GRANT_REQUIRED = "reinstatement_grant_required"
+
+
+_EXPLANATIONS = {
+    RightsReason.ALLOWED: "Every applicable rights layer has a current permission for this use.",
+    RightsReason.AUTHORITY_UNAVAILABLE: "The current rights authority is unavailable.",
+    RightsReason.POLICY_STALE: "The supplied policy differs from the current authority checkpoint.",
+    RightsReason.AGREEMENT_STALE: "This use requires the current agreement bundle.",
+    RightsReason.TRAINING_DISABLED: "The shared policy disables training.",
+    RightsReason.RENDITION_UNVERIFIED: "The exact rendition revision needs a reviewed rights profile.",
+    RightsReason.EVIDENCE_UNAVAILABLE: "Required permission evidence is unavailable for this use.",
+    RightsReason.WITHDRAWN: "An applicable rightsholder has withdrawn consent.",
+    RightsReason.DISPUTED: "An applicable rightsholder has an unresolved dispute.",
+    RightsReason.UNLICENSED_SCOPE: "An applicable layer lacks permission for this exact use.",
+    RightsReason.TERRITORY_EXCLUDED: "The requested territory falls outside a required permission.",
+    RightsReason.OUTSIDE_USAGE_WINDOW: "A required permission is outside its usage window.",
+    RightsReason.EXPLICIT_DENIAL: "A current restriction expressly blocks this use.",
+    RightsReason.AGREEMENT_CONFLICT: "An applicable agreement has conflicting candidate revisions.",
+    RightsReason.REVIEW_REQUIRED: "A current term requires human review.",
+    RightsReason.REINSTATEMENT_GRANT_REQUIRED: "Reinstatement requires a matching replacement permission.",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +132,11 @@ class RightsAuthorization:
     head: PolicyHead
     expires_at: datetime
 
+    def __post_init__(self) -> None:
+        require_instant(self.expires_at)
+        if not isinstance(self.use, RightsUse) or not isinstance(self.head, PolicyHead):
+            raise ContractError("invalid rights authorization")
+
 
 @dataclass(frozen=True, slots=True)
 class RightsDecision:
@@ -118,12 +146,16 @@ class RightsDecision:
     citations: tuple[RightsCitation, ...] = ()
     authorization: RightsAuthorization | None = None
 
+    @property
+    def explanation(self) -> str:
+        return _EXPLANATIONS[self.code]
+
     def to_wire(self) -> dict:
         body = asdict(self)
         if self.authorization is not None:
             body["authorization"]["expires_at"] = _wire_value(self.authorization.expires_at)
             body["authorization"]["use"] = self.authorization.use.to_wire()
-        return {"schema_version": "1", **body}
+        return {"schema_version": "1", "explanation": self.explanation, **body}
 
 
 def _verified(check: Callable, *args) -> bool:
@@ -202,9 +234,11 @@ class RightsEngine:
         if not territorial:
             return RightsFinding(holder, Decision.DENY, RightsReason.TERRITORY_EXCLUDED), None
         if not current:
-            return RightsFinding(holder, Decision.DENY, RightsReason.OUTSIDE_USAGE_WINDOW), None
+            pins = {pin for term in territorial for pin in (self._citations(term.evidence, use) or ())}
+            return RightsFinding(holder, Decision.DENY, RightsReason.OUTSIDE_USAGE_WINDOW, tuple(sorted(pins))), None
         if any(term.agreement_id in snapshot.conflicting_agreements for term in current):
-            return RightsFinding(holder, Decision.REVIEW, RightsReason.AGREEMENT_CONFLICT), None
+            pins = {pin for term in current for pin in (self._citations(term.evidence, use) or ())}
+            return RightsFinding(holder, Decision.REVIEW, RightsReason.AGREEMENT_CONFLICT, tuple(sorted(pins))), None
         for term in current:
             pins = self._citations(term.evidence, use)
             if pins is None:
@@ -269,22 +303,34 @@ class RightsDependencies:
     def __init__(self, engine: RightsEngine):
         self._engine = engine
         self._dependencies: dict[str, RightsAuthorization] = {}
+        self._lock = RLock()
 
     def remember(self, dependent_id: str, use: RightsUse, now: datetime) -> RightsDecision:
         opaque_id(dependent_id, "dependent_id")
         decision = self._engine.decide(use, now)
-        if decision.authorization is None:
-            self._dependencies.pop(dependent_id, None)
-        else:
-            self._dependencies[dependent_id] = decision.authorization
+        with self._lock:
+            if decision.authorization is None:
+                self._dependencies.pop(dependent_id, None)
+            else:
+                self._dependencies[dependent_id] = decision.authorization
         return decision
 
     def can_serve(self, dependent_id: str, use: RightsUse, now: datetime) -> bool:
-        pin = self._dependencies.get(dependent_id)
-        return pin is not None and pin.use == use and self._engine.revalidate(pin, now)
+        with self._lock:
+            pin = self._dependencies.get(dependent_id)
+        if pin is None or pin.use != use or not self._engine.revalidate(pin, now):
+            return False
+        with self._lock:
+            return self._dependencies.get(dependent_id) is pin
 
     def invalidate(self, now: datetime) -> tuple[str, ...]:
-        invalid = tuple(sorted(key for key, pin in self._dependencies.items() if not self._engine.revalidate(pin, now)))
-        for key in invalid:
-            del self._dependencies[key]
-        return invalid
+        with self._lock:
+            observed = tuple(self._dependencies.items())
+        invalid = {key: pin for key, pin in observed if not self._engine.revalidate(pin, now)}
+        removed = []
+        with self._lock:
+            for key, pin in invalid.items():
+                if self._dependencies.get(key) is pin:
+                    del self._dependencies[key]
+                    removed.append(key)
+        return tuple(sorted(removed))

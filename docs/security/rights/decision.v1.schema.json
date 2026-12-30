@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version",
+    "explanation",
     "result",
     "code",
     "findings",
@@ -14,6 +15,10 @@
   "properties": {
     "schema_version": {
       "const": "1"
+    },
+    "explanation": {
+      "type": "string",
+      "minLength": 1
     },
     "result": {
       "enum": [

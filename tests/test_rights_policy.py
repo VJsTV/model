@@ -112,6 +112,7 @@ class RightsPolicyTests(unittest.TestCase):
         decision = self.engine.decide(self.use, NOW)
         self.assertIs(decision.code, RightsReason.EVIDENCE_UNAVAILABLE)
         exported = json.dumps(decision.to_wire())
+        self.assertIn("Required permission evidence is unavailable for this use.", exported)
         self.assertNotIn("private-synthetic-locator", exported)
         self.assertNotIn('"evidence-visual"', exported)
         self.assertEqual(RightsUse.parse(json.loads(json.dumps(self.use.to_wire()))), self.use)
