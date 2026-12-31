@@ -1,0 +1,411 @@
+{
+  "schema_version": "1",
+  "identity_snapshot_digest": "2c9ad902c5463ccc9551a00caab7fdb9bb289ccd9f07afacdf91bdbd9785228b",
+  "targets": [
+    {
+      "target_id": "work-1",
+      "kind": "work",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "target-work-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:target-work-1",
+          "source_revision": "production-v1",
+          "locator": "fixture:target-work-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "target_id": "performance-1",
+      "kind": "performance",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "target-performance-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:target-performance-1",
+          "source_revision": "production-v1",
+          "locator": "fixture:target-performance-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "work_id": "work-1",
+      "occurred_on": "2026-01-01"
+    },
+    {
+      "target_id": "project-1",
+      "kind": "project",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "target-project-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:target-project-1",
+          "source_revision": "production-v1",
+          "locator": "fixture:target-project-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    }
+  ],
+  "credits": [
+    {
+      "subject_id": "studio-a",
+      "target_kind": "project",
+      "target_id": "project-1",
+      "role": "production_studio",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "project-studio-a",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:project-studio-a",
+          "source_revision": "production-v1",
+          "locator": "fixture:project-studio-a",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "studio-b",
+      "target_kind": "project",
+      "target_id": "project-1",
+      "role": "production_studio",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "project-studio-b",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:project-studio-b",
+          "source_revision": "production-v1",
+          "locator": "fixture:project-studio-b",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-aurora-a",
+      "target_kind": "work",
+      "target_id": "work-1",
+      "role": "visual_artist",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-visual",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:work-visual",
+          "source_revision": "production-v1",
+          "locator": "fixture:work-visual",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-aurora-a",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "vj",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-vj",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-vj",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-vj",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-aurora-a",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "creative_director",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-director",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-director",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-director",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-aurora-a",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "creative_director",
+      "visibility": "PRIVATE",
+      "proof": {
+        "claim_id": "director-dispute",
+        "state": "disputed",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:director-dispute",
+          "source_revision": "production-v1",
+          "locator": "fixture:director-dispute",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-import",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "developer",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-dev",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-dev",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-dev",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95,
+      "production_partner_id": "studio-a"
+    },
+    {
+      "subject_id": "artist-near",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "projection_mapping_specialist",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-mapping",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-mapping",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-mapping",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-near",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "audiovisual_technician",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-av",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-av",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-av",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "artist-aurora-a",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "filmmaker",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-film",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-film",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-film",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    },
+    {
+      "subject_id": "team-a",
+      "target_kind": "performance",
+      "target_id": "performance-1",
+      "role": "production_crew",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-crew",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:performance-crew",
+          "source_revision": "production-v1",
+          "locator": "fixture:performance-crew",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 95
+    }
+  ],
+  "affiliations": [
+    {
+      "subject_id": "artist-aurora-a",
+      "counterpart_id": "studio-a",
+      "relation": "member",
+      "visibility": "PUBLIC",
+      "period": {
+        "from_date": "2022-01-01",
+        "until_date": "2025-01-01"
+      },
+      "proof": {
+        "claim_id": "former-member",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:former-member",
+          "source_revision": "production-v1",
+          "locator": "fixture:former-member",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 90
+    },
+    {
+      "subject_id": "artist-aurora-b",
+      "counterpart_id": "studio-b",
+      "relation": "member",
+      "visibility": "PUBLIC",
+      "period": {
+        "from_date": "2025-01-01"
+      },
+      "proof": {
+        "claim_id": "active-member",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:active-member",
+          "source_revision": "production-v1",
+          "locator": "fixture:active-member",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 90
+    },
+    {
+      "subject_id": "studio-a",
+      "counterpart_id": "studio-b",
+      "relation": "collaborator",
+      "visibility": "PUBLIC",
+      "period": {},
+      "proof": {
+        "claim_id": "partner-studios",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:partner-studios",
+          "source_revision": "production-v1",
+          "locator": "fixture:partner-studios",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "confidence": 90
+    },
+    {
+      "subject_id": "studio-a",
+      "counterpart_id": "studio-b",
+      "relation": "client",
+      "visibility": "PRIVATE",
+      "period": {},
+      "proof": {
+        "claim_id": "client-only",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:client-only",
+          "source_revision": "production-v1",
+          "locator": "fixture:client-only",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      },
+      "confidence": 90
+    },
+    {
+      "subject_id": "artist-near",
+      "counterpart_id": "studio-a",
+      "relation": "collaborator",
+      "visibility": "PUBLIC",
+      "period": {},
+      "proof": {
+        "claim_id": "unverified-collab",
+        "state": "pending",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:unverified-collab",
+          "source_revision": "production-v1",
+          "locator": "fixture:unverified-collab",
+          "classification": "PUBLIC",
+          "reviewed": false
+        }
+      },
+      "confidence": 90
+    },
+    {
+      "subject_id": "artist-aurora-b",
+      "counterpart_id": "studio-b",
+      "relation": "member",
+      "visibility": "PRIVATE",
+      "period": {
+        "from_date": "2026-02-01"
+      },
+      "proof": {
+        "claim_id": "active-member-contested",
+        "state": "disputed",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "e:active-member-contested",
+          "source_revision": "production-v1",
+          "locator": "fixture:active-member-contested",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      },
+      "confidence": 90
+    }
+  ]
+}

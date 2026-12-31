@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "entities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    },
+    "practitioners": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/practitioner"
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    }
+  },
+  "$defs": {
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "evidence",
+        "state"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "evidence": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        "state": {
+          "enum": [
+            "verified",
+            "pending",
+            "disputed",
+            "withdrawn"
+          ]
+        }
+      }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "from_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "until_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "name": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "kind",
+        "proof"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "kind": {
+          "enum": [
+            "professional",
+            "stage",
+            "alias",
+            "transliteration"
+          ]
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,4}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value",
+        "proof"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source",
+            "url"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "namespace": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shared": {
+          "type": "boolean"
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "value",
+        "proof"
+      ],
+      "properties": {
+        "field": {
+          "enum": [
+            "biography",
+            "city",
+            "country",
+            "discipline",
+            "tool",
+            "portfolio_url",
+            "studio_type",
+            "equipment"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "kind",
+        "visibility",
+        "names"
+      ],
+      "properties": {
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "studio",
+            "collective",
+            "team"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/anchor"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fact"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "withdrawn": {
+          "type": "boolean"
+        }
+      }
+    },
+    "practitioner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "practitioner_id",
+        "entity_id",
+        "proof"
+      ],
+      "properties": {
+        "practitioner_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "entity_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/production-credits.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "identity_snapshot_digest",
+    "targets",
+    "credits",
+    "affiliations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "identity_snapshot_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target"
+      },
+      "maxItems": 50000
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/credit"
+      },
+      "maxItems": 50000
+    },
+    "affiliations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/affiliation"
+      },
+      "maxItems": 50000
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_id",
+        "kind",
+        "visibility",
+        "proof"
+      ],
+      "properties": {
+        "target_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "kind": {
+          "enum": [
+            "work",
+            "performance",
+            "project"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "proof": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/proof"
+        },
+        "work_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "occurred_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_id",
+        "target_kind",
+        "target_id",
+        "role",
+        "visibility",
+        "proof",
+        "confidence"
+      ],
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "target_kind": {
+          "enum": [
+            "work",
+            "performance",
+            "project"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "role": {
+          "enum": [
+            "vj",
+            "visual_artist",
+            "creative_director",
+            "developer",
+            "projection_mapping_specialist",
+            "audiovisual_technician",
+            "filmmaker",
+            "production_crew",
+            "production_studio"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "proof": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/proof"
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "production_partner_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/period"
+        }
+      }
+    },
+    "affiliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject_id",
+        "counterpart_id",
+        "relation",
+        "visibility",
+        "period",
+        "proof",
+        "confidence"
+      ],
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "counterpart_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "relation": {
+          "enum": [
+            "member",
+            "collaborator",
+            "client"
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "period": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/period"
+        },
+        "proof": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/proof"
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "position_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
