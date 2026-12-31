@@ -229,11 +229,15 @@ class Candidate:
     newest_observation: datetime | None = None
     review_ref: str | None = None
     review_expires_at: datetime | None = None
+    organizer_id: str | None = None
+    edition_id: str | None = None
+    brief_id: str | None = None
 
     def to_wire(self):
         return {
             "schema_version": "1", "project_id": self.project_id, "revision": self.revision,
             "status": self.status, "name": self.name, "categories": list(self.categories),
+            "organizer_id": self.organizer_id, "edition_id": self.edition_id, "brief_id": self.brief_id,
             "brief": self.brief.to_wire() if self.brief else None,
             "deadline": self.deadline.isoformat() if self.deadline else None,
             "next_review_at": self.next_review_at.isoformat() if self.next_review_at else None,
@@ -425,14 +429,17 @@ class Watchlist:
         newest = max(item.observed_at for item in fresh)
         revision = _digest([brief.revision, [(item.source_id, item.record_id, item.sequence,
                                              item.title, item.category_hint) for item in fresh]])
-        name = fresh[0].title
+        exemplar = fresh[0]
+        name = exemplar.title
+        identity = {"organizer_id": exemplar.organizer_id, "edition_id": exemplar.edition_id,
+                    "brief_id": exemplar.brief_id}
         if deadline is not None and deadline <= now:
-            return Candidate(project, revision, "expired", name, categories, brief, deadline, None, newest)
+            return Candidate(project, revision, "expired", name, categories, brief, deadline, None, newest, **identity)
         hard_questions = [item for item in brief.questions
                           if item.priority is Priority.REQUIRED and item.field in _HARD]
         if hard_questions or not categories:
             status = "disputed" if any(item.code == "conflicting_sources" for item in hard_questions) else "needs_clarification"
-            return Candidate(project, revision, status, name, categories, brief, deadline, renewal, newest)
+            return Candidate(project, revision, status, name, categories, brief, deadline, renewal, newest, **identity)
         review = self._db.execute(
             "SELECT * FROM agency_opportunity_review WHERE tenant=? AND project=?", (tenant, project)
         ).fetchone()
@@ -442,9 +449,9 @@ class Watchlist:
             review_expires = datetime.fromisoformat(review["expires"])
             renewal = min(renewal, deadline, review_expires)
             return Candidate(project, revision, "active", name, categories, brief, deadline, renewal, newest,
-                             review["proof"], review_expires)
+                             review["proof"], review_expires, **identity)
         return Candidate(project, revision, "review_required", name, categories, brief, deadline,
-                         min(renewal, deadline), newest)
+                         min(renewal, deadline), newest, **identity)
 
     def inspect(self, principal: str, tenant: str, project: str) -> Candidate | None:
         _ids(principal, tenant, project)

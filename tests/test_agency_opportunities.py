@@ -62,6 +62,8 @@ class OpportunityTests(unittest.TestCase):
         self.assertEqual({tag for card in displayed for tag in card["categories"]}, set(Category) - {Category.TENDER})
         current, future = [row for row in displayed if "festival" in row["name"]]
         self.assertNotEqual(current["project_id"], future["project_id"])
+        self.assertEqual(current["organizer_id"], future["organizer_id"])
+        self.assertEqual({current["edition_id"], future["edition_id"]}, {"2027", "2028"})
         self.assertEqual(current["deadline_state"], "closing_soon")
         self.assertEqual({row["evidence_id"] for row in current["brief"]["sources"]},
                          {"notice-festival-27", "notice-festival-mirror"})
