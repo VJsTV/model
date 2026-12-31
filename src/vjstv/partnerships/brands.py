@@ -505,19 +505,17 @@ class Prospects:
     def _intent(self, scope, campaign, brand, companies, mandates, now):
         if not self.current(scope, (campaign.intake,)):
             return Intent.SPECULATIVE
+        requester = companies[campaign.requester_org]
+        try:
+            if self.suppressed(scope, requester.id) is not False:
+                return Intent.SPECULATIVE
+        except Exception:
+            return Intent.SPECULATIVE
         if _stamp(campaign.received_at) > _stamp(now):
             return Intent.REVIEW
         if _stamp(now) >= min(_stamp(campaign.respond_by), _stamp(campaign.window.ends_at)):
             return Intent.STALE
-        if not _yes(self.verified_intake, scope, campaign):
-            return Intent.REVIEW
-        requester = companies[campaign.requester_org]
-        if not self.current(scope, requester.evidence):
-            return Intent.REVIEW
-        try:
-            if self.suppressed(scope, requester.id) is not False:
-                return Intent.REVIEW
-        except Exception:
+        if not _yes(self.verified_intake, scope, campaign) or not self.current(scope, requester.evidence):
             return Intent.REVIEW
         if requester.id == brand.company_id:
             return Intent.INBOUND
@@ -574,7 +572,8 @@ class Prospects:
                 by_brand[row.brand_id].append(row)
         campaigns = defaultdict(list)
         if private is not None:
-            current_brand_ids = {row.id for row in private.brands if row in catalogue.brands}
+            visible_brands = {row.id: row for row in catalogue.brands}
+            current_brand_ids = {row.id for row in private.brands if visible_brands.get(row.id) == row}
             current_orgs = {row.id for row in private.companies if companies.get(row.id) == row}
             latest = {}
             for row in sorted(private.campaigns, key=lambda row: row.revision):
@@ -603,9 +602,10 @@ class Prospects:
                 if eligible:
                     newest = eligible[0]
                     state = self._intent(scope, newest, brand, companies, mandates, now)
-                    intent_refs = (newest.intake,)
-                    if len(eligible) > 1 and _stamp(eligible[1].received_at) == _stamp(newest.received_at):
-                        state = Intent.REVIEW
+                    if state is not Intent.SPECULATIVE:
+                        intent_refs = (newest.intake,)
+                        if len(eligible) > 1 and _stamp(eligible[1].received_at) == _stamp(newest.received_at):
+                            state = Intent.REVIEW
                     if state is Intent.INBOUND:
                         reported_campaign = newest
                         requester = companies[newest.requester_org]
