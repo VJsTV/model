@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/media-processing-result.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan",
+    "source",
+    "output",
+    "encoder_sha256",
+    "encoder_release",
+    "isolation_sha256",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe",
+        "container",
+        "source",
+        "width",
+        "height",
+        "rate",
+        "duration_ms",
+        "source_time_base",
+        "audio_channels",
+        "source_range",
+        "crf",
+        "revision"
+      ],
+      "properties": {
+        "recipe": {
+          "enum": [
+            "sdr_proxy",
+            "sdr_preview",
+            "poster",
+            "adaptive_low",
+            "adaptive_high"
+          ]
+        },
+        "container": {
+          "enum": [
+            "iso_bmff",
+            "png"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "bytes"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rate": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_time_base": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "audio_channels": {
+          "enum": [
+            null,
+            1,
+            2
+          ]
+        },
+        "source_range": {
+          "enum": [
+            "limited",
+            "full"
+          ]
+        },
+        "crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 51
+        },
+        "revision": {
+          "const": "sdr-v1"
+        }
+      }
+    },
+    "source": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/media-probe-observation.schema.json"
+    },
+    "output": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/media-probe-observation.schema.json"
+    },
+    "encoder_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "encoder_release": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "isolation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
