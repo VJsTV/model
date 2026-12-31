@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/offline-agency-pilot.schema.json",
+  "type": "array",
+  "minItems": 1,
+  "maxItems": 6,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["schema_version", "variant", "offline", "project_id", "project_status", "external_actions", "external_reports"],
+    "properties": {
+      "schema_version": {"const": "1"},
+      "variant": {"enum": ["baseline", "changed_date", "revoked_consent", "unavailable_model", "contradictory_evidence", "partial_broadcast"]},
+      "offline": {"const": true},
+      "project_id": {"type": "string", "pattern": "^opportunity:[a-f0-9]{64}$"},
+      "project_status": {"enum": ["archived", "withheld"]},
+      "campaign_status": {"enum": ["reconciled_simulation", "withheld"]},
+      "external_actions": {"const": 0},
+      "reason": {"enum": [null, "stale_approval", "consent_revoked", "model_unavailable", "contradictory_evidence"]},
+      "agent_views": {"type": "object"},
+      "role_views": {"type": "object"},
+      "review_record": {"type": "object"},
+      "external_reports": {
+        "oneOf": [
+          {"type": "null"},
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["client", "sponsor"],
+            "properties": {
+              "client": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["schema_version", "kind", "project_id", "project_revision", "valued_on", "deliverables",
+                  "estimated_total", "citations", "status", "accepted_deliverables"],
+                "properties": {
+                  "schema_version": {"const": "1"},
+                  "kind": {"const": "client_review_draft"},
+                  "project_id": {"type": "string"},
+                  "project_revision": {"type": "integer", "minimum": 1},
+                  "valued_on": {"type": "string", "format": "date"},
+                  "deliverables": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+                  "estimated_total": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/amount"}},
+                  "citations": {"$ref": "#/$defs/citations"},
+                  "status": {"const": "accepted_simulation"},
+                  "accepted_deliverables": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+                }
+              },
+              "sponsor": {
+                "oneOf": [
+                  {"type": "null"},
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["offer", "observations"],
+                    "properties": {
+                      "offer": {"type": "object", "required": ["deliverables", "currency", "flat_fee_minor"]},
+                      "observations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/observation"}}
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "if": {"properties": {"project_status": {"const": "withheld"}}},
+    "then": {"required": ["reason"], "properties": {"external_reports": {"const": null}}}
+  },
+  "$defs": {
+    "amount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "minor_units"],
+      "properties": {
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "minor_units": {"type": "integer", "minimum": 0}
+      }
+    },
+    "citations": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["evidence_id", "source_revision"], "additionalProperties": false,
+        "properties": {"evidence_id": {"type": "string"}, "source_revision": {"type": "string"}}
+      }
+    },
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["medium", "state", "credited", "verified_playable_seconds", "verified_page_renders",
+        "measurable_impressions", "measured_unique_people", "citations"],
+      "properties": {
+        "medium": {"enum": ["website", "channel"]},
+        "state": {"enum": ["delivered", "missed", "unknown", "disputed"]},
+        "credited": {"type": ["string", "integer"]},
+        "verified_playable_seconds": {"type": ["string", "null"]},
+        "verified_page_renders": {"type": ["integer", "null"], "minimum": 0},
+        "measurable_impressions": {"type": ["integer", "null"], "minimum": 0},
+        "measured_unique_people": {"type": ["integer", "null"], "minimum": 0},
+        "citations": {"$ref": "#/$defs/citations"}
+      }
+    }
+  }
+}
