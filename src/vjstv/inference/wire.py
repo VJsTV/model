@@ -93,7 +93,7 @@ class Request:
         number(raw["output_tokens"], 1, 2048)
         number(raw["timeout_ms"], 1, 60000)
         media = raw["media"]
-        if capability in {"vision", "speech"}:
+        if capability in {"vision", "speech", "audio_embedding"}:
             object_fields(media, "mime data")
             offered = {"image/png", "image/jpeg"} if capability == "vision" else {"audio/wav"}
             if media["mime"] not in offered:
@@ -109,13 +109,39 @@ class Request:
         for name, arguments in functions.items():
             opaque_id(name, "function proposal")
             shape(arguments)
-        if capability in {"speech", "embedding"} and (functions or raw["output_schema"] is not None):
+        if capability in {"speech", "embedding", "audio_embedding", "rerank"} and (
+                functions or raw["output_schema"] is not None):
             raise ValueError("this capability has a fixed result shape")
+        if capability == "rerank":
+            rerank_pair(raw["prompt"])
         return cls(**{name: raw[name] for name in cls.__dataclass_fields__})
 
     def to_wire(self):
         return {"schema_version": "2", "op": "infer", "classification": "PUBLIC",
                 **{name: getattr(self, name) for name in self.__dataclass_fields__}}
+
+    def structured_schema(self):
+        if self.output_schema is None and not self.functions:
+            return None
+
+        def properties(fields):
+            return {"type": "object", "properties": {k: {"type": v} for k, v in fields.items()},
+                    "required": sorted(fields), "additionalProperties": False}
+
+        calls = {"type": "array", "maxItems": 8}
+        if self.functions:
+            calls["items"] = {"anyOf": [
+                {"type": "object", "properties": {"name": {"const": name},
+                                                  "arguments": properties(arguments)},
+                 "required": ["name", "arguments"], "additionalProperties": False}
+                for name, arguments in sorted(self.functions.items())
+            ]}
+        else:
+            calls["maxItems"] = 0
+            calls["items"] = {"type": "object"}
+        output = {"type": "string"} if self.output_schema is None else properties(self.output_schema)
+        return {"type": "object", "properties": {"output": output, "calls": calls},
+                "required": ["output", "calls"], "additionalProperties": False}
 
     def formatted_prompt(self):
         if self.output_schema is None and not self.functions:
@@ -137,8 +163,17 @@ def media_bytes(media):
     return raw
 
 
+def rerank_pair(prompt):
+    pair = object_fields(decode(prompt.encode("utf-8"), MAX_REQUEST), "query document")
+    return text(pair["query"], 8192), text(pair["document"], 32768)
+
+
 def validate_result(request: Request, raw):
-    if request.capability == "embedding":
+    if request.capability == "rerank":
+        if type(raw) not in (int, float) or not -1e6 <= raw <= 1e6:
+            raise ValueError("invalid rerank score")
+        return raw
+    if request.capability in {"embedding", "audio_embedding"}:
         if (not isinstance(raw, list) or not 1 <= len(raw) <= 4096
                 or any(type(v) not in (float, int) or not -1e6 <= v <= 1e6 for v in raw)):
             raise ValueError("invalid embedding vector")

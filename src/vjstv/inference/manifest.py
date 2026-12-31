@@ -12,7 +12,8 @@ import stat
 
 from ..contracts import opaque_id, require_version
 
-CAPABILITIES = frozenset({"coding", "reasoning", "text", "vision", "speech", "embedding"})
+CAPABILITIES = frozenset({"coding", "reasoning", "text", "vision", "speech", "embedding",
+                          "audio_embedding", "rerank"})
 LANGUAGE = frozenset({"coding", "reasoning", "text"})
 ENGINES = {
     "fixture": ({"cpu"}, CAPABILITIES, set()),
@@ -74,15 +75,23 @@ class Limits:
     gpu_memory_mib: int
     gpu_fraction_percent: int
     gpu_layers: int
+    prefill_tokens: int | None = None
 
     @classmethod
     def parse(cls, raw):
-        object_fields(raw, "context_tokens output_tokens timeout_ms cpu_threads ram_mib gpu_device gpu_memory_mib gpu_fraction_percent gpu_layers")
+        fields = "context_tokens output_tokens timeout_ms cpu_threads ram_mib gpu_device gpu_memory_mib gpu_fraction_percent gpu_layers"
+        if isinstance(raw, dict) and "prefill_tokens" in raw:
+            fields += " prefill_tokens"
+        object_fields(raw, fields)
+        if "prefill_tokens" in raw:
+            number(raw["prefill_tokens"], 1, 8192)
         for field, low, high in (("context_tokens", 32, 262144), ("output_tokens", 1, 2048),
                                  ("timeout_ms", 50, 60000), ("cpu_threads", 1, 32),
                                  ("ram_mib", 128, 1048576), ("gpu_memory_mib", 0, 262144),
                                  ("gpu_fraction_percent", 0, 95), ("gpu_layers", 0, 512)):
             number(raw[field], low, high)
+        if raw.get("prefill_tokens", 0) > raw["context_tokens"]:
+            raise ValueError("prefill batch exceeds context limit")
         if raw["output_tokens"] >= raw["context_tokens"]:
             raise ValueError("no room for prompt tokens")
         if raw["gpu_device"] is not None:
@@ -171,6 +180,8 @@ class Manifest:
                 item.role == "weights" and not item.path.endswith(".safetensors") for item in files):
             raise ValueError("only pinned safetensors weights are supported")
         limits = Limits.parse(raw["limits"])
+        if limits.prefill_tokens is not None and engine not in {"llama.cpp", "mlx"}:
+            raise ValueError("prefill batches require llama.cpp or MLX")
         if target == "cpu" and any((limits.gpu_device is not None, limits.gpu_memory_mib,
                                     limits.gpu_fraction_percent, limits.gpu_layers)):
             raise ValueError("CPU profiles cannot request GPU resources")

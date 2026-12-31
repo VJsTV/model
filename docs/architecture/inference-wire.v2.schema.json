@@ -46,7 +46,9 @@
             "text",
             "vision",
             "speech",
-            "embedding"
+            "embedding",
+            "audio_embedding",
+            "rerank"
           ]
         },
         "purpose": {
@@ -177,7 +179,8 @@
           "type": [
             "string",
             "object",
-            "array"
+            "array",
+            "number"
           ]
         },
         "metrics": {
@@ -202,6 +205,18 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 2048
+            },
+            "decode_tokens_per_second": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740992
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "load_ms": {
               "type": "number",
@@ -306,7 +321,9 @@
               "text",
               "vision",
               "speech",
-              "embedding"
+              "embedding",
+            "audio_embedding",
+            "rerank"
             ]
           },
           "minItems": 1,
@@ -367,6 +384,7 @@
             "purpose_denied",
             "capability_unavailable",
             "out_of_memory",
+            "model_load_failed",
             "runtime_error",
             "worker_failed"
           ]

@@ -49,8 +49,11 @@ class BrokerTests(unittest.TestCase):
             "speech": {"output": ""},
             "embedding": {"output": [0.2, 0.8]},
             "large": {"output": "X" * 1800},
+            "audio": {"output": [0.6, 0.8]},
+            '{"query":"geometric visuals","document":"A geometric loop"}': {"output": 1.25},
         }
         self.raw = fixture_manifest(self.root / "bundle", vectors)
+        self.raw["capabilities"].extend(("audio_embedding", "rerank"))
         self.manifest = Manifest.parse(self.raw)
         self.bundle = Bundle(self.root / "bundle", self.manifest, self.manifest.digest)
         self.enabled = True
@@ -125,6 +128,20 @@ class BrokerTests(unittest.TestCase):
             self.assertEqual(result["output"], expected)
             self.assertGreater(result["metrics"]["peak_worker_rss_bytes"], 0)
         self.assertEqual(self.router.infer(self.request(capability="vision"))["status"], "invalid_input")
+
+    def test_audio_embedding_and_paired_rerank_are_fixed_shape_routes(self):
+        media = {"mime": "audio/wav", "data": base64.b64encode(b"fixture bytes").decode()}
+        audio = self.request("audio", capability="audio_embedding", media=media)
+        pair = '{"query":"geometric visuals","document":"A geometric loop"}'
+        rerank = self.request(pair, capability="rerank", output_tokens=1)
+        self.assertEqual(self.router.infer(audio)["output"], [0.6, 0.8])
+        self.assertEqual(self.router.infer(rerank)["output"], 1.25)
+        for invalid in ({**audio, "media": None}, {**rerank, "prompt": '{"query":"single"}'},
+                        {**rerank, "prompt": '{"query":"x","query":"y","document":"z"}'},
+                        {**rerank, "functions": {"review": {}}}):
+            self.assertEqual(self.router.infer(invalid)["status"], "invalid_input")
+        self.assertEqual(self.router.infer({**rerank, "prompt":
+            '{"query":"empty fixture","document":"no match configured"}'})["output"], 0)
 
     def test_structured_proposal_validation_and_unknown_call(self):
         allowed = {"output": {"confidence": 2}, "calls": [{"name": "review", "arguments": {"topic": "fixture"}}]}
