@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/engineering-repair-qualification.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fixture_digest", "cases", "metrics", "eligible_for_review", "deployment", "playback"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "fixture_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "eligible_for_review": {"type": "boolean"},
+    "deployment": {"const": "unobserved"},
+    "playback": {"const": "unobserved"},
+    "metrics": {
+      "type": "object",
+      "required": ["cases", "diagnosis_decisions_correct", "patches_proposed", "independently_qualified",
+        "narrow_patches_rejected", "required_abstentions", "not_executed", "human_acceptance"],
+      "properties": {"human_acceptance": {"const": "NOT_EXECUTED"}},
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "cause", "artifact_state", "diagnostic", "links", "state", "qualification",
+          "diagnosis_correct", "decision_correct"],
+        "properties": {
+          "id": {"type": "string"},
+          "cause": {"type": ["string", "null"]},
+          "artifact_state": {"type": "string"},
+          "diagnostic": {"$ref": "ci-diagnostic.schema.json"},
+          "links": {"type": "array", "items": {"type": "array", "items": {"$ref": "repository-citation.schema.json"}}},
+          "state": {"type": "string"},
+          "qualification": {"type": ["object", "null"]},
+          "impact": {"type": "object"},
+          "diagnosis_correct": {"type": "boolean"},
+          "decision_correct": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

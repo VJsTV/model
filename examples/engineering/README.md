@@ -37,3 +37,14 @@ Run `make check`, `make check-schemas` and `make demo` for the shared repository
 synthetic and deterministic. A product-source run needs approved artifacts and a real independent review. The handoff
 uses the merged source, gateway, sandbox and memory contracts so follow-on qualification can replay the same fixture.
 [Engineering integration issue #17](https://github.com/VJsTV/model/issues/17)
+
+## Independently check a proposed repair
+
+The qualification command exercises additional deterministic repair candidates
+against separately registered assertions. It reports diagnosis accuracy,
+confirmed fixture behavior, abstentions, and proposal quality with sample
+counts. See the [CI qualification guide](../../docs/engineering/ci-reproduction.md).
+
+```sh
+PYTHONPATH=src python3.12 examples/engineering/repair_qualification.py --require-complete
+```
