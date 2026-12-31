@@ -6,9 +6,10 @@ SHA-256 of both ELF binaries and the compiled startup shim in trusted worker
 configuration. Approve the installed shared libraries as part of the toolchain.
 The main model runtime can submit work through the ingestion contract.
 
-The launcher supplies a read-only input descriptor, an empty derivative
-descriptor, and a bounded diagnostic pipe. A small ELF startup shim installs a
-thread-wide, default-deny seccomp filter before FFmpeg reads media. It disables
+The launcher starts with inert standard descriptors and a bounded diagnostic pipe.
+A small ELF startup shim installs a thread-wide, default-deny seccomp filter
+before it signals readiness. Only then does the supervisor provide the read-only
+input descriptor and empty derivative descriptor over a local socket pair. It disables
 opening files, sockets, process execution, and separate child processes.
 The launcher preserves a sanitized environment and sets CPU, address-space,
 file-size and core-dump limits. The supervisor caps runtime and diagnostic output,

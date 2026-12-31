@@ -6,7 +6,7 @@ import sys
 
 
 def main():
-    binary, guard, ready, cpu, memory, output = map(int, sys.argv[1:7])
+    binary, guard, ready, channel, cpu, memory, output = map(int, sys.argv[1:8])
     if not sys.platform.startswith("linux") or os.geteuid() == 0:
         os._exit(125)
     try:
@@ -21,7 +21,7 @@ def main():
         os.set_inheritable(binary, False)
         os.execve(
             binary,
-            sys.argv[7:],
+            sys.argv[8:],
             {
                 "LC_ALL": "C",
                 "LANG": "C",
@@ -30,6 +30,7 @@ def main():
                 "LD_PRELOAD": f"/proc/self/fd/{guard}",
                 "VJSTV_LOCKDOWN_FD": str(guard),
                 "VJSTV_READY_FD": str(ready),
+                "VJSTV_MEDIA_CHANNEL": str(channel),
                 "AV_LOG_FORCE_NOCOLOR": "1",
             },
         )

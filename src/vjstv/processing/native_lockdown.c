@@ -6,12 +6,15 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <sys/prctl.h>
+#include <sys/socket.h>
+#include <string.h>
 #include <unistd.h>
 
 #define ALLOW 0x7fff0000U
 #define ERRNO_ACTION(code) (0x00050000U | (code))
 #define TSYNC 4
 #define MASKED_EQ 7
+#define EQ 4
 
 struct argument_comparison {
     unsigned int argument;
@@ -41,10 +44,40 @@ static int number(const char *variable) {
     return (int)parsed;
 }
 
+static void attach_media(int channel) {
+    char kind;
+    struct iovec payload = {&kind, 1};
+    union {
+        struct cmsghdr align;
+        char data[CMSG_SPACE(2 * sizeof(int))];
+    } control;
+    struct msghdr message = {
+        .msg_iov = &payload, .msg_iovlen = 1,
+        .msg_control = control.data, .msg_controllen = sizeof(control.data),
+    };
+    if (recvmsg(channel, &message, MSG_CMSG_CLOEXEC) != 1 ||
+        (message.msg_flags & (MSG_TRUNC | MSG_CTRUNC)) || (kind != 'I' && kind != 'B'))
+        _exit(125);
+    unsigned int count = kind == 'B' ? 2 : 1;
+    struct cmsghdr *entry = CMSG_FIRSTHDR(&message);
+    if (!entry || entry->cmsg_level != SOL_SOCKET || entry->cmsg_type != SCM_RIGHTS ||
+        entry->cmsg_len != CMSG_LEN(count * sizeof(int)) || CMSG_NXTHDR(&message, entry))
+        _exit(125);
+    int files[2];
+    memcpy(files, CMSG_DATA(entry), count * sizeof(int));
+    for (unsigned int index = 0; index < count; ++index) {
+        if (dup2(files[index], (int)index) < 0)
+            _exit(125);
+        close(files[index]);
+    }
+    close(channel);
+}
+
 __attribute__((constructor))
 static void lock_media_process(void) {
     int readiness = number("VJSTV_READY_FD");
     int preload = number("VJSTV_LOCKDOWN_FD");
+    int channel = number("VJSTV_MEDIA_CHANNEL");
     void *lib = dlopen("libseccomp.so.2", RTLD_NOW | RTLD_LOCAL);
     if (!lib || prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0)
         _exit(125);
@@ -68,18 +101,22 @@ static void lock_media_process(void) {
     }
     /* glibc can fall back to clone. Only threads in this process may be created. */
     struct argument_comparison thread = {0, MASKED_EQ, CLONE_THREAD, CLONE_THREAD};
+    struct argument_comparison receive = {0, EQ, (uint64_t)channel, 0};
     int clone3 = resolve("clone3");
     if (rule(ctx, ALLOW, resolve("clone"), 1, &thread) != 0 ||
+        rule(ctx, ALLOW, resolve("recvmsg"), 1, &receive) != 0 ||
         (clone3 >= 0 && rule(ctx, ERRNO_ACTION(ENOSYS), clone3, 0, NULL) != 0))
         _exit(125);
     close(preload);
     unsetenv("LD_PRELOAD");
     unsetenv("VJSTV_LOCKDOWN_FD");
     unsetenv("VJSTV_READY_FD");
+    unsetenv("VJSTV_MEDIA_CHANNEL");
     if (load(ctx) != 0)
         _exit(125);
     release(ctx);
     if (write(readiness, "R", 1) != 1)
         _exit(125);
     close(readiness);
+    attach_media(channel);
 }
