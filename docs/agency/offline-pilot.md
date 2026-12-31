@@ -62,3 +62,5 @@ disable the affected capability, restore the last independently approved
 bundle if available, reapply current vetoes and withdrawals, and rerun
 qualification before restoring access. No qualified production rollback
 target was available for this pilot. [Release gate #43](https://github.com/VJsTV/model/issues/43) · [Programme epic #52](https://github.com/VJsTV/model/issues/52)
+
+[Wire schema](../../src/vjstv/schemas/v1/offline-agency-pilot.schema.json)
