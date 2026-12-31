@@ -44,7 +44,7 @@ class DependencyReplay(unittest.TestCase):
             catalogue.authorize(request)
 
     def test_graph_paths_preserve_creator_and_technique_evidence(self):
-        from test_catalogue_graph import CatalogueTestCase
+        from test_catalogue_graph import CatalogueTestCase, DAY
 
         graph = CatalogueTestCase()
         graph.setUp()
@@ -53,7 +53,9 @@ class DependencyReplay(unittest.TestCase):
         fixture = CatalogueFixture()
         asset = replace(fixture.asset, asset_id="asset-1", edition_id="edition-1")
         fixture.select((replace(fixture.pack, assets=(asset,)),))
-        discover = Discovery(fixture.catalogue, clock=lambda: fixture.now, graph=related_graph(graph.graph))
+        projection = related_graph(graph.catalog, graph.access(public=False), as_of=lambda: DAY,
+                                   creative=graph.creative)
+        discover = Discovery(fixture.catalogue, clock=lambda: fixture.now, graph=projection)
         result = discover.search(Query("FI", asset_id="asset-1"))
         links = result["organic"][0]["related"]
         self.assertTrue(any(link["kind"] == "technique" and link["target_id"] == "mapping-1"
