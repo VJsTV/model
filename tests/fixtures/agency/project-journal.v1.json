@@ -1,0 +1,628 @@
+{
+  "schema_version": "1",
+  "scope": {
+    "tenant": "synthetic-studio",
+    "project": "facade"
+  },
+  "events": [
+    {
+      "schema_version": "1",
+      "sequence": 1,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-1",
+        "expected_sequence": 0,
+        "revision": 1,
+        "step": "lead",
+        "evidence": {
+          "evidence_id": "record-1",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 2,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-2",
+        "expected_sequence": 1,
+        "revision": 1,
+        "step": "qualify",
+        "evidence": {
+          "evidence_id": "record-2",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "plan": {
+          "brief": {
+            "evidence_id": "brief",
+            "source_revision": "fixture-v1",
+            "locator": "synthetic/projects",
+            "classification": "PRIVATE",
+            "reviewed": true,
+            "schema_version": "1"
+          },
+          "artists": [
+            "artist-a",
+            "artist-b"
+          ],
+          "client_reviewer": "client",
+          "independent_reviewer": "reviewer",
+          "milestones": [
+            {
+              "id": "rehearsal",
+              "responsibility": "rehearsal",
+              "owner": "artist-a",
+              "starts_at": "2027-02-02T00:00:00.000000+00:00",
+              "due_at": "2027-02-03T00:00:00.000000+00:00",
+              "depends_on": [],
+              "checks": [
+                "signal-test"
+              ]
+            },
+            {
+              "id": "installation",
+              "responsibility": "installation",
+              "owner": "artist-b",
+              "starts_at": "2027-02-03T00:00:00.000000+00:00",
+              "due_at": "2027-02-04T00:00:00.000000+00:00",
+              "depends_on": [
+                "rehearsal"
+              ],
+              "checks": [
+                "alignment"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 3,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-3",
+        "expected_sequence": 2,
+        "revision": 1,
+        "step": "shortlist",
+        "evidence": {
+          "evidence_id": "record-3",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 4,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-4",
+        "expected_sequence": 3,
+        "revision": 1,
+        "step": "availability",
+        "evidence": {
+          "evidence_id": "record-4",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "2222222222222222222222222222222222222222222222222222222222222222",
+        "valid_until": "2027-02-01T12:00:00.000000+00:00"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 5,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-5",
+        "expected_sequence": 4,
+        "revision": 1,
+        "step": "draft",
+        "evidence": {
+          "evidence_id": "record-5",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 6,
+      "actor": "artist-a",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-6",
+        "expected_sequence": 5,
+        "revision": 1,
+        "step": "artist_review",
+        "evidence": {
+          "evidence_id": "record-6",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 7,
+      "actor": "artist-b",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-7",
+        "expected_sequence": 6,
+        "revision": 1,
+        "step": "artist_review",
+        "evidence": {
+          "evidence_id": "record-7",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 8,
+      "actor": "client",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-8",
+        "expected_sequence": 7,
+        "revision": 1,
+        "step": "client_review",
+        "evidence": {
+          "evidence_id": "record-8",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 9,
+      "actor": "reviewer",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-9",
+        "expected_sequence": 8,
+        "revision": 1,
+        "step": "internal_review",
+        "evidence": {
+          "evidence_id": "record-9",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 10,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-10",
+        "expected_sequence": 9,
+        "revision": 1,
+        "step": "start",
+        "evidence": {
+          "evidence_id": "record-10",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 11,
+      "actor": "artist-a",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-11",
+        "expected_sequence": 10,
+        "revision": 1,
+        "step": "deliver",
+        "evidence": {
+          "evidence_id": "record-11",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "target": "rehearsal"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 12,
+      "actor": "client",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-12",
+        "expected_sequence": 11,
+        "revision": 1,
+        "step": "accept",
+        "evidence": {
+          "evidence_id": "record-12",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "target": "rehearsal"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 13,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-13",
+        "expected_sequence": 12,
+        "revision": 2,
+        "step": "revise",
+        "evidence": {
+          "evidence_id": "record-13",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "plan": {
+          "brief": {
+            "evidence_id": "brief",
+            "source_revision": "fixture-v2",
+            "locator": "synthetic/projects",
+            "classification": "PRIVATE",
+            "reviewed": true,
+            "schema_version": "1"
+          },
+          "artists": [
+            "artist-a",
+            "artist-b"
+          ],
+          "client_reviewer": "client",
+          "independent_reviewer": "reviewer",
+          "milestones": [
+            {
+              "id": "rehearsal",
+              "responsibility": "rehearsal",
+              "owner": "artist-a",
+              "starts_at": "2027-02-02T00:00:00.000000+00:00",
+              "due_at": "2027-02-03T00:00:00.000000+00:00",
+              "depends_on": [],
+              "checks": [
+                "signal-test"
+              ]
+            },
+            {
+              "id": "installation",
+              "responsibility": "installation",
+              "owner": "artist-b",
+              "starts_at": "2027-02-03T00:00:00.000000+00:00",
+              "due_at": "2027-02-05T00:00:00.000000+00:00",
+              "depends_on": [
+                "rehearsal"
+              ],
+              "checks": [
+                "alignment"
+              ]
+            }
+          ]
+        },
+        "target": "site-window-changed"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 14,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-14",
+        "expected_sequence": 13,
+        "revision": 2,
+        "step": "shortlist",
+        "evidence": {
+          "evidence_id": "record-14",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "1111111111111111111111111111111111111111111111111111111111111111"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 15,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-15",
+        "expected_sequence": 14,
+        "revision": 2,
+        "step": "availability",
+        "evidence": {
+          "evidence_id": "record-15",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "2222222222222222222222222222222222222222222222222222222222222222",
+        "valid_until": "2027-02-01T12:00:00.000000+00:00"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 16,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-16",
+        "expected_sequence": 15,
+        "revision": 2,
+        "step": "draft",
+        "evidence": {
+          "evidence_id": "record-16",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 17,
+      "actor": "artist-a",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-17",
+        "expected_sequence": 16,
+        "revision": 2,
+        "step": "artist_review",
+        "evidence": {
+          "evidence_id": "record-17",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 18,
+      "actor": "artist-b",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-18",
+        "expected_sequence": 17,
+        "revision": 2,
+        "step": "artist_review",
+        "evidence": {
+          "evidence_id": "record-18",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 19,
+      "actor": "client",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-19",
+        "expected_sequence": 18,
+        "revision": 2,
+        "step": "client_review",
+        "evidence": {
+          "evidence_id": "record-19",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 20,
+      "actor": "reviewer",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-20",
+        "expected_sequence": 19,
+        "revision": 2,
+        "step": "internal_review",
+        "evidence": {
+          "evidence_id": "record-20",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 21,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-21",
+        "expected_sequence": 20,
+        "revision": 2,
+        "step": "start",
+        "evidence": {
+          "evidence_id": "record-21",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 22,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-22",
+        "expected_sequence": 21,
+        "revision": 2,
+        "step": "cancel",
+        "evidence": {
+          "evidence_id": "record-22",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "target": "venue-closed"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 23,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-23",
+        "expected_sequence": 22,
+        "revision": 2,
+        "step": "reconcile",
+        "evidence": {
+          "evidence_id": "record-23",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        },
+        "artifact": "4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    },
+    {
+      "schema_version": "1",
+      "sequence": 24,
+      "actor": "manager",
+      "recorded_at": "2027-02-01T00:00:00.000000+00:00",
+      "operation": {
+        "schema_version": "1",
+        "id": "event-24",
+        "expected_sequence": 23,
+        "revision": 2,
+        "step": "archive",
+        "evidence": {
+          "evidence_id": "record-24",
+          "source_revision": "fixture-v1",
+          "locator": "synthetic/projects",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      }
+    }
+  ],
+  "expected": {
+    "stage": "archived",
+    "revision": 2,
+    "accepted": [
+      "rehearsal"
+    ],
+    "cancellation_reason": "venue-closed"
+  }
+}
