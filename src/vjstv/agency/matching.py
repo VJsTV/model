@@ -295,7 +295,7 @@ class Authority:
     review: Callable[[Scope, Project, Artist, Role], PairReview | None]
 
     def current(self, scope, refs):
-        return all(allowed(self.evidence, scope, ref) for ref in refs)
+        return all(_allow(self.evidence, scope, ref) for ref in refs)
 
 
 @dataclass(frozen=True, slots=True)
