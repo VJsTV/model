@@ -1,0 +1,537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/reviewed-agent-outcomes.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/exposure"
+    },
+    {
+      "$ref": "#/$defs/feedback"
+    },
+    {
+      "$ref": "#/$defs/replay"
+    },
+    {
+      "$ref": "#/$defs/fixture"
+    }
+  ],
+  "$defs": {
+    "evidence": {
+      "$ref": "evidence-ref.schema.json",
+      "properties": {
+        "reviewed": {
+          "const": true
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "scope",
+        "slate",
+        "artist",
+        "organization",
+        "edition",
+        "campaign",
+        "model_version",
+        "eligible",
+        "eligible_at",
+        "shown_at",
+        "shown_rank",
+        "shortlisted",
+        "cold_start",
+        "paid_placement",
+        "feature_available_at",
+        "retrieval_score",
+        "verified_fit",
+        "retain_until",
+        "evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "scope": {
+          "$ref": "local-agent.schema.json#/$defs/scope"
+        },
+        "slate": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "artist": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "organization": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "edition": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "model_version": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "eligible": {
+          "type": "boolean"
+        },
+        "eligible_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "shown_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shown_rank": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shortlisted": {
+          "type": "boolean"
+        },
+        "cold_start": {
+          "type": "boolean"
+        },
+        "paid_placement": {
+          "type": "boolean"
+        },
+        "feature_available_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "retrieval_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "verified_fit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "retain_until": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "exposure_id",
+        "revision",
+        "recorded_by",
+        "reviewer",
+        "decided_at",
+        "reviewed_at",
+        "artist_response",
+        "client_decision",
+        "completion",
+        "satisfaction",
+        "reason",
+        "disputed",
+        "evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "exposure_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "recorded_by": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "reviewer": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "artist_response": {
+          "enum": [
+            "unknown",
+            "unanswered",
+            "interested",
+            "declined"
+          ]
+        },
+        "client_decision": {
+          "enum": [
+            "unknown",
+            "selected",
+            "declined"
+          ]
+        },
+        "completion": {
+          "enum": [
+            "unknown",
+            "cancelled",
+            "complete"
+          ]
+        },
+        "satisfaction": {
+          "enum": [
+            "unknown",
+            "positive",
+            "negative"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "unknown",
+            "creative_fit",
+            "budget",
+            "geography",
+            "availability",
+            "client_cancelled",
+            "artist_cancelled",
+            "rights",
+            "production"
+          ]
+        },
+        "disputed": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recall_at_5",
+        "ndcg_at_5",
+        "slates_with_reviewed_positive",
+        "reviewed_positives",
+        "reviewed_negatives",
+        "false_positive_recommendations",
+        "false_negative_recommendations"
+      ],
+      "properties": {
+        "recall_at_5": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ndcg_at_5": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slates_with_reviewed_positive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewed_positives": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewed_negatives": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_positive_recommendations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_negative_recommendations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eligible",
+        "shown",
+        "unshown",
+        "unknown_label",
+        "cold_start_eligible",
+        "cold_start_shown",
+        "distinct_shown_artists",
+        "cold_start_exposure_fraction",
+        "top_artist_exposure_fraction"
+      ],
+      "properties": {
+        "eligible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unshown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_label": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cold_start_eligible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cold_start_shown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_shown_artists": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cold_start_exposure_fraction": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top_artist_exposure_fraction": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "dataset_digest",
+        "cutoff",
+        "calibration_labels",
+        "holdout_labels",
+        "holdout_slates",
+        "coverage",
+        "review_reason_counts",
+        "suppressed_small_category_count",
+        "exclusions",
+        "baseline_retrieval",
+        "verified_fit_rerank",
+        "learned_reranker",
+        "release_decision"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "reviewed_matching_replay"
+        },
+        "dataset_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "cutoff": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "calibration_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "holdout_labels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "holdout_slates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        },
+        "review_reason_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "suppressed_small_category_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclusions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "baseline_retrieval": {
+          "$ref": "#/$defs/metrics"
+        },
+        "verified_fit_rerank": {
+          "$ref": "#/$defs/metrics"
+        },
+        "learned_reranker": {
+          "const": "NOT_EXECUTED"
+        },
+        "release_decision": {
+          "const": "independent_review_required"
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "fixture",
+        "initial",
+        "after_withdrawal"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "fixture": {
+          "const": "synthetic_reviewed_outcomes"
+        },
+        "initial": {
+          "$ref": "#/$defs/report"
+        },
+        "after_withdrawal": {
+          "$ref": "#/$defs/report"
+        }
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "cutoff",
+        "as_of",
+        "exposures",
+        "feedback",
+        "expected"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "cutoff": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "exposures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exposure"
+          }
+        },
+        "feedback": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/feedback"
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "calibration_labels",
+            "holdout_labels",
+            "unshown"
+          ],
+          "properties": {
+            "calibration_labels": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "holdout_labels": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unshown": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
