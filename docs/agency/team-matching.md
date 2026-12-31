@@ -78,7 +78,7 @@ git archive 7500891 src/vjstv/agency/roster.py src/vjstv/agency/calendar.py \
 
 embedding_dir=$(mktemp -d)
 git archive HEAD | tar -x -C "$embedding_dir"
-git diff --name-only --diff-filter=AM -z origin/main...2c49d5e -- src/vjstv |
+git diff --name-only --diff-filter=AM -z b7490b6..2c49d5e -- src/vjstv |
   xargs -0 -r git archive 2c49d5e | tar -x -C "$embedding_dir"
 (cd "$embedding_dir" && PYTHONPATH=src python3.12 -m evals.agency.matching_integration --embedding)
 ```
