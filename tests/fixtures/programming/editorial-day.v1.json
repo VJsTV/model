@@ -1,0 +1,1179 @@
+{
+  "schema_version": "1",
+  "candidates": [
+    {
+      "edition": "mosaic",
+      "revision": "media-r1",
+      "asset": "asset-mosaic",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000001",
+      "project": "project-mosaic",
+      "artists": [
+        "artist-mosaic"
+      ],
+      "techniques": [
+        "technique-mosaic"
+      ],
+      "region": "FR",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "mosaic",
+            "rendition_id": "rendition-mosaic",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "mosaic",
+            "rendition_id": "rendition-mosaic",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "mosaic",
+            "rendition_id": "rendition-mosaic",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-mosaic",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "fragments",
+      "revision": "media-r1",
+      "asset": "asset-fragments",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000002",
+      "project": "project-fragments",
+      "artists": [
+        "artist-fragments"
+      ],
+      "techniques": [
+        "technique-fragments"
+      ],
+      "region": "DE",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "fragments",
+            "rendition_id": "rendition-fragments",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "fragments",
+            "rendition_id": "rendition-fragments",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "fragments",
+            "rendition_id": "rendition-fragments",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-fragments",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "spectrum",
+      "revision": "media-r1",
+      "asset": "asset-spectrum",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000003",
+      "project": "project-spectrum",
+      "artists": [
+        "artist-spectrum"
+      ],
+      "techniques": [
+        "technique-spectrum"
+      ],
+      "region": "GB",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "spectrum",
+            "rendition_id": "rendition-spectrum",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "spectrum",
+            "rendition_id": "rendition-spectrum",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "spectrum",
+            "rendition_id": "rendition-spectrum",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-spectrum",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "flow",
+      "revision": "media-r1",
+      "asset": "asset-flow",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000004",
+      "project": "project-flow",
+      "artists": [
+        "artist-flow"
+      ],
+      "techniques": [
+        "technique-flow"
+      ],
+      "region": "US",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "flow",
+            "rendition_id": "rendition-flow",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "flow",
+            "rendition_id": "rendition-flow",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "flow",
+            "rendition_id": "rendition-flow",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-flow",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "rio",
+      "revision": "media-r1",
+      "asset": "asset-rio",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000005",
+      "project": "project-rio",
+      "artists": [
+        "artist-rio"
+      ],
+      "techniques": [
+        "technique-rio"
+      ],
+      "region": "BR",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "rio",
+            "rendition_id": "rendition-rio",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "rio",
+            "rendition_id": "rendition-rio",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "rio",
+            "rendition_id": "rendition-rio",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-rio",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "iris",
+      "revision": "media-r1",
+      "asset": "asset-iris",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000006",
+      "project": "project-iris",
+      "artists": [
+        "artist-iris"
+      ],
+      "techniques": [
+        "technique-iris"
+      ],
+      "region": "JP",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "iris",
+            "rendition_id": "rendition-iris",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "iris",
+            "rendition_id": "rendition-iris",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "iris",
+            "rendition_id": "rendition-iris",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-iris",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "old-replay",
+      "revision": "media-r1",
+      "asset": "asset-old-replay",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000007",
+      "project": "project-old-replay",
+      "artists": [
+        "artist-old-replay"
+      ],
+      "techniques": [
+        "technique-old-replay"
+      ],
+      "region": "FR",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "old-replay",
+            "rendition_id": "rendition-old-replay",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "old-replay",
+            "rendition_id": "rendition-old-replay",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "old-replay",
+            "rendition_id": "rendition-old-replay",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-old-replay",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "premiere",
+      "revision": "media-r1",
+      "asset": "asset-premiere",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000008",
+      "project": "project-premiere",
+      "artists": [
+        "artist-premiere"
+      ],
+      "techniques": [
+        "technique-premiere"
+      ],
+      "region": "NL",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "premiere",
+            "rendition_id": "rendition-premiere",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "premiere",
+            "rendition_id": "rendition-premiere",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "premiere",
+            "rendition_id": "rendition-premiere",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-premiere",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": "2027-02-01T00:10:00+00:00"
+    },
+    {
+      "edition": "uncaptioned",
+      "revision": "media-r1",
+      "asset": "asset-uncaptioned",
+      "asset_digest": "0000000000000000000000000000000000000000000000000000000000000009",
+      "project": "project-uncaptioned",
+      "artists": [
+        "artist-uncaptioned"
+      ],
+      "techniques": [
+        "technique-uncaptioned"
+      ],
+      "region": "PL",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": null,
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "uncaptioned",
+            "rendition_id": "rendition-uncaptioned",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "uncaptioned",
+            "rendition_id": "rendition-uncaptioned",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "uncaptioned",
+            "rendition_id": "rendition-uncaptioned",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-uncaptioned",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    },
+    {
+      "edition": "regional",
+      "revision": "media-r1",
+      "asset": "asset-regional",
+      "asset_digest": "000000000000000000000000000000000000000000000000000000000000000a",
+      "project": "project-regional",
+      "artists": [
+        "artist-regional"
+      ],
+      "techniques": [
+        "technique-regional"
+      ],
+      "region": "CA",
+      "themes": [
+        "visual",
+        "projection"
+      ],
+      "runtime_seconds": 600,
+      "captions": [
+        "en"
+      ],
+      "warnings": [],
+      "rights": [
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "regional",
+            "rendition_id": "rendition-regional",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "FR",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "regional",
+            "rendition_id": "rendition-regional",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-2",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "GB",
+          "agreement_revision": "bundle-r1"
+        },
+        {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "synthetic-network",
+            "edition_id": "regional",
+            "rendition_id": "rendition-regional",
+            "rendition_revision": "media-r1",
+            "route": "/offline/broadcast/channel-3",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "bundle-r1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "meta-regional",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/editorial-programming",
+          "classification": "PUBLIC",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      ],
+      "premiere_at": null
+    }
+  ],
+  "policies": [
+    {
+      "channel": "channel-1",
+      "territory": "FR",
+      "identity": [
+        "visual"
+      ],
+      "required_captions": [
+        "en"
+      ],
+      "excluded_warnings": [
+        "high-risk-flash"
+      ],
+      "repeat_window_seconds": 86400,
+      "repeat_cap": 2,
+      "min_repeat_gap_seconds": 600,
+      "artist_cap": 2,
+      "runtime_tolerance_seconds": 20,
+      "evidence": {
+        "evidence_id": "channel-1",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "channel": "channel-2",
+      "territory": "GB",
+      "identity": [
+        "visual"
+      ],
+      "required_captions": [
+        "en"
+      ],
+      "excluded_warnings": [
+        "high-risk-flash"
+      ],
+      "repeat_window_seconds": 86400,
+      "repeat_cap": 2,
+      "min_repeat_gap_seconds": 600,
+      "artist_cap": 2,
+      "runtime_tolerance_seconds": 20,
+      "evidence": {
+        "evidence_id": "channel-2",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "channel": "channel-3",
+      "territory": "US",
+      "identity": [
+        "visual"
+      ],
+      "required_captions": [
+        "en"
+      ],
+      "excluded_warnings": [
+        "high-risk-flash"
+      ],
+      "repeat_window_seconds": 86400,
+      "repeat_cap": 2,
+      "min_repeat_gap_seconds": 600,
+      "artist_cap": 2,
+      "runtime_tolerance_seconds": 20,
+      "evidence": {
+        "evidence_id": "channel-3",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "id": "channel-1-block-1",
+      "channel": "channel-1",
+      "start": "2027-02-01T00:00:00+00:00",
+      "end": "2027-02-01T00:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-1-block-1",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-1-block-2",
+      "channel": "channel-1",
+      "start": "2027-02-01T00:10:00+00:00",
+      "end": "2027-02-01T00:20:00+00:00",
+      "kind": "premiere",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": "premiere",
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-1-block-2",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-1-block-3",
+      "channel": "channel-1",
+      "start": "2027-02-01T00:20:00+00:00",
+      "end": "2027-02-01T00:30:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-1-block-3",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-1-block-4",
+      "channel": "channel-1",
+      "start": "2027-02-01T12:00:00+00:00",
+      "end": "2027-02-01T12:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-1-block-4",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-1-block-5",
+      "channel": "channel-1",
+      "start": "2027-02-01T18:00:00+00:00",
+      "end": "2027-02-01T18:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-1-block-5",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-2-block-1",
+      "channel": "channel-2",
+      "start": "2027-02-01T00:00:00+00:00",
+      "end": "2027-02-01T00:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-2-block-1",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-2-block-2",
+      "channel": "channel-2",
+      "start": "2027-02-01T00:10:00+00:00",
+      "end": "2027-02-01T00:20:00+00:00",
+      "kind": "protected_editorial",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": "flow",
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-2-block-2",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-2-block-3",
+      "channel": "channel-2",
+      "start": "2027-02-01T00:20:00+00:00",
+      "end": "2027-02-01T00:30:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-2-block-3",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-2-block-4",
+      "channel": "channel-2",
+      "start": "2027-02-01T12:00:00+00:00",
+      "end": "2027-02-01T12:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-2-block-4",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-2-block-5",
+      "channel": "channel-2",
+      "start": "2027-02-01T18:00:00+00:00",
+      "end": "2027-02-01T18:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-2-block-5",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-3-block-1",
+      "channel": "channel-3",
+      "start": "2027-02-01T00:00:00+00:00",
+      "end": "2027-02-01T00:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-3-block-1",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-3-block-2",
+      "channel": "channel-3",
+      "start": "2027-02-01T00:10:00+00:00",
+      "end": "2027-02-01T00:20:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-3-block-2",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-3-block-3",
+      "channel": "channel-3",
+      "start": "2027-02-01T00:20:00+00:00",
+      "end": "2027-02-01T00:30:00+00:00",
+      "kind": "sponsored",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": "sponsored",
+      "evidence": {
+        "evidence_id": "channel-3-block-3",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-3-block-4",
+      "channel": "channel-3",
+      "start": "2027-02-01T12:00:00+00:00",
+      "end": "2027-02-01T12:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-3-block-4",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "channel-3-block-5",
+      "channel": "channel-3",
+      "start": "2027-02-01T18:00:00+00:00",
+      "end": "2027-02-01T18:10:00+00:00",
+      "kind": "organic",
+      "themes": [
+        "projection"
+      ],
+      "fixed_edition": null,
+      "disclosure": null,
+      "evidence": {
+        "evidence_id": "channel-3-block-5",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/editorial-programming",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    }
+  ],
+  "manual": {
+    "channel-1-block-1": "old-replay",
+    "channel-1-block-3": "mosaic",
+    "channel-1-block-4": "mosaic",
+    "channel-1-block-5": "mosaic",
+    "channel-2-block-1": "regional",
+    "channel-2-block-3": "flow",
+    "channel-2-block-4": "flow",
+    "channel-2-block-5": "flow",
+    "channel-3-block-1": "spectrum",
+    "channel-3-block-2": "uncaptioned",
+    "channel-3-block-4": "spectrum",
+    "channel-3-block-5": "iris"
+  }
+}

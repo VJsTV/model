@@ -1,0 +1,770 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/editorial-programming.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/draft"
+    },
+    {
+      "$ref": "#/$defs/replacement"
+    },
+    {
+      "$ref": "#/$defs/fixture"
+    }
+  ],
+  "$defs": {
+    "evidence": {
+      "$ref": "evidence-ref.schema.json",
+      "properties": {
+        "reviewed": {
+          "const": true
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "licensee_id",
+        "edition_id",
+        "rendition_id",
+        "rendition_revision",
+        "route",
+        "action",
+        "purpose"
+      ],
+      "properties": {
+        "licensee_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "edition_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "rendition_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "rendition_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "route": {
+          "type": "string"
+        },
+        "action": {
+          "const": "broadcast"
+        },
+        "purpose": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "scope",
+        "territory",
+        "agreement_revision"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "agreement_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edition",
+        "revision",
+        "asset",
+        "asset_digest",
+        "project",
+        "artists",
+        "techniques",
+        "region",
+        "themes",
+        "runtime_seconds",
+        "captions",
+        "warnings",
+        "rights",
+        "evidence",
+        "premiere_at"
+      ],
+      "properties": {
+        "edition": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "asset": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "asset_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "project": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "runtime_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 28800
+        },
+        "captions": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "minItems": 0,
+              "maxItems": 24
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "minItems": 0,
+              "maxItems": 24
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rights"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "premiere_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "territory",
+        "identity",
+        "required_captions",
+        "excluded_warnings",
+        "repeat_window_seconds",
+        "repeat_cap",
+        "min_repeat_gap_seconds",
+        "artist_cap",
+        "runtime_tolerance_seconds",
+        "evidence"
+      ],
+      "properties": {
+        "channel": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "identity": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "required_captions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "excluded_warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "repeat_window_seconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2678400
+        },
+        "repeat_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "min_repeat_gap_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2678400
+        },
+        "artist_cap": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "runtime_tolerance_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1800
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "channel",
+        "start",
+        "end",
+        "kind",
+        "themes",
+        "fixed_edition",
+        "disclosure",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "kind": {
+          "enum": [
+            "organic",
+            "premiere",
+            "protected_editorial",
+            "sponsored"
+          ]
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "fixed_edition": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disclosure": {
+          "enum": [
+            "sponsored",
+            "paid_partnership",
+            null
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "candidates",
+        "policies",
+        "blocks",
+        "manual"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          },
+          "minItems": 0,
+          "maxItems": 512
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/policy"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1,
+          "maxItems": 96
+        },
+        "manual": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          }
+        }
+      }
+    },
+    "draft_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "channel",
+        "kind",
+        "starts_at",
+        "ends_at",
+        "edition",
+        "revision",
+        "asset",
+        "asset_digest",
+        "disclosure",
+        "status",
+        "reasons",
+        "matched_themes",
+        "citations"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "kind": {
+          "enum": [
+            "organic",
+            "premiere",
+            "protected_editorial",
+            "sponsored"
+          ]
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asset_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disclosure": {
+          "enum": [
+            "sponsored",
+            "paid_partnership",
+            null
+          ]
+        },
+        "status": {
+          "enum": [
+            "reserved_sponsorship",
+            "proposed",
+            "review"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "rights_unavailable",
+              "editorial_evidence_unavailable",
+              "territory_excluded",
+              "channel_identity_mismatch",
+              "required_captions_missing",
+              "warning_metadata_missing_or_restricted",
+              "runtime_mismatch",
+              "premiere_window_unavailable",
+              "repeat_limit",
+              "artist_exposure_limit",
+              "theme_mismatch",
+              "appearance_history_unavailable",
+              "edition_unavailable",
+              "no_editorial_selection"
+            ]
+          },
+          "minItems": 0
+        },
+        "matched_themes": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          },
+          "minItems": 0
+        },
+        "planned_play_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 28800
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 1,
+          "maxItems": 24
+        },
+        "project": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "region": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "proposed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "planned_play_seconds",
+          "artists",
+          "project",
+          "techniques",
+          "region"
+        ],
+        "properties": {
+          "edition": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "revision": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "asset": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "asset_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "citations": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "organic_seconds",
+        "proposed_organic_seconds",
+        "unfilled_organic_seconds",
+        "gap_blocks",
+        "distinct_editions",
+        "repeat_airings",
+        "distinct_projects",
+        "distinct_techniques",
+        "distinct_regions",
+        "coverage_bps",
+        "artist_exposure"
+      ],
+      "properties": {
+        "channel": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "organic_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "proposed_organic_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unfilled_organic_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gap_blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_editions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeat_airings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_projects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_techniques": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_regions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_bps": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artist_exposure": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 96
+          }
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "method",
+        "blocks",
+        "metrics"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "editorial_programming_draft"
+        },
+        "method": {
+          "enum": [
+            "manual_baseline",
+            "editorial_beam_v1"
+          ]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/draft_block"
+          },
+          "minItems": 1,
+          "maxItems": 96
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/metrics"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      }
+    },
+    "replacement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "block_id",
+        "status",
+        "replacement",
+        "citations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "replacement_review"
+        },
+        "block_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "status": {
+          "enum": [
+            "review_required",
+            "replacement_for_human_review"
+          ]
+        },
+        "replacement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/draft_block"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          },
+          "minItems": 0
+        }
+      }
+    }
+  }
+}
