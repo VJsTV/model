@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-team-results.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "project_revision",
+    "mode",
+    "status",
+    "search_complete",
+    "nodes_examined",
+    "teams",
+    "unfilled_roles",
+    "rejected"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "project_revision": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "rules",
+        "lexical",
+        "local_embedding"
+      ]
+    },
+    "status": {
+      "enum": [
+        "complete_for_review",
+        "needs_review",
+        "no_complete_team"
+      ]
+    },
+    "search_complete": {
+      "type": "boolean"
+    },
+    "nodes_examined": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "teams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignments",
+          "team_citations",
+          "complete"
+        ],
+        "properties": {
+          "assignments": {
+            "type": "array",
+            "items": {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/agency-matching-results.schema.json#/$defs/pair"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "team_citations": {
+            "type": "array",
+            "items": {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/agency-matching-results.schema.json#/$defs/citation"
+            },
+            "minItems": 1
+          },
+          "complete": {
+            "type": "boolean"
+          }
+        }
+      },
+      "maxItems": 20
+    },
+    "unfilled_roles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+      },
+      "maxItems": 16
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artist_id",
+          "seat_id",
+          "decision",
+          "issues"
+        ],
+        "properties": {
+          "artist_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "seat_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "decision": {
+            "enum": [
+              "DENY",
+              "REVIEW"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/agency-matching-results.schema.json#/$defs/trace"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}
