@@ -1,0 +1,877 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/sponsor-delivery.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/obligation"
+    },
+    {
+      "$ref": "#/$defs/apply"
+    },
+    {
+      "$ref": "#/$defs/playback"
+    },
+    {
+      "$ref": "#/$defs/render"
+    },
+    {
+      "$ref": "#/$defs/site_coverage"
+    },
+    {
+      "$ref": "#/$defs/reach"
+    },
+    {
+      "$ref": "#/$defs/report"
+    },
+    {
+      "$ref": "#/$defs/remedy"
+    }
+  ],
+  "$defs": {
+    "evidence": {
+      "$ref": "evidence-ref.schema.json",
+      "properties": {
+        "reviewed": {
+          "const": true
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starts_at",
+        "ends_at"
+      ],
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant",
+        "campaign",
+        "campaign_revision",
+        "obligation",
+        "medium",
+        "outlet",
+        "territory",
+        "schedule_revision",
+        "placement",
+        "asset"
+      ],
+      "properties": {
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "obligation": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "medium": {
+          "enum": [
+            "channel",
+            "website"
+          ]
+        },
+        "outlet": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "schedule_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "placement": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "asset": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        }
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "binding",
+        "creative_digest",
+        "window",
+        "promised",
+        "evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "creative_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "promised": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "apply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "binding",
+        "attempt",
+        "publisher",
+        "applied_at",
+        "received_at",
+        "evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "attempt": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "publisher": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "applied_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding",
+        "id",
+        "observer",
+        "received_at",
+        "evidence"
+      ],
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/binding"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "observer": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "playback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "witness",
+        "kind",
+        "attempt",
+        "interval",
+        "creative_digest",
+        "state"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "witness": {
+          "$ref": "#/$defs/witness"
+        },
+        "kind": {
+          "const": "playback"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "interval": {
+          "$ref": "#/$defs/window"
+        },
+        "creative_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "progressing",
+            "frozen",
+            "unplayable",
+            "outage"
+          ]
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "witness",
+        "kind",
+        "attempt",
+        "render_id",
+        "rendered_at",
+        "creative_digest",
+        "disclosure_visible",
+        "viewable",
+        "viewability_evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "witness": {
+          "$ref": "#/$defs/witness"
+        },
+        "kind": {
+          "const": "render"
+        },
+        "attempt": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "render_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "rendered_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "creative_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "disclosure_visible": {
+          "type": "boolean"
+        },
+        "viewable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "viewability_evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/evidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "site_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "witness",
+        "kind",
+        "interval",
+        "render_receipt_ids"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "witness": {
+          "$ref": "#/$defs/witness"
+        },
+        "kind": {
+          "const": "site_coverage"
+        },
+        "interval": {
+          "$ref": "#/$defs/window"
+        },
+        "render_receipt_ids": {
+          "type": "array",
+          "maxItems": 10000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          }
+        }
+      }
+    },
+    "reach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "witness",
+        "kind",
+        "interval",
+        "creative_digest",
+        "unique_people",
+        "methodology"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "witness": {
+          "$ref": "#/$defs/witness"
+        },
+        "kind": {
+          "const": "reach"
+        },
+        "interval": {
+          "$ref": "#/$defs/window"
+        },
+        "creative_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unique_people": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "methodology": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "creative_digest",
+        "medium",
+        "outlet",
+        "territory",
+        "schedule_revision",
+        "placement",
+        "window",
+        "phase",
+        "state",
+        "obligation_unit",
+        "promised",
+        "credited",
+        "confirmed_missed",
+        "unknown",
+        "disputed",
+        "verified_playable_seconds",
+        "outside_clearance_seconds",
+        "timed_coverage",
+        "verified_page_renders",
+        "measurable_impressions",
+        "viewability_measured_renders",
+        "measured_unique_people",
+        "reach_methodology",
+        "exclusions",
+        "citations"
+      ],
+      "properties": {
+        "obligation_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "creative_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "medium": {
+          "enum": [
+            "channel",
+            "website"
+          ]
+        },
+        "outlet": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "schedule_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "placement": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "phase": {
+          "enum": [
+            "planned",
+            "applied",
+            "observed",
+            "verified"
+          ]
+        },
+        "state": {
+          "enum": [
+            "delivered",
+            "missed",
+            "unknown",
+            "disputed"
+          ]
+        },
+        "obligation_unit": {
+          "enum": [
+            "seconds",
+            "page_renders"
+          ]
+        },
+        "promised": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+            }
+          ]
+        },
+        "credited": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+            }
+          ]
+        },
+        "confirmed_missed": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+            }
+          ]
+        },
+        "unknown": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+            }
+          ]
+        },
+        "disputed": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+            }
+          ]
+        },
+        "verified_playable_seconds": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outside_clearance_seconds": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+        },
+        "timed_coverage": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "known_negative_seconds",
+                "disputed_seconds"
+              ],
+              "properties": {
+                "known_negative_seconds": {
+                  "type": "string",
+                  "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+                },
+                "disputed_seconds": {
+                  "type": "string",
+                  "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verified_page_renders": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "measurable_impressions": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "viewability_measured_renders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "measured_unique_people": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reach_methodology": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exclusions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          },
+          "minItems": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "medium": {
+            "const": "channel"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "promised": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "credited": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "confirmed_missed": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "unknown": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "disputed": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "obligation_unit": {
+            "const": "seconds"
+          },
+          "verified_page_renders": {
+            "type": "null"
+          },
+          "verified_playable_seconds": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "promised": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "credited": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "confirmed_missed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unknown": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "disputed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "obligation_unit": {
+            "const": "page_renders"
+          },
+          "verified_playable_seconds": {
+            "type": "null"
+          },
+          "timed_coverage": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "campaign_id",
+        "campaign_revision",
+        "as_of",
+        "state",
+        "obligations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "sponsor_delivery_report"
+        },
+        "campaign_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "state": {
+          "enum": [
+            "delivered",
+            "missed",
+            "unknown",
+            "disputed"
+          ]
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      }
+    },
+    "remedy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "status",
+        "campaign_id",
+        "obligation_id",
+        "proposal_digest",
+        "report_digest",
+        "measure",
+        "replacement_units_or_credit_basis",
+        "currency",
+        "estimate_minor",
+        "replacement_placement",
+        "citations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "enum": [
+            "credit_estimate",
+            "replacement_placement"
+          ]
+        },
+        "status": {
+          "const": "reviewed_proposal"
+        },
+        "campaign_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "obligation_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "proposal_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "report_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "measure": {
+          "enum": [
+            "microseconds",
+            "page_renders"
+          ]
+        },
+        "replacement_units_or_credit_basis": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000000
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "not": {
+                "enum": [
+                  "XXX",
+                  "XTS"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estimate_minor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "replacement_placement": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  }
+}
