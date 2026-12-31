@@ -1,0 +1,12 @@
+{
+  "schema_version": "1",
+  "log_cases": [
+    {"check":"clean_build","cause":"liquid_render_error","log":"::error file=_includes/card.liquid,line=1::Liquid Exception: unexpected tag\n"},
+    {"check":"repository_tests","cause":"dependency_resolution","log":"Error: Cannot find module fixture-package\n"},
+    {"check":"clean_build","cause":"stale_generated_output","log":"##[error] _site output is stale generated output\n"},
+    {"check":"browser_focus","cause":"focus_regression","log":"::error file=tests/check_focus.py,line=1::keyboard focus regression: expected menu element\n"},
+    {"check":"api_fixture","cause":"api_fixture_assertion","log":"::error file=api/status.py,line=2::API fixture assertion failed\nFAILED tests/test_status.py::test_status\n"},
+    {"check":"repository_tests","cause":"test_assertion","log":"  File \"api/status.py\", line 2, in status\n  AssertionError: expected offline on missing frames\nFAILED tests/test_status.py::test_status\n"},
+    {"check":"deployment","cause":"unclassified_failure","log":"Job failed for an unspecified reason.\n"}
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/ci-diagnostic.schema.json",
+  "title": "Redacted CI diagnostic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run",
+    "artifact_state",
+    "findings",
+    "deployment",
+    "playback"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "run": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/ci-run.schema.json"
+    },
+    "artifact_state": {
+      "enum": [
+        "withdrawn",
+        "missing",
+        "expired",
+        "invalid",
+        "digest_mismatch",
+        "inconsistent",
+        "verified_digest"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subsystem",
+          "cause",
+          "confidence",
+          "summary",
+          "log_line",
+          "locations"
+        ],
+        "properties": {
+          "subsystem": {
+            "enum": [
+              "build",
+              "dependencies",
+              "browser",
+              "api",
+              "tests",
+              "unknown"
+            ]
+          },
+          "cause": {
+            "enum": [
+              "liquid_render_error",
+              "dependency_resolution",
+              "stale_generated_output",
+              "focus_regression",
+              "api_fixture_assertion",
+              "test_assertion",
+              "unclassified_failure"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "likely",
+              "uncertain"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "log_line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 262144
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "first_line",
+                "test_symbol"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._/-]{1,320}$"
+                },
+                "first_line": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "test_symbol": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_]{1,96}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "maxItems": 4
+          }
+        }
+      },
+      "maxItems": 24
+    },
+    "deployment": {
+      "const": "unobserved"
+    },
+    "playback": {
+      "const": "unobserved"
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/ci-replay.schema.json",
+  "title": "Offline CI replay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "comparison",
+    "before",
+    "proposal",
+    "after"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "expected_cases",
+        "before_matched",
+        "after_matched"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "unavailable",
+            "invalid_receipt",
+            "baseline_unavailable",
+            "reproduced",
+            "not_reproduced",
+            "patched_unavailable",
+            "fixture_fixed",
+            "still_failing"
+          ]
+        },
+        "expected_cases": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "before_matched": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after_matched": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "before": {
+      "anyOf": [
+        {
+          "$ref": "https://github.com/VJsTV/model/schemas/sandbox-execution-receipt/v1"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "$ref": "https://github.com/VJsTV/model/schemas/sandbox-patch-proposal/v1"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "after": {
+      "anyOf": [
+        {
+          "$ref": "https://github.com/VJsTV/model/schemas/sandbox-execution-receipt/v1"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
