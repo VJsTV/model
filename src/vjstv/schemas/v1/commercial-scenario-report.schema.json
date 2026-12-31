@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/commercial-scenario-report.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "offer",
+    "recognition",
+    "delivery",
+    "currency",
+    "as_of",
+    "period_start",
+    "period_end",
+    "unit",
+    "minor_unit_exponent",
+    "projected_orders",
+    "cash_minor",
+    "direct_costs_minor",
+    "total_direct_costs_minor",
+    "creator_total_minor",
+    "unit_contribution_minor",
+    "contribution_minor",
+    "contribution_margin_bps",
+    "break_even",
+    "unknown_inputs",
+    "review",
+    "assumptions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "offer": {
+      "enum": [
+        "booking_representation",
+        "commissioned_av",
+        "sponsored_broadcast",
+        "brand_festival_partnership",
+        "promoted_project_event",
+        "licensed_digital_asset",
+        "premium_subscription",
+        "corporate_production",
+        "education_services"
+      ]
+    },
+    "recognition": {
+      "enum": [
+        "principal",
+        "agent"
+      ]
+    },
+    "delivery": {
+      "enum": [
+        "planned",
+        "complete",
+        "partial",
+        "cancelled"
+      ]
+    },
+    "currency": {
+      "enum": [
+        "AUD",
+        "CAD",
+        "CHF",
+        "EUR",
+        "GBP",
+        "JPY",
+        "USD",
+        "KRW",
+        "BHD",
+        "KWD",
+        "TND"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "minor_unit_exponent": {
+      "enum": [
+        0,
+        2,
+        3
+      ]
+    },
+    "projected_orders": {
+      "$ref": "#/$defs/unsigned"
+    },
+    "cash_minor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gross_customer_receipts",
+        "delivery_refunds",
+        "other_refunds",
+        "chargebacks",
+        "net_customer_receipts",
+        "creator_pass_through",
+        "recognized_revenue",
+        "payment_fees"
+      ],
+      "properties": {
+        "gross_customer_receipts": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "delivery_refunds": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "other_refunds": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "chargebacks": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "net_customer_receipts": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "creator_pass_through": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "recognized_revenue": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "payment_fees": {
+          "$ref": "#/$defs/unsigned"
+        }
+      }
+    },
+    "direct_costs_minor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "creator",
+        "rights",
+        "production",
+        "support",
+        "payment"
+      ],
+      "properties": {
+        "creator": {
+          "$ref": "#/$defs/costLine"
+        },
+        "rights": {
+          "$ref": "#/$defs/costLine"
+        },
+        "production": {
+          "$ref": "#/$defs/costLine"
+        },
+        "support": {
+          "$ref": "#/$defs/costLine"
+        },
+        "payment": {
+          "$ref": "#/$defs/costLine"
+        }
+      }
+    },
+    "total_direct_costs_minor": {
+      "$ref": "#/$defs/unsigned"
+    },
+    "creator_total_minor": {
+      "$ref": "#/$defs/unsigned"
+    },
+    "unit_contribution_minor": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "contribution_minor": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "contribution_margin_bps": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "break_even": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "orders",
+        "opportunities",
+        "opportunity_status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unknown",
+            "nonpositive_unit_contribution",
+            "calculated"
+          ]
+        },
+        "orders": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "opportunities": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "opportunity_status": {
+          "enum": [
+            "unknown",
+            "unreachable",
+            "calculated",
+            "zero_conversion"
+          ]
+        }
+      }
+    },
+    "unknown_inputs": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "cancellation_fee_bps",
+          "chargeback_bps",
+          "chargeback_fee_minor",
+          "commission_bps",
+          "conversion_bps",
+          "creator_fixed_minor",
+          "creator_net_receipts_bps",
+          "creator_per_full_delivery_minor",
+          "creator_per_order_minor",
+          "delivery_bps",
+          "opportunities",
+          "payment_fee_bps",
+          "payment_fee_per_order_minor",
+          "price_minor",
+          "production_fixed_minor",
+          "production_net_receipts_bps",
+          "production_per_full_delivery_minor",
+          "production_per_order_minor",
+          "refund_bps",
+          "rights_fixed_minor",
+          "rights_net_receipts_bps",
+          "rights_per_full_delivery_minor",
+          "rights_per_order_minor",
+          "support_fixed_minor",
+          "support_net_receipts_bps",
+          "support_per_full_delivery_minor",
+          "support_per_order_minor",
+          "work_incurred_bps"
+        ]
+      },
+      "additionalProperties": {
+        "enum": [
+          "no_estimate",
+          "source_after_valuation"
+        ]
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "blockers"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "review_only",
+            "hold_for_review"
+          ]
+        },
+        "blockers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "rights_revoked",
+              "rights_unconfirmed",
+              "sponsor_conflict_review_required",
+              "assumptions_unresolved",
+              "negative_contribution",
+              "cancelled"
+            ]
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/commercial-scenario.schema.json"
+    }
+  },
+  "$defs": {
+    "unsigned": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "costLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixed",
+        "variable",
+        "total"
+      ],
+      "properties": {
+        "fixed": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "variable": {
+          "$ref": "#/$defs/unsigned"
+        },
+        "total": {
+          "$ref": "#/$defs/unsigned"
+        }
+      }
+    }
+  }
+}

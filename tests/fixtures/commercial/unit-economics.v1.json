@@ -1,0 +1,136 @@
+{
+  "schema_version": "1",
+  "scenario_id": "synthetic-base",
+  "offer": "commissioned_av",
+  "recognition": "principal",
+  "delivery": "complete",
+  "rights": "cleared_for_scenario",
+  "sponsor_conflict": "not_applicable",
+  "currency": "EUR",
+  "as_of": "2026-12-30",
+  "period_start": "2027-01-01",
+  "period_end": "2027-02-01",
+  "unit": "commission",
+  "sources": {
+    "model": {
+      "kind": "synthetic",
+      "reference": "test-unit-economics",
+      "revision": "fixture-v1",
+      "effective_on": "2026-12-30"
+    }
+  },
+  "inputs": {
+    "cancellation_fee_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "chargeback_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "chargeback_fee_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "commission_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "conversion_bps": {
+      "value": 5000,
+      "source_id": "model"
+    },
+    "creator_fixed_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "creator_net_receipts_bps": {
+      "value": 4000,
+      "source_id": "model"
+    },
+    "creator_per_full_delivery_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "creator_per_order_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "delivery_bps": {
+      "value": 10000,
+      "source_id": "model"
+    },
+    "opportunities": {
+      "value": 10,
+      "source_id": "model"
+    },
+    "payment_fee_bps": {
+      "value": 200,
+      "source_id": "model"
+    },
+    "payment_fee_per_order_minor": {
+      "value": 30,
+      "source_id": "model"
+    },
+    "price_minor": {
+      "value": 10000,
+      "source_id": "model"
+    },
+    "production_fixed_minor": {
+      "value": 6000,
+      "source_id": "model"
+    },
+    "production_net_receipts_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "production_per_full_delivery_minor": {
+      "value": 1000,
+      "source_id": "model"
+    },
+    "production_per_order_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "refund_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "rights_fixed_minor": {
+      "value": 1000,
+      "source_id": "model"
+    },
+    "rights_net_receipts_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "rights_per_full_delivery_minor": {
+      "value": 800,
+      "source_id": "model"
+    },
+    "rights_per_order_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "support_fixed_minor": {
+      "value": 500,
+      "source_id": "model"
+    },
+    "support_net_receipts_bps": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "support_per_full_delivery_minor": {
+      "value": 0,
+      "source_id": "model"
+    },
+    "support_per_order_minor": {
+      "value": 200,
+      "source_id": "model"
+    },
+    "work_incurred_bps": {
+      "value": 10000,
+      "source_id": "model"
+    }
+  }
+}
