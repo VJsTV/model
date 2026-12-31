@@ -59,3 +59,10 @@ After ranking it verifies that the eligible projection stayed current.
 Withdrawal during ranking triggers one retry and sustained changes return an
 empty result. Keep the live evidence authority outside SQLite catalogue
 snapshots so restoring old graph rows cannot restore permission.
+
+[Programme windows](../../src/vjstv/schemas/v1/audiovisual-programme-window.schema.json)
+carry an official time, IANA timezone, edition identity and evidence. The
+upcoming view accepts explicit performance or application windows. A deadline
+can never become a performance time through a graph join. Cancelled or
+conflicting current revisions suppress the edition for the selected window
+kind. The live revision guard still applies after restoring an older export.
