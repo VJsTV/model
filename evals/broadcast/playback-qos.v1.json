@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "clock": "2026-12-01T12:00:00+00:00",
+  "as_of_seconds": 30,
+  "targets": [
+    {"name": "a", "channel": "ch1", "revision": "r1", "route": "primary", "from": 0, "until": 20, "programme": "LIVE"},
+    {"name": "b", "channel": "ch2", "revision": "r1", "route": "primary", "from": 0, "until": 16, "programme": "LIVE", "record": true, "audio": true},
+    {"name": "b2", "channel": "ch2", "revision": "r2", "route": "standby", "from": 16, "until": 20, "programme": "LIVE", "record": true, "audio": true},
+    {"name": "c", "channel": "ch3", "revision": "r1", "route": "primary", "from": 0, "until": 20, "programme": "REPLAY"}
+  ],
+  "probes": [
+    {"id": "a1", "name": "a", "from": 0, "until": 10, "frames": [0, 300]},
+    {"id": "a2", "name": "a", "from": 10, "until": 20, "frames": [300, 600]},
+    {"id": "b-open", "name": "b", "from": 0, "until": 4, "frames": [0, 120], "audible": true, "startup": ["startup-1", 0, 2]},
+    {"id": "b-buffer", "name": "b", "from": 4, "until": 6, "frames": [120, 120], "buffering": true},
+    {"id": "b-frozen", "name": "b", "from": 6, "until": 10, "frames": [120, 120]},
+    {"id": "b-resume", "name": "b", "from": 12, "until": 14, "frames": [120, 180], "audible": false},
+    {"id": "b-fail", "name": "b", "from": 14, "until": 16, "frames": [180, 180], "playable": false},
+    {"id": "b-standby", "name": "b2", "from": 16, "until": 20, "frames": [0, 120], "audible": true},
+    {"id": "stale-primary", "name": "b", "from": 12, "until": 16, "received": 28, "frames": [120, 240]},
+    {"id": "wrong-route", "name": "b2", "route": "primary", "from": 16, "until": 20, "frames": [0, 120]},
+    {"id": "c1", "name": "c", "from": 0, "until": 10, "frames": [0, 300]},
+    {"id": "c2", "name": "c", "from": 10, "until": 20, "frames": [300, 600]}
+  ],
+  "signals": [
+    {"id": "ch2-api", "name": "b", "at": 5, "layer": "API", "health": "HEALTHY", "reason": "http_ok"},
+    {"id": "ch2-kv", "name": "b", "at": 5, "layer": "SCHEDULER", "health": "UNKNOWN", "reason": "missing_kv"},
+    {"id": "ch2-encoder", "name": "b", "at": 5, "layer": "ENCODER", "health": "HEALTHY", "reason": "frames_advancing", "bitrate_bps": 4200000, "dropped_frames": 0},
+    {"id": "ch2-ingest", "name": "b", "at": 5, "layer": "INGEST", "health": "HEALTHY", "reason": "input_advancing"},
+    {"id": "ch2-cdn", "name": "b", "at": 5, "layer": "CDN", "health": "FAILED", "reason": "segments_unavailable"},
+    {"id": "future-tick", "name": "b", "at": 9, "received": 8, "layer": "CDN", "health": "HEALTHY", "reason": "future_clock"},
+    {"id": "stale-tick", "name": "b", "at": 0, "received": 8, "layer": "CDN", "health": "HEALTHY", "reason": "delayed"}
+  ],
+  "recordings": [
+    {"id": "record-first", "name": "b", "from": 0, "until": 6, "continuous": true},
+    {"id": "record-gap", "name": "b", "from": 6, "until": 10, "continuous": false},
+    {"id": "record-standby", "name": "b2", "from": 16, "until": 20, "continuous": true}
+  ],
+  "expected": {
+    "ch1": [20, 20, 0, 0],
+    "ch2": [20, 10, 8, 2],
+    "ch3": [20, 20, 0, 0]
+  }
+}
