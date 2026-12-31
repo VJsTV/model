@@ -113,7 +113,7 @@ retrieval and refresh. Reopening an older corpus against the current log
 reapplies the tombstones before it can read the prior evidence.
 
 ```sh
-PYTHONPATH=src python3.12 examples/research/industry_coverage.py
+PYTHONPATH=src python3.12 examples/research_coverage.py
 PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_industry_research.py -v
 ```
 
