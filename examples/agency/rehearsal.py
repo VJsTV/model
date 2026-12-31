@@ -18,7 +18,7 @@ NOW = datetime(2027, 2, 1, tzinfo=timezone.utc)
 REVIEWER = "synthetic-reviewer"
 
 
-def run():
+def run(project=None):
     data = json.loads(FIXTURE.read_text())
     if data["schema_version"] != "1":
         raise ValueError("unsupported rehearsal fixture")
@@ -41,9 +41,12 @@ def run():
         if cancelled():
             raise PermissionError("cancelled fixture")
         item = fixtures[call.scope.resource]
-        facts = tuple(Fact.parse(raw) for raw in item["tool_facts"][call.tool.value])
-        ref = EvidenceRef(f"{call.scope.resource}/{call.tool.value}", call.scope.revision,
-                          "synthetic/example", Visibility.PRIVATE, True)
+        if project is None:
+            facts = tuple(Fact.parse(raw) for raw in item["tool_facts"][call.tool.value])
+            ref = EvidenceRef(f"{call.scope.resource}/{call.tool.value}", call.scope.revision,
+                              "synthetic/example", Visibility.PRIVATE, True)
+        else:
+            ref, facts = project(call, cancelled)
         pin = SourceRef(ref.evidence_id, ref.source_revision)
         artifacts[(call.scope, call.intent, pin)] = Artifact(ref, call.scope, call.intent, facts)
         counters["read_only_calls"] += 1
@@ -67,7 +70,7 @@ def run():
             agent.run(artist_or_operator, task.scope, task.task_id)
             card = agent.view(artist_or_operator, task.scope, task.task_id)
             if card["status"] != State.QUEUED:
-                raise AssertionError("an expected workflow did not queue a draft")
+                raise AssertionError(f"{task.task_id} ended in {card['status']}: {card.get('stop_reason')}")
             reviewed = None
             if item.get("review"):
                 receipt = Approval(f"receipt-{task.task_id}", task.task_id, task.scope, REVIEWER,
@@ -80,7 +83,8 @@ def run():
                 first_receipt = first_receipt or receipt
                 counters["verified_reviews"] += 1
             cases.append({"trace_id": task.trace_id, "intent": card["intent"], "role": card["role"],
-                          "draft": card["draft"], "status": reviewed["status"] if reviewed else card["status"]})
+                          "draft": card["draft"], "status": reviewed["status"] if reviewed else card["status"],
+                          **({"approval": reviewed["approval"]} if project is not None and reviewed else {})})
         if {row["role"] for row in cases} != set(Role):
             raise AssertionError("the fixture must cover all agent roles")
         revisions[first_receipt.scope.resource] = "revised-date-r2"
