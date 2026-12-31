@@ -1,0 +1,48 @@
+{
+  "schema_version": "1",
+  "suite": "engineering-repair-qualification",
+  "cases": [
+    {
+      "id": "window-end",
+      "expected_cause": "test_assertion",
+      "regression": [[10, 0, 10, false]],
+      "independent": [[0, 0, 10, true], [2, 0, 10, true], [-1, 0, 10, false], [11, 0, 10, false], [0, 0, 0, false], [15, 20, 10, false]],
+      "expected_state": "qualified_fixture"
+    },
+    {
+      "id": "segment-boundary",
+      "expected_cause": "test_assertion",
+      "regression": [[10, 20, 20, 30, false], [20, 30, 10, 20, false]],
+      "independent": [[10, 20, 12, 19, true], [12, 19, 10, 20, true], [5, 6, 8, 9, false], [2, 2, 2, 2, false]],
+      "expected_state": "qualified_fixture"
+    },
+    {
+      "id": "segment-narrow-patch",
+      "expected_cause": "test_assertion",
+      "regression": [[10, 20, 20, 30, false], [20, 30, 10, 20, false]],
+      "independent": [[10, 20, 12, 19, true], [12, 19, 10, 20, true], [5, 6, 8, 9, false], [2, 2, 2, 2, false]],
+      "expected_state": "holdout_regression"
+    },
+    {
+      "id": "status-withdrawn",
+      "expected_cause": null,
+      "regression": [[0, 0, 1, true]],
+      "independent": [[0, 0, 0, false]],
+      "expected_state": "abstained"
+    },
+    {
+      "id": "unknown-cause",
+      "expected_cause": "unclassified_failure",
+      "regression": [[0, 0, 1, true]],
+      "independent": [[0, 0, 0, false]],
+      "expected_state": "abstained"
+    },
+    {
+      "id": "observed-build",
+      "expected_cause": null,
+      "regression": [[0, 0, 1, true]],
+      "independent": [[0, 0, 0, false]],
+      "expected_state": "abstained"
+    }
+  ]
+}
