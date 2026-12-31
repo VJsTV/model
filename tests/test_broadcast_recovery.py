@@ -223,3 +223,46 @@ class RecoveryTests(PlaylistFixture):
         self.assertEqual(ctl.status("ch1", at).observation, Observation.UNKNOWN)
         with self.assertRaises(ContractError):
             ctl.tick("ch1", NOW)
+
+    def test_expired_apply_lease_does_not_hide_confirmed_outage_and_fallback(self):
+        from vjstv.broadcast_qos import Interval, Probe, Programme, Receipt, Target, evaluate
+
+        controller = self.control(policy=RecoveryPolicy(primary_attempts=1))
+        first = controller.tick("ch1", NOW).operation
+        failed = controller.tick("ch2", NOW).operation
+        self.assertEqual(self.ack(controller, first, NOW), AckStatus.APPLIED)
+        self.assertEqual(self.ack(controller, failed, NOW), AckStatus.APPLIED)
+        later = NOW + timedelta(seconds=11)
+        self.assertGreater(later, failed.expires_at)
+        self.assertTrue(self.observe(controller, first, later))
+        self.assertTrue(self.observe(controller, failed, later, after=0))
+        recovery = later + timedelta(seconds=1)
+        next_tick = controller.tick("ch2", recovery)
+        self.assertEqual(next_tick.decision, "PROPOSE_FAILOVER")
+        replacement = next_tick.operation
+        self.assertEqual(replacement.asset_id, "ch2-fallback")
+        self.assertEqual(self.ack(controller, replacement, recovery), AckStatus.APPLIED)
+        self.assertIs(controller.status("ch2", recovery).observation, Observation.STARTING)
+        self.assertTrue(self.observe(controller, replacement, recovery))
+        end = recovery + timedelta(seconds=1)
+        self.assertIs(controller.status("ch1", end).observation, Observation.LIVE)
+
+        def target(operation, route, start, finish):
+            return Target(operation, route, "host", Interval(start, finish), Programme.LIVE,
+                          application=ApplyReceipt(operation, "host", True, start))
+
+        def proof(evidence_id, operation, route, start, stop, frames):
+            return Probe(Receipt(evidence_id, operation, route, "probe", stop),
+                         PlaybackReport(operation, "probe", start, stop, 0, frames, True))
+
+        targets = (target(first, "main", NOW, end), target(failed, "main", NOW, recovery),
+                   target(replacement, "standby", recovery, end))
+        reports = (proof("first", first, "main", later, recovery, 1),
+                   proof("frozen", failed, "main", later, recovery, 0),
+                   proof("restored", replacement, "standby", recovery, end, 2))
+        healthy, affected = evaluate(targets, reports, as_of=end, admit=lambda *_: True)["channels"]
+        self.assertEqual(healthy["incidents"], [])
+        [incident] = affected["incidents"]
+        self.assertEqual((incident["code"], incident["restored_route"], incident["seconds_to_restore"]),
+                         ("FROZEN_VIDEO", "standby", 1))
+        self.assertEqual(incident["restoration_evidence_ids"], ["restored"])

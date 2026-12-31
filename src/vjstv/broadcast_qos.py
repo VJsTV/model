@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 
-from .broadcast import Operation, PlaybackReport, utc
+from .broadcast import ApplyReceipt, Operation, PlaybackReport, utc
 from .contracts import ContractError, opaque_id
+from .media_assets import Integrity
+from .media_storage import IntegrityError, copy_verified
 
 
 class Layer(StrEnum):
@@ -17,6 +19,8 @@ class Layer(StrEnum):
     SCHEDULER = "SCHEDULER"
     ENCODER = "ENCODER"
     INGEST = "INGEST"
+    NETWORK = "NETWORK"
+    PROVIDER = "PROVIDER"
     CDN = "CDN"
     STORAGE = "STORAGE"
     RECORDING = "RECORDING"
@@ -70,6 +74,7 @@ class Target:
     programme: Programme
     expect_recording: bool = False
     expect_audio: bool = False
+    application: ApplyReceipt | None = None
 
     def __post_init__(self):
         opaque_id(self.route, "route")
@@ -82,6 +87,14 @@ class Target:
             or type(self.expect_audio) is not bool
         ):
             raise ContractError("invalid eligible schedule target")
+        applied = self.application
+        if applied is not None and (
+            not isinstance(applied, ApplyReceipt) or not applied.applied
+            or applied.operation != self.operation or applied.applier_id != self.applier_id
+            or not self.operation.issued_at <= applied.completed_at < self.operation.expires_at
+            or applied.completed_at >= self.interval.end
+        ):
+            raise ContractError("QoS target requires an apply receipt for the exact operation")
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,14 +247,19 @@ class Recording:
     receipt: Receipt
     interval: Interval
     continuous: bool
+    expected: Integrity | None = None
+    checksum_verified: bool | None = None
 
     def __post_init__(self):
         if (
             not isinstance(self.receipt, Receipt)
             or not isinstance(self.interval, Interval)
             or type(self.continuous) is not bool
+            or (self.expected is not None and not isinstance(self.expected, Integrity))
+            or (self.checksum_verified is not None
+                and (type(self.checksum_verified) is not bool or self.expected is None))
         ):
-            raise ContractError("invalid recording continuity proof")
+            raise ContractError("invalid recording continuity or integrity proof")
 
     def to_wire(self) -> dict:
         return {
@@ -250,7 +268,26 @@ class Recording:
             "started_at": self.interval.start.isoformat(),
             "observed_at": self.interval.end.isoformat(),
             "continuous": self.continuous,
+            "expected": None if self.expected is None else {
+                "sha256": self.expected.sha256, "bytes": self.expected.bytes,
+            },
+            "checksum_verified": self.checksum_verified,
         }
+
+
+def verify_recording(record: Recording, source) -> Recording:
+    """Check a local recording stream against its reviewed object manifest."""
+    if not isinstance(record, Recording) or record.expected is None:
+        raise ContractError("recording verification requires an expected object integrity pin")
+    try:
+        copy_verified(source, record.expected)
+    except IntegrityError:
+        verified = False
+    except OSError:
+        verified = None
+    else:
+        verified = True
+    return Recording(record.receipt, record.interval, record.continuous, record.expected, verified)
 
 
 Evidence = Probe | Signal | Recording
@@ -301,10 +338,18 @@ def _component(rows: list[Signal]) -> Health:
 
 
 def _diagnosis(states, frames):
+    storage, network, provider = (states.get(layer, Health.UNKNOWN)
+                                  for layer in (Layer.STORAGE, Layer.NETWORK, Layer.PROVIDER))
     api, scheduler, encoder, ingest, cdn = (
         states.get(layer, Health.UNKNOWN)
         for layer in (Layer.API, Layer.SCHEDULER, Layer.ENCODER, Layer.INGEST, Layer.CDN)
     )
+    if storage in _BAD_HEALTH and encoder in _BAD_HEALTH and ingest != Health.HEALTHY:
+        return "SOURCE_STORAGE_SUSPECT", "storage", "Verify source object availability and integrity."
+    if network in _BAD_HEALTH and encoder == Health.HEALTHY and provider not in _BAD_HEALTH:
+        return "CONTRIBUTION_NETWORK_SUSPECT", "network", "Compare encoder output with contribution link receipts."
+    if provider in _BAD_HEALTH and encoder == Health.HEALTHY and network == Health.HEALTHY:
+        return "PROVIDER_SUSPECT", "provider", "Reconcile provider service and ingest evidence for this route."
     if ingest == Health.HEALTHY and cdn in _BAD_HEALTH:
         return "DELIVERY_SUSPECT", "delivery", "Inspect CDN cache and origin playback by route."
     if encoder == Health.HEALTHY and ingest in _BAD_HEALTH:
@@ -344,6 +389,7 @@ def _incident(target, interval, detected_at, symptoms, code, owner, recommendati
         "opening_evidence_ids": sorted(evidence_ids),
         "restoration_evidence_ids": [],
         "postmortem_ref": None,
+        "diagnosis_updates": [],
     }
 
 
@@ -354,16 +400,23 @@ def _update_incident(active, incident, supporting, past, restore):
             past.append(incident)
             return incident
         active["symptoms"] = sorted(set(active["symptoms"]) | set(incident["symptoms"]))
+        previous = active["diagnosis_updates"][-1] if active["diagnosis_updates"] else active
+        if incident["detected_at"] >= previous["detected_at"] and incident["code"] != previous["code"]:
+            active["diagnosis_updates"].append({
+                key: incident[key] for key in ("code", "owner_role", "detected_at", "opening_evidence_ids")
+            })
     if active is not None and restore:
-        confirmed = min(row.receipt.received_at for row in supporting)
         detected = datetime.fromisoformat(active["detected_at"])
-        if confirmed >= detected:
+        later = [row for row in supporting if row.receipt.received_at >= detected]
+        if later:
+            first = min(later, key=lambda row: (row.receipt.received_at, row.receipt.evidence_id))
+            confirmed = first.receipt.received_at
             active["restored_at"] = confirmed.isoformat()
-            active["restored_route"] = supporting[0].receipt.route
-            active["restored_revision"] = supporting[0].receipt.operation.revision
+            active["restored_route"] = first.receipt.route
+            active["restored_revision"] = first.receipt.operation.revision
             active["seconds_to_restore"] = (confirmed - detected).total_seconds()
             active["restoration_evidence_ids"] = sorted(
-                row.receipt.evidence_id for row in supporting if row.receipt.received_at == confirmed
+                row.receipt.evidence_id for row in later if row.receipt.received_at == confirmed
             )
             return None
     return active
@@ -423,10 +476,10 @@ def _playback(target, probes, signals, max_age, active, active_audio, incidents)
     return totals, episodes, active, active_audio
 
 
-def _recording(target, records, active, incidents):
+def _recording(target, records, active, active_integrity, incidents):
     totals = Counter()
     if not target.expect_recording:
-        return totals, active
+        return totals, active, active_integrity
     for interval, reports in _segments(target.interval, ((row.interval, row) for row in records)):
         states = {row.continuous for row in reports}
         if states == {False}:
@@ -444,7 +497,24 @@ def _recording(target, records, active, incidents):
             else:
                 totals["recording_unknown_seconds"] += interval.seconds
         active = _update_incident(active, incident, reports, incidents, states == {True})
-    return totals, active
+        checks = {row.checksum_verified for row in reports}
+        integrity_incident = None
+        if checks == {False}:
+            totals["recording_corrupt_seconds"] += interval.seconds
+            detected = min(row.receipt.received_at for row in reports)
+            integrity_incident = _incident(
+                target, interval, detected, {"CHECKSUM_MISMATCH"}, "RECORDING_INTEGRITY_FAILURE",
+                "storage", "Hold the recording and verify an independently admitted backup.",
+                (row.receipt.evidence_id for row in reports if row.receipt.received_at == detected),
+            )
+        elif checks == {True}:
+            totals["recording_checksum_verified_seconds"] += interval.seconds
+        else:
+            totals["recording_checksum_unknown_seconds"] += interval.seconds
+        active_integrity = _update_incident(
+            active_integrity, integrity_incident, reports, incidents, states == {True} and checks == {True}
+        )
+    return totals, active, active_integrity
 
 
 def _startup(target, probes):
@@ -489,6 +559,9 @@ def _summarize(channel: str, totals: Counter, delays, pending, episodes, targets
         "recording_gap_seconds": totals["recording_gap_seconds"],
         "recording_verified_seconds": totals["recording_verified_seconds"],
         "recording_unknown_seconds": totals["recording_unknown_seconds"],
+        "recording_corrupt_seconds": totals["recording_corrupt_seconds"],
+        "recording_checksum_verified_seconds": totals["recording_checksum_verified_seconds"],
+        "recording_checksum_unknown_seconds": totals["recording_checksum_unknown_seconds"],
         "targets": targets,
         "incidents": incidents,
     }
@@ -544,7 +617,9 @@ def evaluate(
             rejected["FUTURE"] += 1
         elif receipt.received_at - observed > max_receipt_delay:
             rejected["STALE_RECEIPT"] += 1
-        elif not receipt.operation.issued_at <= observed <= receipt.operation.expires_at:
+        elif observed < receipt.operation.issued_at or (
+            observed > receipt.operation.expires_at and not any(target.application for target in candidates)
+        ):
             rejected["OUTSIDE_OPERATION"] += 1
         elif not is_tick and (
             record.interval.end - record.interval.start > max_sample
@@ -564,10 +639,17 @@ def evaluate(
                 continue
             accepted = False
             for target in matching:
-                if (
-                    layer not in {Layer.PLAYBACK, Layer.RECORDING}
-                    or receipt.reporter_id != target.applier_id
-                ) and admit(target, receipt, layer, as_of) is True:
+                application = target.application
+                if application is None and observed > receipt.operation.expires_at:
+                    continue
+                if not is_tick and (receipt.reporter_id == target.applier_id
+                                    or application is not None and record.interval.start < application.completed_at):
+                    continue
+                try:
+                    admitted = admit(target, receipt, layer, as_of) is True
+                except Exception:
+                    admitted = False
+                if admitted:
                     accepted = True
                     by_target[target].append(record)
             if not accepted:
@@ -576,7 +658,7 @@ def evaluate(
     results = []
     for channel, group in sorted(groups.items()):
         totals, delays, pending, episodes, views, incidents = Counter(), [], 0, 0, [], []
-        active_playback = active_audio = active_recording = None
+        active_playback = active_audio = active_recording = active_integrity = None
         for target in group:
             records = by_target[target]
             probes = [record for record in records if isinstance(record, Probe)]
@@ -590,8 +672,8 @@ def evaluate(
             )
             totals.update(playback_counts)
             episodes += buffers
-            recording_counts, active_recording = _recording(
-                target, recordings, active_recording, incidents
+            recording_counts, active_recording, active_integrity = _recording(
+                target, recordings, active_recording, active_integrity, incidents
             )
             totals.update(recording_counts)
             startup, unverified = _startup(target, probes)

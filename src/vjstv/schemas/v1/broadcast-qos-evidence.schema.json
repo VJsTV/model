@@ -150,7 +150,9 @@
             "ENCODER",
             "INGEST",
             "CDN",
-            "STORAGE"
+            "STORAGE",
+            "NETWORK",
+            "PROVIDER"
           ]
         },
         "observed_at": {
@@ -220,6 +222,37 @@
         },
         "continuous": {
           "type": "boolean"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sha256",
+                "bytes"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "checksum_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

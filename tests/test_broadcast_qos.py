@@ -123,3 +123,61 @@ class PlaybackQoSTests(unittest.TestCase):
         self.assertEqual(self.evaluate(), self.evaluate(reversed(self.targets), reversed(self.rows)))
         with self.assertRaises(ContractError):
             self.evaluate([target, narrower], [])
+
+    def test_apply_lease_does_not_end_observation_of_the_matching_installed_operation(self):
+        from vjstv.broadcast import ApplyReceipt
+
+        original = self.targets[0]
+        operation = replace(original.operation, expires_at=original.interval.start + timedelta(seconds=4))
+        application = ApplyReceipt(operation, original.applier_id, True,
+                                   original.interval.start + timedelta(seconds=1))
+        before, later = (replace(row, receipt=replace(row.receipt, operation=operation),
+                                 report=replace(row.report, operation=operation)) for row in self.rows[:2])
+        without = self.evaluate([replace(original, operation=operation)], [later])
+        self.assertEqual(without["rejected_evidence"], {"OUTSIDE_OPERATION": 1})
+        installed = self.evaluate([replace(original, operation=operation, application=application)],
+                                  [before, later])
+        self.assertEqual(installed["channels"][0]["verified_playable_seconds"], 10)
+        self.assertEqual(installed["rejected_evidence"], {"NOT_ADMITTED": 1})
+        with self.assertRaises(ContractError):
+            replace(original, operation=operation, application=replace(application, applier_id="wrong-host"))
+
+    def test_recording_checksums_are_separate_from_continuity(self):
+        from hashlib import sha256
+        from io import BytesIO
+
+        from vjstv.broadcast_qos import Recording, verify_recording
+        from vjstv.media_assets import Integrity
+
+        target = self.targets[1]
+        valid, unreadable = (row for row in self.rows if isinstance(row, Recording)
+                             and row.receipt.operation == target.operation)
+        expected = Integrity(sha256(b"synthetic recording").hexdigest(), len(b"synthetic recording"))
+        bad = verify_recording(replace(valid, expected=expected), BytesIO(b"corrupt"))
+        recovered = verify_recording(replace(unreadable, expected=expected, continuous=True),
+                                     BytesIO(b"synthetic recording"))
+        [summary] = self.evaluate([target], [bad, recovered])["channels"]
+        self.assertEqual(summary["recording_verified_seconds"], 10)
+        self.assertEqual(summary["recording_corrupt_seconds"], 6)
+        self.assertEqual(summary["recording_checksum_verified_seconds"], 4)
+        [incident] = summary["incidents"]
+        self.assertEqual(incident["code"], "RECORDING_INTEGRITY_FAILURE")
+        self.assertEqual(incident["restoration_evidence_ids"], [recovered.receipt.evidence_id])
+
+    def test_incident_rehearsal_separates_layers_and_requires_viewer_recovery(self):
+        from evals.broadcast.diagnosis_rehearsal import FIXTURE, run
+
+        rehearsal = run(json.loads(FIXTURE.read_bytes()))
+        self.assertEqual(rehearsal["matched"], 8)
+        self.assertTrue(all(case["seconds_to_detect"] == 1 and case["seconds_to_restore"] == 4
+                            for case in rehearsal["cases"]))
+        self.assertTrue(all(case["restoration_evidence_ids"] == ["player-recovery"]
+                            for case in rehearsal["cases"]))
+
+    def test_evidence_authority_failure_leaves_no_confirmed_playback(self):
+        def unavailable(*_):
+            raise OSError("synthetic authority outage")
+
+        result = self.evaluate([self.targets[0]], self.rows[:2], admit=unavailable)
+        self.assertEqual(result["channels"][0]["verified_playable_seconds"], 0)
+        self.assertEqual(result["rejected_evidence"], {"NOT_ADMITTED": 2})

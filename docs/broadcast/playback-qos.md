@@ -64,3 +64,26 @@ publication, playback of protected media and access to recordings remain
 owner-controlled. The existing recovery rehearsal provides signed schedule,
 release, fallback and authority checks for the simulated control plane.
 [Recovery rehearsal](recovery.md) · [Incident response](../security/broadcast/incidents.md)
+
+An eligible window can carry an authenticated apply receipt. Once applied,
+viewer observations may continue through the authorized playout window even
+after the short apply lease ends. The receipt pins the operation and host.
+It supplies no playable seconds and cannot vouch for samples taken before
+installation. Windows without a matching receipt retain the lease-bound
+interpretation used by the original fixtures.
+
+Network and provider signals are separate from encoder and CDN telemetry.
+Independent viewer interruption opens each audiovisual incident. Its opening
+diagnosis is retained and later evidence can add a revised suspected layer.
+Recording checks report missing time ranges separately from independently
+read and verified object checksums. A validated checksum alone supplies no
+evidence of continuity or playback delivery.
+
+```sh
+PYTHONPATH=src python3.12 -m evals.broadcast.diagnosis_rehearsal
+```
+
+The versioned replay distinguishes scheduling, source storage, encoding,
+contribution network, provider, CDN and frozen player faults. It exercises
+missing telemetry and measures restoration from the timing of the independent
+synthetic probe. No live diagnosis or service-level result is inferred.
