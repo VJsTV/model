@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-opportunity-watchlist.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "opportunities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "project_id",
+          "revision",
+          "status",
+          "name",
+          "categories",
+          "brief",
+          "deadline",
+          "next_review_at",
+          "newest_observation",
+          "review",
+          "deadline_state",
+          "confidence",
+          "fit"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1"
+          },
+          "project_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "const": "active"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "festival",
+                "open_call_residency",
+                "projection_immersive",
+                "cultural_institution",
+                "corporate_brand",
+                "concert_touring",
+                "public_tender_technical",
+                "direct_client"
+              ]
+            },
+            "minItems": 1
+          },
+          "brief": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/agency-brief.schema.json"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "next_review_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "newest_observation": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "expires_at"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "deadline_state": {
+            "enum": [
+              "closing_soon",
+              "open"
+            ]
+          },
+          "confidence": {
+            "const": "reviewed_current_sources"
+          },
+          "fit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "citations"
+            ],
+            "properties": {
+              "code": {
+                "const": "published_applicant_requirements_met"
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "$ref": "https://github.com/VJsTV/model/schemas/v1/agency-brief.schema.json#/$defs/citation"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      },
+      "maxItems": 100
+    }
+  }
+}
