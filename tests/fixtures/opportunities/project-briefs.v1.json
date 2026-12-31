@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "briefs": [
+    {
+      "id": "festival-projection",
+      "body": "Lieu: Lyon, FR\nSalle: Cour extérieure\nFuseau: Europe/Paris\nDate limite: 2027-01-21T17:00\nDates: 2027-03-10..2027-03-12\nInstallation: 2027-03-10T09:00+01:00\nRépétition: 2027-03-11T15:00+01:00\nReprésentation: 2027-03-12T19:00+01:00\nDémontage: 2027-03-12T22:00+01:00\nFormat: façade mapping\nBudget: EUR 2400-3500\nArtistique: abstractions géométriques\nTechnique: livraison 4K | entrée SDI\nMatériel: deux projecteurs | serveur fourni\nÉquipe: vj x2 | projection-technician\nLangues: fr | en\nDéplacement: transport local couvert\nPropriété intellectuelle: présentation sur site uniquement\nExclusivité: aucune\nResponsable: programming-owner\nLivrables: essai de façade | rendu final\nPays éligibles: FR | BE\nCandidats éligibles: individual | studio\nCompétences requises: mapping\nDossier: portfolio | note d'intention\nSouhaité matériel: interface MIDI"
+    },
+    {
+      "id": "remote-broadcast",
+      "body": "Location: Remote, GB\nTimezone: UTC\nDeadline: 2027-01-18T12:00Z\nDates: 2027-02-02\nFormat: remote live visuals\nBudget: GBP 800\nArtistic: live abstract performance\nTechnical: stable upstream | timed slate\nDeliverables: 20-minute performance\nEquipment: local media server\nCrew: vj\nTravel: none\nIP: one scheduled playback\nEligible countries: any\nEligible applicants: individual\nEligible skills: remote-live\nApplication: showreel"
+    },
+    {
+      "id": "branded-installation",
+      "body": "Location: Helsinki, FI\nTimezone: Europe/Helsinki\nDeadline: 2027-01-22T13:00+02:00\nDates: 2027-03-04..2027-03-06\nFormat: installation\nBudget: $1800\nArtistic: interactive particles\nTechnical: low-light installation\nDeliverables: prototype | installation file\nEquipment: depth sensor\nCrew: creative-developer\nTravel: to be reviewed\nIP: TBD\nEligible countries: FI\nEligible applicants: studio\nEligible skills: installation\nApplication: project sheet"
+    }
+  ]
+}

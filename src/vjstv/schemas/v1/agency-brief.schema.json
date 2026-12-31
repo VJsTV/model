@@ -1,0 +1,427 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-brief.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "revision",
+    "sources",
+    "facts",
+    "questions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/citation"
+      },
+      "minItems": 1
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "priority",
+          "value",
+          "citations"
+        ],
+        "properties": {
+          "field": {
+            "enum": [
+              "location",
+              "venue",
+              "timezone",
+              "deadline",
+              "dates",
+              "load_in",
+              "rehearsal",
+              "show",
+              "teardown",
+              "format",
+              "languages",
+              "budget",
+              "artistic",
+              "technical",
+              "deliverables",
+              "equipment",
+              "crew",
+              "travel",
+              "intellectual_property",
+              "exclusivity",
+              "approval_owner",
+              "eligible_countries",
+              "eligible_applicants",
+              "eligible_skills",
+              "application"
+            ]
+          },
+          "priority": {
+            "enum": [
+              "required",
+              "preferred"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "array",
+              "object"
+            ]
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/citation"
+            },
+            "minItems": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "location"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "city",
+                    "country"
+                  ],
+                  "properties": {
+                    "city": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "budget"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "currency",
+                    "minimum",
+                    "maximum"
+                  ],
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "minimum": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]{1,3})?$"
+                    },
+                    "maximum": {
+                      "type": "string",
+                      "pattern": "^[0-9]+(?:\\.[0-9]{1,3})?$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "dates"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "end": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "crew"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 16,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "role",
+                      "count"
+                    ],
+                    "properties": {
+                      "role": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 99
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "deadline",
+                    "load_in",
+                    "rehearsal",
+                    "show",
+                    "teardown"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "application",
+                    "artistic",
+                    "deliverables",
+                    "eligible_applicants",
+                    "eligible_countries",
+                    "eligible_skills",
+                    "equipment",
+                    "languages",
+                    "technical"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 24,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "enum": [
+                    "approval_owner",
+                    "exclusivity",
+                    "format",
+                    "intellectual_property",
+                    "timezone",
+                    "travel",
+                    "venue"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "code",
+          "question",
+          "citations",
+          "priority"
+        ],
+        "properties": {
+          "field": {
+            "enum": [
+              "location",
+              "venue",
+              "timezone",
+              "deadline",
+              "dates",
+              "load_in",
+              "rehearsal",
+              "show",
+              "teardown",
+              "format",
+              "languages",
+              "budget",
+              "artistic",
+              "technical",
+              "deliverables",
+              "equipment",
+              "crew",
+              "travel",
+              "intellectual_property",
+              "exclusivity",
+              "approval_owner",
+              "eligible_countries",
+              "eligible_applicants",
+              "eligible_skills",
+              "application"
+            ]
+          },
+          "code": {
+            "enum": [
+              "missing",
+              "unresolved_value",
+              "conflicting_sources",
+              "timezone_conflict",
+              "schedule_conflict",
+              "deadline_after_project"
+            ]
+          },
+          "question": {
+            "type": "string"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/citation"
+            },
+            "minItems": 1
+          },
+          "priority": {
+            "enum": [
+              "required",
+              "preferred"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_revision",
+        "document_sha256",
+        "line"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
