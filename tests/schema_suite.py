@@ -9,7 +9,9 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from contract_cases import cases
+from vjstv.catalog import Access, Catalog
 from vjstv.catalog.contracts import Snapshot
+from vjstv.catalog.search import Query, discover
 from vjstv.cli import demo
 from vjstv.identity import IdentityAccess, IdentityIndex
 from vjstv.identity.contracts import IdentitySnapshot
@@ -61,6 +63,13 @@ class SchemaTests(unittest.TestCase):
         view = ProductionIndex.parse(snapshot, production).view(identities, allows)
         profile = view.public_profile("artist-aurora-a")
         Draft202012Validator(schemas["creative-public-profile"], registry=registry).validate(profile.to_wire())
+
+        graph = Catalog()
+        self.addCleanup(graph.close)
+        graph.replace(Snapshot.parse(catalogue), expected_generation=0, store_allowed=lambda _: True)
+        access = Access(lambda _: True, lambda _: True, lambda _: True, lambda _: True, lambda _: True)
+        search = discover(graph, Query("fulldome projection"), access, as_of=date(2026, 1, 1), creative=view)
+        Draft202012Validator(schemas["audiovisual-search-result"], registry=registry).validate(search.to_wire())
 
 
 if __name__ == "__main__":
