@@ -88,7 +88,8 @@ def fixture_bundle(root, cases, context, baseline):
             value = 2.0 if key == "rerank-match" else -2.0
         else:
             value = case["expect"]
-        vectors[key] = {"output": value}
+        fixture_key = case["prompt"].split("\n", 1)[0] if case["capability"] == "rerank" else key
+        vectors[fixture_key] = {"output": value}
     if baseline == "fixture-weak":
         vectors["code-review"] = {"output": "unknown"}
         vectors["caption-multilingual"] = {"output": "blue"}
