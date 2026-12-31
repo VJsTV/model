@@ -106,6 +106,20 @@ class AgencyPolicyTests(unittest.TestCase):
         with self.assertRaises(ContractError):
             ProposalRequest(context, Action.APPROVE, "record")
 
+    def test_candidate_search_fences_scope_and_discards_results_when_context_expires(self):
+        self.policy.store_private(PrivateRecord("agency", "project-b", "artist-a", "other-client-ref",
+                                                ((Field.FEES, "not-visible"),)))
+        self.policy.store_private(PrivateRecord("agency", "project-a", "artist-b", "other-subject-ref",
+                                                ((Field.FEES, "not-visible"),)))
+        with self.assertRaises(AgencyDenied):
+            self.policy.search("manager", self.context())
+        shortlist = self.context(action=Action.SHORTLIST)
+        self.assertEqual(self.policy.search("manager", shortlist), ("record",))
+        ticks = iter([NOW, shortlist.expires_at])
+        self.policy._clock = lambda: next(ticks)
+        with self.assertRaises(AgencyDenied):
+            self.policy.search("manager", shortlist)
+
     def test_mandate_is_exact_and_expires_before_context(self):
         brief_window = replace(self.scope(), expires_at=NOW + timedelta(seconds=2))
         self.policy.delegate("owner", "manager", brief_window)
@@ -150,6 +164,7 @@ class AgencyPolicyTests(unittest.TestCase):
         fields = frozenset({Field.BRIEF})
         actor = self.context(actor="client", fields=fields, action=Action.DRAFT)
         request = ProposalRequest(actor, Action.DRAFT, "record")
+        self.assertEqual(ProposalRequest.parse(request.to_wire()), request)
         receipt = self.queue.generate("client", request)
         reviewer = self.context(actor="reviewer", fields=fields, action=Action.REVIEW)
         approval = self.context(actor="reviewer", fields=fields, action=Action.APPROVE)
