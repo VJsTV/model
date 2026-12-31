@@ -25,3 +25,17 @@ class CatalogueEvaluationTests(unittest.TestCase):
             report["eligible"]["nodes"] + report["eligible"]["aliases"],
         )
         self.assertEqual(report["inventories"]["jekyll_search_fixture"]["overlap"], 3)
+
+    def test_expanded_industry_fixture_scores_cold_start_diversity_ambiguity_and_rights(self):
+        import json
+        from evals.discovery.evaluate import INDUSTRY_PATH
+
+        report = evaluate(json.loads(INDUSTRY_PATH.read_bytes()), include_semantic=True)
+        graph = report["metrics"]["hybrid"]
+        hybrid = report["metrics"]["hybrid_fixture_embeddings"]
+        self.assertEqual(graph["by_class"]["cold-start"]["recall_at_3"], 0.0)
+        self.assertEqual(hybrid["by_class"]["cold-start"]["recall_at_3"], 1.0)
+        self.assertGreater(graph["by_class"]["experience"]["mean_distinct_credited_roles"], 1.0)
+        self.assertEqual(hybrid["by_class"]["rights"]["correct_abstention_rate"], 1.0)
+        self.assertEqual(hybrid["by_class"]["identity"], graph["by_class"]["identity"])
+        self.assertEqual(hybrid["disallowed_evidence_hits"], 0)

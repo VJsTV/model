@@ -17,6 +17,7 @@ from ..index import literal_fts_phrase
 from ..studios import ProductionView, Role
 from . import Access, AuthorityChanged, Catalog, GraphRead, Link
 from .contracts import CREATIVE, INSTITUTIONS, VOCABULARY, Key, Kind, Relation
+from .semantic import SemanticCandidate, SemanticResult
 
 _FACETS = VOCABULARY | INSTITUTIONS | {Kind.VENUE, Kind.FESTIVAL, Kind.EVENT_EDITION}
 _VERIFIED_FACTS = {
@@ -44,6 +45,7 @@ class Query:
     feature: Key | None = None
     role: Role | None = None
     since: date | None = None
+    features: tuple[Key, ...] = ()
 
     def __post_init__(self):
         label(self.text, "catalogue query", 180)
@@ -58,10 +60,15 @@ class Query:
             )
             or (self.role is not None and not isinstance(self.role, Role))
             or (self.since is not None and type(self.since) is not date)
+            or not isinstance(self.features, tuple)
+            or len(self.features) > 4
+            or any(not isinstance(item, Key) or item.kind not in _FACETS for item in self.features)
+            or len(set(self.features)) != len(self.features)
+            or (self.feature is not None and bool(self.features))
         ):
             raise ContractError("invalid catalogue search filters")
         if self.kind not in CREATIVE and (
-            self.feature is not None or self.role is not None or self.since is not None
+            self.feature is not None or self.features or self.role is not None or self.since is not None
         ):
             raise ContractError("experience filters require a creative entity kind")
 
@@ -81,6 +88,7 @@ class Hit:
     lexical_label: str | None
     experience: tuple[EvidencePath, ...]
     evidence: tuple[EvidenceRef, ...]
+    semantic_model: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,9 +152,13 @@ def _lexical(labels, query):
 
 
 def _feature_labels(labels, query):
-    if query.feature is not None:
-        match = next((row for row in labels if row.key == query.feature), None)
-        return {query.feature: match} if match is not None else {}
+    required = query.features or ((query.feature,) if query.feature is not None else ())
+    if required:
+        matches = {}
+        for row in labels:
+            if row.key in required:
+                matches.setdefault(row.key, row)
+        return matches if matches.keys() == set(required) else {}
     text = " " + " ".join(_tokens(query.text)) + " "
     matches = {}
     covered_phrases = set()
@@ -237,6 +249,10 @@ def _experience(view, query, features, as_of):
     since = query.since.isoformat() if query.since else None
     facts = _paths_for_features(view, features, as_of, since)
     results = defaultdict(dict)
+    project_parts = defaultdict(list)
+    for part in view.links:
+        if part.relation == Relation.PART_OF_PROJECT and part.source.kind in {Kind.INSTALLATION, Kind.EXHIBITION}:
+            project_parts[part.target].append(part)
     for link in view.links:
         if link.relation != "credited_on" or link.source.kind is not query.kind:
             continue
@@ -247,7 +263,13 @@ def _experience(view, query, features, as_of):
         if since is not None and link.occurred_on is not None and link.occurred_on < since:
             continue
         needs_fact_date = since is not None and link.occurred_on is None
-        for (feature, dated), chain in facts.get(link.target, {}).items():
+        chains = list(facts.get(link.target, {}).items())
+        if link.source.kind in {Kind.STUDIO, Kind.COLLECTIVE, Kind.TEAM} and link.role == Role.PRODUCTION_STUDIO:
+            chains.extend((key, (part, *chain)) for part in project_parts[link.target]
+                          for key, chain in facts.get(part.source, {}).items()
+                          if chain[0].relation in {Relation.DEMONSTRATES, Relation.VERIFIED_USE,
+                                                   Relation.HAS_FORMAT, Relation.HAS_AESTHETIC})
+        for (feature, dated), chain in chains:
             if dated != needs_fact_date:
                 continue
             if feature.kind in INSTITUTIONS | {Kind.VENUE, Kind.FESTIVAL, Kind.EVENT_EDITION} and not (
@@ -283,12 +305,18 @@ def discover(
     *,
     as_of: date,
     creative: ProductionView | None = None,
+    semantic=None,
 ) -> SearchResult:
     """Discover creative credits and return the evidence for each match."""
     if not isinstance(query, Query):
         raise ContractError("invalid catalogue search request")
 
-    return project_current(catalog, access, as_of, creative, lambda view: _rank(view, query, as_of),
+    def rank(view):
+        if semantic is not None and access.public and query.mode is Mode.HYBRID:
+            return _rank(view, query, as_of, semantic, access)
+        return _rank(view, query, as_of)
+
+    return project_current(catalog, access, as_of, creative, rank,
                            lambda: SearchResult("", query.mode, 0, 0, ()))
 
 
@@ -307,12 +335,28 @@ def project_current(catalog, access, as_of, creative, project, unavailable):
     return unavailable()
 
 
-def _rank(view: GraphRead, query: Query, as_of: date) -> SearchResult:
+def _semantic(view, query, candidates, semantic, access):
+    if semantic is None or not candidates:
+        return {}, None
+    rows = tuple(SemanticCandidate(key, view.nodes[key].label, view.nodes[key].proof.evidence)
+                 for key in candidates[:24] if access.evidence(view.nodes[key].proof.evidence))
+    try:
+        result = semantic(query.text, rows) if rows else None
+    except (OSError, ContractError, ValueError):
+        return {}, None
+    if not isinstance(result, SemanticResult) or not access.evidence(result.model_evidence):
+        return {}, None
+    allowed = {row.key for row in rows}
+    return {key: score for key, score in result.scores if key in allowed}, result
+
+
+def _rank(view: GraphRead, query: Query, as_of: date, semantic=None, access=None) -> SearchResult:
     labels = _labels(view)
     exact = next(
         (key for key in view.nodes if key.kind is query.kind and key.id == query.text.strip()), None
     )
-    filters = query.feature is not None or query.role is not None or query.since is not None
+    required = set(query.features or ((query.feature,) if query.feature is not None else ()))
+    filters = bool(required) or query.role is not None or query.since is not None
     indexed_labels = 0
 
     def response(hits):
@@ -337,35 +381,55 @@ def _rank(view: GraphRead, query: Query, as_of: date) -> SearchResult:
 
     experience = _experience(view, query, features, as_of) if features else {}
     if features:
-        # A feature query requires a cited credit path. Use lexical rank to break
-        # ties between candidates with the same distinct feature and path coverage.
         ordered = sorted(
-            experience,
-            key=lambda key: (
-                -len({path.feature for path in experience[key]}),
-                len(experience[key][0].links),
-                lexical_ranks.get(key, len(lexical)),
-                key,
-            ),
+            (key for key, paths in experience.items() if required <= {path.feature for path in paths}),
+            key=lambda key: (-len({path.feature for path in experience[key]}), len(experience[key][0].links),
+                             lexical_ranks.get(key, len(lexical)), key),
         )
+        candidates = ordered
     else:
         ordered = list(lexical)
+        candidates = ordered + [key for key in view.nodes if key.kind is query.kind and key not in lexical]
     if exact is not None:
         ordered = [key for key in ordered if key == exact]
+        candidates = ordered
+    scores, semantic_result = _semantic(view, query, candidates, semantic, access)
+    if scores:
+        lexical_rank = {key: index for index, key in enumerate(ordered)}
+        semantic_order = sorted(scores, key=lambda key: (-scores[key], key))
+        semantic_rank = {key: index for index, key in enumerate(semantic_order)}
+
+        def score(key):
+            return sum(1 / (60 + ranks[key]) for ranks in (lexical_rank, semantic_rank) if key in ranks)
+
+        def order(key):
+            coverage = len({path.feature for path in experience.get(key, ())})
+            exact_label = key in lexical and _tokens(lexical[key].text) == _tokens(query.text)
+            return (-coverage, not exact_label, -score(key), key)
+
+        ordered = sorted(dict.fromkeys((*ordered, *semantic_order)), key=order)
 
     hits = []
     for key in ordered[: query.limit]:
         node = view.nodes[key]
         term = lexical.get(key)
-        paths = experience.get(key, ())[:5]
+        paths = experience.get(key, ())
+        if required:
+            first = {feature: next(path for path in paths if path.feature == feature)
+                     for feature in sorted(required)}
+            paths = tuple(dict.fromkeys((*first.values(), *paths)))
+        paths = paths[:5]
+        model = semantic_result if key in scores else None
         evidence = _dedupe_evidence(
             (
                 node.proof.evidence,
                 *((term.evidence,) if term else ()),
                 *(ref for path in paths for ref in path.evidence),
+                *((model.model_evidence,) if model is not None else ()),
             )
         )
         hits.append(
-            Hit(key, node.label, key == exact, term.text if term else None, paths, evidence)
+            Hit(key, node.label, key == exact, term.text if term else None, paths, evidence,
+                model.model_digest if model is not None else None)
         )
     return response(hits)

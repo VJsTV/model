@@ -69,6 +69,10 @@
         "exact_id": {
           "type": "boolean"
         },
+        "semantic_model": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
         "lexical_label": {
           "anyOf": [
             {
