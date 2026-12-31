@@ -1,0 +1,85 @@
+{
+  "schema_version": "1",
+  "scope": {
+    "tenant": "synthetic-studio",
+    "project": "facade"
+  },
+  "revision": 1,
+  "brief_revision": "fixture-v1",
+  "shortlist_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+  "availability_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+  "valued_on": "2027-02-01",
+  "fees": [
+    {
+      "milestone_id": "rehearsal",
+      "client_label": "rehearsal",
+      "fee": {
+        "currency": "EUR",
+        "client_charge": 90000,
+        "crew": 10000,
+        "travel": 6000,
+        "usage": 2500,
+        "contingency": 3000,
+        "artists": [
+          {
+            "artist": "artist-a",
+            "gross": 40005,
+            "commission_bps": 1500
+          }
+        ]
+      }
+    },
+    {
+      "milestone_id": "installation",
+      "client_label": "installation",
+      "fee": {
+        "currency": "USD",
+        "client_charge": 130000,
+        "crew": 9000,
+        "travel": 12000,
+        "usage": 8000,
+        "contingency": 5000,
+        "artists": [
+          {
+            "artist": "artist-b",
+            "gross": 75000,
+            "commission_bps": 900
+          }
+        ]
+      }
+    }
+  ],
+  "cancellation": [
+    {
+      "currency": "USD",
+      "client_charge": 8000,
+      "crew": 0,
+      "travel": 0,
+      "usage": 0,
+      "contingency": 0,
+      "artists": [
+        {
+          "artist": "artist-b",
+          "gross": 6000,
+          "commission_bps": 0
+        }
+      ]
+    }
+  ],
+  "evidence": {
+    "evidence_id": "private-costs",
+    "source_revision": "fixture-v1",
+    "locator": "synthetic/projects",
+    "classification": "PRIVATE",
+    "reviewed": true,
+    "schema_version": "1"
+  },
+  "client_evidence": {
+    "evidence_id": "client-safe-brief",
+    "source_revision": "fixture-v1",
+    "locator": "synthetic/projects",
+    "classification": "PRIVATE",
+    "reviewed": true,
+    "schema_version": "1"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-project-report.schema.json",
+  "oneOf": [
+    {"$ref": "#/$defs/client"},
+    {"$ref": "#/$defs/checklist"},
+    {"$ref": "#/$defs/internal"},
+    {"$ref": "#/$defs/settlement"}
+  ],
+  "$defs": {
+    "ids": {"$ref": "agency-project-event.schema.json#/$defs/ids"},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 999999},
+    "currency": {"$ref": "agency-project-proposal.schema.json#/$defs/currency"},
+    "money": {"type": ["integer", "null"], "minimum": 0},
+    "citations": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/sourceRef"}},
+    "totals": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["currency", "client_charge_minor", "crew_minor", "travel_minor", "usage_minor",
+                     "contingency_minor", "artist_gross_minor", "agency_commission_minor",
+                     "artist_net_minor", "contribution_minor"],
+        "properties": {
+          "currency": {"$ref": "#/$defs/currency"},
+          "client_charge_minor": {"$ref": "#/$defs/money"},
+          "crew_minor": {"$ref": "#/$defs/money"},
+          "travel_minor": {"$ref": "#/$defs/money"},
+          "usage_minor": {"$ref": "#/$defs/money"},
+          "contingency_minor": {"$ref": "#/$defs/money"},
+          "artist_gross_minor": {"$ref": "#/$defs/money"},
+          "agency_commission_minor": {"$ref": "#/$defs/money"},
+          "artist_net_minor": {"$ref": "#/$defs/money"},
+          "contribution_minor": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "shares": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["currency", "artist", "gross_minor", "commission_minor", "net_minor"],
+        "properties": {
+          "currency": {"$ref": "#/$defs/currency"},
+          "artist": {"$ref": "common.schema.json#/$defs/opaqueId"},
+          "gross_minor": {"$ref": "#/$defs/money"},
+          "commission_minor": {"$ref": "#/$defs/money"},
+          "net_minor": {"$ref": "#/$defs/money"}
+        }
+      }
+    },
+    "internal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "estimate_only", "revision", "proposal_digest", "valued_on",
+                   "totals", "artists", "review", "citations"],
+      "properties": {
+        "schema_version": {"const": "1"},
+        "kind": {"const": "project_proposal_estimate"},
+        "estimate_only": {"const": true},
+        "revision": {"$ref": "#/$defs/revision"},
+        "proposal_digest": {"$ref": "agency-project-proposal.schema.json#/$defs/digest"},
+        "valued_on": {"type": "string", "format": "date"},
+        "totals": {"$ref": "#/$defs/totals"},
+        "artists": {"$ref": "#/$defs/shares"},
+        "review": {"type": "array", "items": {"type": "string"}},
+        "citations": {"$ref": "#/$defs/citations"}
+      }
+    },
+    "client": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "project_id", "project_revision", "valued_on",
+                   "deliverables", "estimated_total", "citations"],
+      "properties": {
+        "schema_version": {"const": "1"},
+        "kind": {"const": "client_review_draft"},
+        "project_id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "project_revision": {"$ref": "#/$defs/revision"},
+        "valued_on": {"type": "string", "format": "date"},
+        "deliverables": {
+          "type": "array", "maxItems": 64,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["kind", "starts_at", "due_at"],
+            "properties": {
+              "kind": {"$ref": "agency-project-proposal.schema.json#/$defs/deliverable"},
+              "starts_at": {"type": "string", "format": "date-time"},
+              "due_at": {"type": "string", "format": "date-time"}
+            }
+          }
+        },
+        "estimated_total": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["currency", "minor_units"],
+            "properties": {
+              "currency": {"$ref": "#/$defs/currency"},
+              "minor_units": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "citations": {"$ref": "#/$defs/citations", "minItems": 1}
+      }
+    },
+    "checklist": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "project_id", "project_revision", "stage", "timeline", "citations"],
+      "properties": {
+        "schema_version": {"const": "1"},
+        "kind": {"const": "manager_checklist"},
+        "project_id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "project_revision": {"$ref": "#/$defs/revision"},
+        "stage": {"enum": ["lead", "qualified", "shortlisted", "available", "review", "production", "accepted",
+                           "cancelled", "reconciled", "archived"]},
+        "timeline": {
+          "type": "array", "maxItems": 64,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "owner", "responsibility", "starts_at", "due_at", "depends_on", "checks",
+                         "status", "unmet_dependencies", "reminder"],
+            "properties": {
+              "id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+              "owner": {"$ref": "common.schema.json#/$defs/opaqueId"},
+              "responsibility": {"$ref": "common.schema.json#/$defs/opaqueId"},
+              "starts_at": {"type": "string", "format": "date-time"},
+              "due_at": {"type": "string", "format": "date-time"},
+              "depends_on": {"$ref": "#/$defs/ids"},
+              "checks": {"$ref": "#/$defs/ids"},
+              "status": {"enum": ["accepted", "cancelled", "submitted", "blocked", "pending"]},
+              "unmet_dependencies": {"$ref": "#/$defs/ids"},
+              "reminder": {"enum": [null, "due_soon", "overdue"]}
+            }
+          }
+        },
+        "citations": {"$ref": "#/$defs/citations"}
+      }
+    },
+    "settlement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "kind", "estimate_only", "revision", "as_of", "cancelled",
+                   "accepted_milestones", "totals", "artists", "review", "citations"],
+      "properties": {
+        "schema_version": {"const": "1"},
+        "kind": {"const": "settlement_estimate"},
+        "estimate_only": {"const": true},
+        "revision": {"$ref": "#/$defs/revision"},
+        "as_of": {"type": "string", "format": "date"},
+        "cancelled": {"type": "boolean"},
+        "accepted_milestones": {"$ref": "#/$defs/ids"},
+        "totals": {"$ref": "#/$defs/totals"},
+        "artists": {"$ref": "#/$defs/shares"},
+        "review": {"type": "array", "items": {"type": "string"}},
+        "citations": {"$ref": "#/$defs/citations"}
+      }
+    }
+  }
+}
