@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/timed-audio-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "pcm_sha256",
+    "events",
+    "cues",
+    "abstentions",
+    "revision",
+    "correction_review"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "pcm_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "span",
+          "label",
+          "rms",
+          "peak"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "span": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+          },
+          "label": {
+            "enum": [
+              "silence",
+              "transient",
+              "level_rise",
+              "level_drop",
+              "audio_present"
+            ]
+          },
+          "rms": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "peak": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "span",
+          "language",
+          "text",
+          "alignment",
+          "speech_evidence",
+          "model",
+          "language_confidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "span": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+          },
+          "language": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "alignment": {
+            "enum": [
+              "window",
+              "backend"
+            ]
+          },
+          "speech_evidence": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+          },
+          "model": {
+            "$ref": "#/$defs/model"
+          },
+          "language_confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "abstentions": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "correction_review": {
+      "anyOf": [
+        {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": [
+        "segment",
+        "asset_sha256",
+        "extraction",
+        "rights"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "segment": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+        },
+        "asset_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "extraction": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        "rights": {
+          "$ref": "https://github.com/VJsTV/model/schemas/rights-use/v1"
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "candidate",
+        "manifest_sha256",
+        "license_review"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "candidate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "license_review": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        }
+      }
+    }
+  }
+}
