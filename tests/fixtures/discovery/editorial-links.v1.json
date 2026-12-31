@@ -1,0 +1,25 @@
+{
+  "schema_version": "1",
+  "allowed_action": "link",
+  "namespace": "vjsmag",
+  "reference_id": "article-a",
+  "sequence": 1,
+  "asset_id": "geometric-loop",
+  "asset_revision": "asset-r1",
+  "creator_id": "artist-new",
+  "public_id": "public-article-a",
+  "relation": "article",
+  "status": "active",
+  "url": "https://mag.example/articles/geometry",
+  "checked_url": "https://mag.example/articles/geometry",
+  "checked_at": "2026-12-30T12:00:00+00:00",
+  "expires_at": "2027-01-03T12:00:00+00:00",
+  "evidence": {
+    "schema_version": "1",
+    "evidence_id": "fixture-publisher-review",
+    "source_revision": "public-reference-r1",
+    "locator": "fixture/public-reviewed",
+    "classification": "PUBLIC",
+    "reviewed": true
+  }
+}
