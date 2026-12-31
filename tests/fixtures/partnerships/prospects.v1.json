@@ -1,0 +1,232 @@
+{
+  "catalogue": {
+    "schema_version": "1",
+    "tenant": "synthetic-vjstv",
+    "companies": [
+      {
+        "id": "parent",
+        "name": "Prism Parent",
+        "kind": "company",
+        "evidence": [
+          {
+            "evidence_id": "parent-identity",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ],
+        "parent_id": null
+      },
+      {
+        "id": "owner",
+        "name": "Prism Studios",
+        "kind": "company",
+        "evidence": [
+          {
+            "evidence_id": "owner-identity",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ],
+        "parent_id": "parent"
+      },
+      {
+        "id": "agency",
+        "name": "Orbit Agency",
+        "kind": "agency",
+        "evidence": [
+          {
+            "evidence_id": "agency-identity",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ],
+        "parent_id": null
+      }
+    ],
+    "brands": [
+      {
+        "id": "prism",
+        "company_id": "owner",
+        "name": "Prism",
+        "category": "visual-tech",
+        "revision": "prism-r1",
+        "evidence": [
+          {
+            "evidence_id": "prism-identity",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ]
+      },
+      {
+        "id": "spectrum",
+        "company_id": "owner",
+        "name": "Spectrum",
+        "category": "visual-tech",
+        "revision": "spectrum-r1",
+        "evidence": [
+          {
+            "evidence_id": "spectrum-identity",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ]
+      }
+    ],
+    "observations": [
+      {
+        "id": "history",
+        "brand_id": "prism",
+        "observed_on": "2026-12-23",
+        "historical_sponsorship": true,
+        "fit": {
+          "objective": "event_underwriting",
+          "format": "sponsored_performance",
+          "territory": "FR",
+          "audience": [
+            "av-audience"
+          ],
+          "programming": [
+            "mapping"
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "history",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ]
+      },
+      {
+        "id": "history",
+        "brand_id": "prism",
+        "observed_on": "2026-12-23",
+        "historical_sponsorship": true,
+        "fit": {
+          "objective": "event_underwriting",
+          "format": "sponsored_performance",
+          "territory": "FR",
+          "audience": [
+            "av-audience"
+          ],
+          "programming": [
+            "mapping"
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "second-source",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ]
+      },
+      {
+        "id": "positioning",
+        "brand_id": "spectrum",
+        "observed_on": "2026-12-23",
+        "historical_sponsorship": false,
+        "fit": {
+          "objective": "event_underwriting",
+          "format": "sponsored_performance",
+          "territory": "FR",
+          "audience": [],
+          "programming": [
+            "mapping"
+          ]
+        },
+        "evidence": [
+          {
+            "evidence_id": "positioning",
+            "source_revision": "fixture-r1",
+            "locator": "fixture/partnerships",
+            "classification": "PUBLIC",
+            "reviewed": true,
+            "schema_version": "1"
+          }
+        ]
+      }
+    ],
+    "campaigns": [
+      {
+        "schema_version": "1",
+        "tenant": "synthetic-vjstv",
+        "id": "campaign",
+        "revision": 1,
+        "brand_id": "prism",
+        "requester_org": "owner",
+        "received_at": "2027-01-30T00:00:00.000000+00:00",
+        "respond_by": "2027-02-04T00:00:00.000000+00:00",
+        "window": {
+          "starts_at": "2027-02-07T00:00:00.000000+00:00",
+          "ends_at": "2027-02-09T00:00:00.000000+00:00"
+        },
+        "fit": {
+          "objective": "event_underwriting",
+          "format": "sponsored_performance",
+          "territory": "FR",
+          "audience": [
+            "av-audience"
+          ],
+          "programming": [
+            "mapping"
+          ]
+        },
+        "currency": "EUR",
+        "budget_minor": 123400,
+        "exclusivity_categories": [
+          "visual-tech"
+        ],
+        "creative_restrictions": [
+          "disallow-unapproved-logo"
+        ],
+        "required_approvers": [
+          "brand-approver"
+        ],
+        "intake": {
+          "evidence_id": "private-intake",
+          "source_revision": "fixture-r1",
+          "locator": "fixture/partnerships",
+          "classification": "PRIVATE",
+          "reviewed": true,
+          "schema_version": "1"
+        }
+      }
+    ],
+    "mandates": []
+  },
+  "expected": [
+    {
+      "brand_id": "prism",
+      "intent": "verified_inbound",
+      "score": 100
+    },
+    {
+      "brand_id": "spectrum",
+      "intent": "speculative_fit",
+      "score": 85
+    }
+  ]
+}
