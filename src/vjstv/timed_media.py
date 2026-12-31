@@ -71,6 +71,10 @@ class ModelPin:
         if not isinstance(self.license_review, EvidenceRef) or not self.license_review.reviewed:
             raise ContractError("model requires a reviewed artifact license")
 
+    @property
+    def broker_digest(self):
+        return f"sha256:{self.manifest_sha256}"
+
 
 def allowed(check, *values):
     try:
