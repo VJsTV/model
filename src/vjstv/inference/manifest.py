@@ -76,15 +76,18 @@ class Limits:
     gpu_fraction_percent: int
     gpu_layers: int
     prefill_tokens: int | None = None
+    kv_cache_bits: int | None = None
 
     @classmethod
     def parse(cls, raw):
         fields = "context_tokens output_tokens timeout_ms cpu_threads ram_mib gpu_device gpu_memory_mib gpu_fraction_percent gpu_layers"
-        if isinstance(raw, dict) and "prefill_tokens" in raw:
-            fields += " prefill_tokens"
+        if isinstance(raw, dict):
+            fields += "".join(f" {field}" for field in ("prefill_tokens", "kv_cache_bits") if field in raw)
         object_fields(raw, fields)
         if "prefill_tokens" in raw:
             number(raw["prefill_tokens"], 1, 8192)
+        if "kv_cache_bits" in raw and number(raw["kv_cache_bits"], 4, 8) not in {4, 8}:
+            raise ValueError("unsupported KV quantization")
         for field, low, high in (("context_tokens", 32, 262144), ("output_tokens", 1, 2048),
                                  ("timeout_ms", 50, 60000), ("cpu_threads", 1, 32),
                                  ("ram_mib", 128, 1048576), ("gpu_memory_mib", 0, 262144),
@@ -182,6 +185,8 @@ class Manifest:
         limits = Limits.parse(raw["limits"])
         if limits.prefill_tokens is not None and engine not in {"llama.cpp", "mlx"}:
             raise ValueError("prefill batches require llama.cpp or MLX")
+        if limits.kv_cache_bits is not None and engine != "mlx":
+            raise ValueError("KV quantization requires MLX")
         if target == "cpu" and any((limits.gpu_device is not None, limits.gpu_memory_mib,
                                     limits.gpu_fraction_percent, limits.gpu_layers)):
             raise ValueError("CPU profiles cannot request GPU resources")

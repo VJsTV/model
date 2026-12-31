@@ -44,3 +44,7 @@ chunks for llama.cpp or MLX within the approved context. Benchmark each new
 manifest digest separately. Omitting the limit preserves the previous runtime
 defaults. The broker may also expose an in-worker decode rate after the first
 token. End-to-end throughput remains a separate wall-clock measure.
+For MLX, `kv_cache_bits` optionally enables 4- or 8-bit KV quantization within
+the worker for the current request. Leave the field absent for the runtime
+default. Qualify quality, throughput and peak memory again whenever the value
+changes. Each variant has its own manifest digest.

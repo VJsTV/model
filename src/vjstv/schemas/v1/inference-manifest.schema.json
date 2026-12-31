@@ -205,6 +205,9 @@
           "minimum": 0,
           "maximum": 95
         },
+        "kv_cache_bits": {
+          "enum": [4, 8]
+        },
         "prefill_tokens": {
           "type": "integer",
           "minimum": 1,

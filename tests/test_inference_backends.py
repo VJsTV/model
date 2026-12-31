@@ -13,7 +13,7 @@ class AdapterContractTests(unittest.TestCase):
     def setUp(self):
         self.path = Path("/private/fixture-bundle/model")
         self.model = SimpleNamespace(limits=SimpleNamespace(context_tokens=128, cpu_threads=2,
-            gpu_layers=0, gpu_memory_mib=512, gpu_fraction_percent=60, prefill_tokens=None), capabilities=("text",))
+            gpu_layers=0, gpu_memory_mib=512, gpu_fraction_percent=60, prefill_tokens=None, kv_cache_bits=None), capabilities=("text",))
         self.job = {"capability": "text", "prompt": "a local prompt", "output_tokens": 3, "media": None}
 
     def test_llama_local_file_context_and_exact_generated_tokens(self):
@@ -45,6 +45,7 @@ class AdapterContractTests(unittest.TestCase):
                    "mlx_lm": SimpleNamespace(load=loader, stream_generate=stream),
                    "mlx_lm.sample_utils": SimpleNamespace(make_sampler=lambda **_: object())}
         self.model.limits.prefill_tokens = 64
+        self.model.limits.kv_cache_bits = 8
         with patch.dict(sys.modules, modules):
             result = mlx(self.path, self.model, self.job, monotonic())
         self.assertEqual(result[:3], ("ab", 3, 2))
@@ -53,6 +54,8 @@ class AdapterContractTests(unittest.TestCase):
         engine.set_memory_limit.assert_called_once_with(512 * 1024**2)
         self.assertEqual(stream.call_args.kwargs["max_tokens"], 3)
         self.assertEqual(stream.call_args.kwargs["prefill_step_size"], 64)
+        self.assertEqual(stream.call_args.kwargs["kv_bits"], 8)
+        self.assertEqual(stream.call_args.kwargs["quantized_kv_start"], 0)
 
     def test_vllm_uses_one_device_sequence_and_local_safetensors(self):
         native = Mock()

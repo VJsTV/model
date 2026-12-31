@@ -86,7 +86,10 @@ def llama_cpp(path, manifest, job, start):
         if first is None:
             first = monotonic() - start
         tokens.append(token)
-    answer = engine.detokenize(tokens, prev_tokens=prompt).decode("utf-8", errors="strict")
+    try:
+        answer = engine.detokenize(tokens, prev_tokens=prompt).decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise BackendStop("invalid_output") from exc
     return answer, len(prompt), len(tokens), loaded - start, first, None
 
 
@@ -107,6 +110,9 @@ def mlx(path, manifest, job, start):
     first = None
     prefill = manifest.limits.prefill_tokens
     options = {"prefill_step_size": prefill} if prefill is not None else {}
+    if manifest.limits.kv_cache_bits is not None:
+        options["kv_bits"] = manifest.limits.kv_cache_bits
+        options["quantized_kv_start"] = 0
     for item in stream_generate(model, tokenizer, prompt=prompt, max_tokens=job["output_tokens"],
                                 sampler=make_sampler(temp=0.0), **options):
         if first is None:
