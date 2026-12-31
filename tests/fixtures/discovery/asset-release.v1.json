@@ -1,0 +1,20 @@
+{
+  "schema_version": "1",
+  "clock": "2026-12-30T12:00:00+00:00",
+  "pack_id": "synthetic-pack",
+  "slug": "synthetic-pack",
+  "release": "pack-r1",
+  "license_revision": "license-r1",
+  "agreement_revision": "rights-r1",
+  "price_minor": 1250,
+  "currency": "EUR",
+  "asset": {
+    "id": "geometric-loop",
+    "creator": "artist-new",
+    "edition": "edition-synthetic",
+    "title": "Geometric Grid",
+    "description": "Repetitive geometry with an alpha channel.",
+    "themes": ["geometry", "loop"]
+  },
+  "test_objects": {"preview": "synthetic preview bytes", "master": "synthetic master bytes"}
+}

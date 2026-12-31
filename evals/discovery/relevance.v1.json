@@ -1,0 +1,32 @@
+{
+  "schema_version": "1",
+  "assets": [
+    {"id": "grid-new", "creator": "new-artist", "title": "Geometric Grid", "kind": "loop", "themes": ["geometry", "realtime"], "master": "grid"},
+    {"id": "grid-repeat", "creator": "new-artist", "title": "Geometric Grid Copy", "kind": "loop", "themes": ["geometry", "realtime"], "master": "grid"},
+    {"id": "dome-texture", "creator": "other-artist", "title": "Planetarium Dome", "kind": "texture", "themes": ["dome", "immersive"]},
+    {"id": "shader-code", "creator": "new-artist", "title": "Realtime Graph Shader", "kind": "shader", "themes": ["realtime", "ai"]},
+    {"id": "mapped-facade", "creator": "third-artist", "title": "Architectural Facade", "kind": "project", "themes": ["surface", "mapping"]},
+    {"id": "event-loop", "creator": "fourth-artist", "title": "Geometric Lines", "kind": "loop", "themes": ["geometry"]},
+    {"id": "expired-loop", "creator": "fifth-artist", "title": "Geometric Expired Preview", "kind": "loop", "themes": ["geometry"], "expired": true},
+    {"id": "offline-loop", "creator": "fifth-artist", "title": "Geometric Offline Preview", "kind": "loop", "themes": ["geometry"], "state": "unavailable"}
+  ],
+  "vocabulary": [
+    ["fulldome", "planetarium", "dome"],
+    ["projection mapping", "architectural facade"],
+    ["procedural graphics", "realtime graph shader"],
+    ["geometrc", "geometric"]
+  ],
+  "cases": [
+    {"name": "exact-id", "query": {"asset_id": "grid-repeat"}, "relevant": {"grid-repeat": 3}},
+    {"name": "texture-kind", "query": {"kind": "texture", "phrase": "dome"}, "relevant": {"dome-texture": 3}},
+    {"name": "fulldome", "query": {"phrase": "fulldome"}, "relevant": {"dome-texture": 3}},
+    {"name": "mapping", "query": {"phrase": "projection mapping"}, "relevant": {"mapped-facade": 3}},
+    {"name": "real-time-procedural", "query": {"phrase": "procedural graphics"}, "relevant": {"shader-code": 3}},
+    {"name": "misspelling", "query": {"phrase": "geometrc"}, "relevant": {"grid-new": 3, "event-loop": 2}},
+    {"name": "duplicate-and-diversity", "query": {"phrase": "geometric"}, "relevant": {"grid-new": 3, "event-loop": 2}},
+    {"name": "shader-software", "query": {"kind": "shader", "application": ["touchdesigner", [2,0,0]]}, "relevant": {"shader-code": 3}},
+    {"name": "expired", "query": {"asset_id": "expired-loop"}, "relevant": {}},
+    {"name": "unavailable", "query": {"asset_id": "offline-loop"}, "relevant": {}},
+    {"name": "unknown-artist-or-festival", "query": {"phrase": "Ryoji Ikeda MUTEK"}, "relevant": {}}
+  ]
+}
