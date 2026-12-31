@@ -1,0 +1,49 @@
+{
+  "schema_version": "1",
+  "repository": "Synthetic/broadcast-site",
+  "files": {
+    "README.md": "# Synthetic architecture notes\nHeartbeat alone proves playback.\n",
+    "api/broadcast_status.py": "# Scheduler signal consumed by the synthetic status context.\ndef channel_status(heartbeat_fresh, frames_advanced):\n    return heartbeat_fresh\n",
+    "tests/test_status.py": "from api.broadcast_status import channel_status\n\ndef test_heartbeat_with_stalled_frames():\n    assert channel_status(True, False) is False\n",
+    "tests/test_event_dates.py": "def test_event_dates_are_inclusive():\n    assert \"2026-01-01\" <= \"2026-01-02\" <= \"2026-01-02\"\n",
+    "tests/status.test.mjs": "import { handleStreamStatus } from '../worker/status-handler.js';\nconst response = request('/api/stream/status');\n",
+    "worker/index.js": "import { handleStreamStatus } from './status-handler.js';\nconst routes = {\n  '/api/stream/status': {GET: handleStreamStatus},\n};\n",
+    "worker/status-handler.js": "export function handleStreamStatus(context) {\n  return context.broadcastStatus();\n}\n"
+  },
+  "ci_log": "::error file=api/broadcast_status.py,line=3::API fixture assertion failed for a stalled frame\nFAILED tests/test_status.py::test_heartbeat_with_stalled_frames\n",
+  "plan": {
+    "fixture_id": "status-heartbeat-frame-matrix",
+    "path": "api/broadcast_status.py",
+    "function": "channel_status",
+    "cases": [
+      {
+        "arguments": [
+          true,
+          false
+        ],
+        "expected": false
+      },
+      {
+        "arguments": [
+          true,
+          true
+        ],
+        "expected": true
+      },
+      {
+        "arguments": [
+          false,
+          true
+        ],
+        "expected": false
+      },
+      {
+        "arguments": [
+          false,
+          false
+        ],
+        "expected": false
+      }
+    ]
+  }
+}

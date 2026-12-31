@@ -1,0 +1,464 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/engineering-status-demo.schema.json",
+  "title": "Synthetic engineering status rehearsal report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "ci_diagnostic",
+    "failure_source_links",
+    "route_evidence",
+    "lexical_candidates",
+    "answers",
+    "denied_drive",
+    "diagnosis",
+    "replay",
+    "impact",
+    "review",
+    "after_source_change",
+    "authority_revision_after",
+    "repair_recalled_after_source_change",
+    "checkout_clean",
+    "deployment",
+    "playback"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        }
+      }
+    },
+    "ci_diagnostic": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/ci-diagnostic.schema.json"
+    },
+    "failure_source_links": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json"
+        },
+        "maxItems": 4
+      },
+      "maxItems": 24
+    },
+    "route_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json"
+      },
+      "maxItems": 16
+    },
+    "lexical_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json"
+      },
+      "maxItems": 10
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/answer"
+      },
+      "maxItems": 4,
+      "minItems": 4
+    },
+    "denied_drive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "abstained",
+        "reason",
+        "retrieval_allowed",
+        "model_requests"
+      ],
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "abstained": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retrieval_allowed": {
+          "type": "boolean"
+        },
+        "model_requests": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "diagnosis": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "finding",
+            "confidence",
+            "citation"
+          ],
+          "properties": {
+            "finding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "confidence": {
+              "enum": [
+                "source_only",
+                "reproduced"
+              ]
+            },
+            "citation": {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "replay": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/ci-replay.schema.json"
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "state",
+        "changed_paths",
+        "affected_paths",
+        "affected_tests",
+        "truncated",
+        "edges",
+        "checks",
+        "workflow_reference"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "state": {
+          "enum": [
+            "planned",
+            "stale_source",
+            "withdrawn"
+          ]
+        },
+        "changed_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 16
+        },
+        "affected_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 72
+        },
+        "affected_tests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 72
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source",
+              "relationship",
+              "target",
+              "citation"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relationship": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "citation": {
+                "$ref": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json"
+              }
+            }
+          },
+          "maxItems": 144
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "scope",
+              "state",
+              "steps"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "scope": {
+                "enum": [
+                  "automated_ci",
+                  "optional_offline"
+                ]
+              },
+              "state": {
+                "const": "not_run"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 8
+              }
+            }
+          },
+          "maxItems": 5
+        },
+        "workflow_reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "revision",
+            "path"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archive",
+        "archived_claims",
+        "archive_recalled",
+        "repair",
+        "repair_recalled",
+        "repair_history"
+      ],
+      "properties": {
+        "archive": {
+          "$ref": "#/$defs/review"
+        },
+        "archived_claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/history_entry"
+          },
+          "maxItems": 8
+        },
+        "archive_recalled": {
+          "type": "boolean"
+        },
+        "repair": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/review"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repair_recalled": {
+          "type": "boolean"
+        },
+        "repair_history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/history_entry"
+          },
+          "maxItems": 8
+        }
+      }
+    },
+    "after_source_change": {
+      "$ref": "#/$defs/answer"
+    },
+    "authority_revision_after": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "repair_recalled_after_source_change": {
+      "type": "boolean"
+    },
+    "checkout_clean": {
+      "type": "boolean"
+    },
+    "deployment": {
+      "const": "unobserved"
+    },
+    "playback": {
+      "const": "unobserved"
+    }
+  },
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_id",
+        "question",
+        "answer",
+        "abstained",
+        "reason",
+        "citations",
+        "model_digest"
+      ],
+      "properties": {
+        "trace_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "abstained": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/repository-citation.schema.json"
+          },
+          "maxItems": 16
+        },
+        "model_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "record_digest",
+        "reviewer",
+        "review_receipt"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "recorded",
+            "review_pending"
+          ]
+        },
+        "record_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reviewer": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "review_receipt": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "record"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v2/engineering-memory-record.schema.json"
+        }
+      }
+    }
+  }
+}
