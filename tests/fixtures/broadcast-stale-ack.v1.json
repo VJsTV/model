@@ -1,0 +1,9 @@
+{
+  "schema_version": "1",
+  "starts_at": "2026-12-29T00:00:00+00:00",
+  "old_revision": "confirmed-r1",
+  "old_asset": "fixture-asset-a",
+  "new_revision": "confirmed-r2",
+  "new_asset": "fixture-asset-b",
+  "expected_old_ack": "STALE"
+}
