@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-talent-card.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "subject_id",
+    "kind",
+    "profile_revision",
+    "fields"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "subject_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "kind": {
+      "enum": [
+        "artist",
+        "studio"
+      ]
+    },
+    "profile_revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "portfolio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clips",
+            "capabilities"
+          ],
+          "properties": {
+            "clips": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "edition_id",
+                  "segment_id",
+                  "recording_id",
+                  "target_id",
+                  "credit_id",
+                  "role_id",
+                  "start_ms",
+                  "end_ms",
+                  "citations"
+                ],
+                "properties": {
+                  "edition_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "segment_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "recording_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "target_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "credit_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "role_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "start_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end_ms": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "citations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/citation"
+                    }
+                  }
+                }
+              }
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "kind",
+                  "basis",
+                  "citations"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "kind": {
+                    "enum": [
+                      "technique",
+                      "tool",
+                      "format",
+                      "crew",
+                      "technical"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "verified",
+                      "self_declared",
+                      "inferred"
+                    ]
+                  },
+                  "citations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/citation"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "result",
+            "citations"
+          ],
+          "properties": {
+            "result": {
+              "enum": [
+                "not_suitable",
+                "needs_confirmation",
+                "eligible_for_review"
+              ]
+            },
+            "citations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            }
+          }
+        },
+        "availability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "observed_at",
+            "citations"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "available",
+                "unavailable",
+                "needs_confirmation"
+              ]
+            },
+            "observed_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "citations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            }
+          }
+        },
+        "fees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "minimum_minor",
+              "maximum_minor",
+              "unit",
+              "citations"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minimum_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maximum_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/citation"
+                }
+              }
+            }
+          }
+        },
+        "preferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "home_country",
+            "international_travel",
+            "service_countries",
+            "project_kinds",
+            "brand_exclusions",
+            "citations"
+          ],
+          "properties": {
+            "home_country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "international_travel": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "service_countries": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "project_kinds": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "brand_exclusions": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "citations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/citation"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_revision"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        }
+      }
+    }
+  }
+}
