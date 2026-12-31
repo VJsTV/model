@@ -223,6 +223,10 @@ class MediaJobTests(JobFixture):
         self.assertEqual(self.pipeline.run_next().state, State.READY)
         self.assertEqual(self.pipeline.receipt(updated.id)["source_evidence"],
                          {"evidence_id": REF.evidence_id, "source_revision": "v2"})
+        self.pipeline.evidence_allowed = lambda ref: ref == source_revision
+        self.assertIsNone(self.pipeline.receipt(original.id))
+        self.assertEqual(self.queue.status(original.id).state, State.REVOKED)
+        self.assertIsNotNone(self.pipeline.receipt(updated.id))
         declared = replace(updated, asset=replace(updated.asset, format=MediaFormat(duration_ms=9_000)))
         self.assertNotEqual(declared.id, updated.id)
         self.pipeline.submit(declared)
