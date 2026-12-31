@@ -193,6 +193,18 @@ class PlaybackReport:
         ):
             raise ContractError("invalid playback observation window")
 
+    def to_wire(self):
+        return {
+            "schema_version": "1",
+            "operation": self.operation.to_wire(),
+            "observer_id": self.observer_id,
+            "started_at": self.started_at.isoformat(),
+            "observed_at": self.observed_at.isoformat(),
+            "frames_before": self.frames_before,
+            "frames_after": self.frames_after,
+            "playable": self.playable,
+        }
+
 
 @dataclass(slots=True)
 class Channel:
