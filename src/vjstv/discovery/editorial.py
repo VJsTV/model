@@ -135,7 +135,8 @@ class EditorialLinks:
     def __init__(
         self, read_snapshot: Callable[[], Iterable[ExternalReference]] | None, *,
         publishers: Mapping[str, frozenset[str]], evidence_allowed: Callable[[EvidenceRef], bool],
-        clock: Callable[[], datetime], max_age: timedelta = timedelta(days=7),
+        clock: Callable[[], datetime], reference_current: Callable[[ExternalReference], bool],
+        max_age: timedelta = timedelta(days=7),
         embed_allowed: Callable[[EmbedGrant, ExternalReference], bool] | None = None,
     ):
         if not isinstance(max_age, timedelta) or not timedelta(0) < max_age <= timedelta(days=30):
@@ -151,22 +152,31 @@ class EditorialLinks:
         self._read_snapshot = read_snapshot
         self._admit = evidence_allowed
         self._clock = clock
+        if not callable(reference_current):
+            raise ContractError("editorial references require a live revision authority")
+        self._reference_current = reference_current
         self._max_age = max_age
         self._embed_allowed = embed_allowed
 
     def _proof(self, evidence):
         return evidence.reviewed and evidence.classification is Visibility.PUBLIC and self._admit(evidence) is True
 
+    def _authorized(self, row):
+        try:
+            now = self._clock()
+            return (row.checked_at <= now < row.expires_at and now - row.checked_at <= self._max_age
+                    and self._reference_current(row) is True and self._proof(row.evidence))
+        except Exception:
+            return False
+
     def _current(self):
         if self._read_snapshot is None:
             return ()
         latest = {}
         conflicted = set()
-        now = self._clock()
-        require_instant(now)
         try:
-            for row in self._read_snapshot():
-                if not isinstance(row, ExternalReference):
+            for position, row in enumerate(self._read_snapshot(), start=1):
+                if position > 10_000 or not isinstance(row, ExternalReference):
                     return ()
                 key = row.namespace, row.reference_id
                 previous = latest.get(key)
@@ -178,10 +188,9 @@ class EditorialLinks:
             return tuple(
                 row for key, row in sorted(latest.items())
                 if key not in conflicted and row.status is Status.ACTIVE
-                and row.checked_at <= now < row.expires_at and now - row.checked_at <= self._max_age
                 and (hosts := self._publishers.get(row.namespace)) is not None
                 and _allowlisted(row.url, hosts) and _allowlisted(row.checked_url, hosts)
-                and self._proof(row.evidence)
+                and self._authorized(row)
             )
         except Exception:
             return ()
@@ -202,6 +211,7 @@ class EditorialLinks:
                 "evidence_id": row.evidence.evidence_id, "source_revision": row.evidence.source_revision,
             }
             for row in self._current() if (row.asset_id, row.asset_revision, row.creator_id) in displayed
+            and self._authorized(row)
         ]
         return {"schema_version": "1", "discovery": discovery, "editorial_links": links}
 
@@ -218,6 +228,7 @@ class EditorialLinks:
                 return (
                     self._clock() < min(grant.expires_at, row.expires_at) and self._proof(grant.evidence)
                     and self._embed_allowed(grant, row) is True
+                    and self._authorized(row)
                 )
             except Exception:
                 return False

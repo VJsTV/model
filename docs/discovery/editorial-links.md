@@ -32,3 +32,9 @@ make demo PYTHON=python3.12
 ```
 
 [External reference schema](../../src/vjstv/schemas/v1/editorial-reference.schema.json) · [Editorial view schema](../../src/vjstv/schemas/v1/editorial-discovery-view.schema.json) · [Synthetic reference](../../tests/fixtures/discovery/editorial-links.v1.json) · [Issue #41](https://github.com/VJsTV/model/issues/41)
+
+The TV reader also requires a live `reference_current` callback for the exact
+row and revision. Keep removals and sequence decisions external to the saved
+reference snapshot. A restored export then remains subject to current
+authorization, including an independently rechecked embed decision. No live
+publisher call is needed, and an unavailable authority hides optional links.

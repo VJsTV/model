@@ -19,10 +19,13 @@ class EditorialReferenceTests(unittest.TestCase):
         self.now = self.catalogue.now
         self.row = ExternalReference.parse(json.loads(FIXTURE.read_bytes()))
         self.source = (self.row,)
+        self.tombstones = {}
         self.view = Discovery(self.catalogue.catalogue, clock=lambda: self.now).search(Query("FI"))
         self.links = self.interface(lambda: self.source)
 
     def interface(self, read, **options):
+        options.setdefault("reference_current", lambda row: row.sequence >
+                           self.tombstones.get((row.namespace, row.reference_id), 0))
         return EditorialLinks(read, publishers={"vjsmag": frozenset({"mag.example"})},
                               evidence_allowed=self.catalogue.admit, clock=lambda: self.now, **options)
 
@@ -83,3 +86,22 @@ class EditorialReferenceTests(unittest.TestCase):
         self.catalogue.hidden.clear()
         self.source = (replace(self.row, sequence=self.row.sequence + 1),)
         self.assertFalse(checked.may_embed(grant))
+
+    def test_removed_reference_stays_hidden_after_old_snapshot_restore(self):
+        self.assertEqual(len(self.links.project(self.view)["editorial_links"]), 1)
+        self.tombstones[(self.row.namespace, self.row.reference_id)] = 2
+        restored = self.interface(lambda: (self.row,))
+        self.assertEqual(restored.project(self.view)["editorial_links"], [])
+
+    def test_reference_revoked_during_embed_check_fails_closed(self):
+        grant = EmbedGrant("fixture-license", self.row.namespace, self.row.reference_id,
+                           self.row.sequence, self.row.checked_url, self.row.asset_id,
+                           self.row.asset_revision, self.row.expires_at, self.catalogue.evidence("embed"))
+
+        def revoke(_, row):
+            self.tombstones[(row.namespace, row.reference_id)] = row.sequence
+            return True
+
+        links = self.interface(lambda: (self.row,), embed_allowed=revoke)
+        self.assertFalse(links.may_embed(grant))
+        self.assertEqual(links.project(self.view)["editorial_links"], [])
