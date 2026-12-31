@@ -39,7 +39,7 @@ Cross-request model residency, prompt or KV reuse and dynamic multi-request
 batching require independent cancellation and authorization checks, per-tenant
 cache isolation and measured limits. Existing quantized GGUF and compatible
 safetensors bundles remain owner-selected and pinned. No automatic conversion
-or quantization occurs during inference.
+or weight quantization occurs during inference.
 
 Use the optional manifest limit `prefill_tokens` to tune prompt processing
 chunks for llama.cpp or MLX within the approved context. Benchmark each new
