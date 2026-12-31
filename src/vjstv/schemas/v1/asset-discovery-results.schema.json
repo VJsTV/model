@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/asset-discovery-results.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "organic",
+    "promoted"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "organic": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "pack_slug",
+          "score",
+          "reasons",
+          "related"
+        ],
+        "properties": {
+          "asset": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/digital-asset.schema.json"
+          },
+          "pack_slug": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/reason"
+            },
+            "minItems": 1
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "target_id",
+                "label",
+                "citations"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "project",
+                    "artist",
+                    "technique"
+                  ]
+                },
+                "target_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/citation"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "maxItems": 20
+    },
+    "promoted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "pack_slug",
+          "score",
+          "reasons",
+          "related",
+          "disclosure",
+          "placement_citations"
+        ],
+        "properties": {
+          "asset": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/digital-asset.schema.json"
+          },
+          "pack_slug": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/reason"
+            },
+            "minItems": 1
+          },
+          "related": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "target_id",
+                "label",
+                "citations"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "project",
+                    "artist",
+                    "technique"
+                  ]
+                },
+                "target_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/citation"
+                  },
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          "disclosure": {
+            "const": "Promoted"
+          },
+          "placement_citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/citation"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "maxItems": 2
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source_revision"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "citations"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          },
+          "minItems": 1
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clip_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timed_ms": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}
