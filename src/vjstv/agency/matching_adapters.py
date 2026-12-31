@@ -49,7 +49,8 @@ def artist_from_card(tenant, card, read_evidence, *, group, proof, styles=(), pr
 
 
 def project_from_brief(
-    tenant, brief, *, kind, proof, styles, requirements, quote_currency, budget_minor, fixed_cost_minor,
+    tenant, brief, *, kind, proof, styles, requirements, quote_currency, minor_unit_exponent,
+    budget_minor, fixed_cost_minor,
     capacity=(), description=None,
 ):
     """Bind #56 role counts and venue territory to trusted cost and capability projections."""
@@ -60,6 +61,11 @@ def project_from_brief(
     venue, crew, budget = brief.get(Field.LOCATION), brief.get(Field.CREW), brief.get(Field.BUDGET)
     if venue is None or crew is None or budget is None or budget.currency != quote_currency:
         raise ContractError("matching requires a known project location, roles and same-currency budget")
+    if (
+        type(minor_unit_exponent) is not int or not 0 <= minor_unit_exponent <= 3
+        or type(budget_minor) is not int or not 0 <= budget_minor <= budget.maximum * (10 ** minor_unit_exponent)
+    ):
+        raise ContractError("proposed budget exceeds the reviewed brief or has no minor-unit scale")
     roles = []
     for line in crew:
         required, preferred = requirements(line.role)
