@@ -33,6 +33,7 @@ Deadline: 2027-05-04T17:00+01:00
 Dates: 2027-05-15
 Format: projection mapping festival
 Technical: dual 4K feed
+IP: on-site projection only
 Deliverables: facade set
 Crew: mapping
 Budget: EUR 2700
