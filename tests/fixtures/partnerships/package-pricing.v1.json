@@ -1,0 +1,224 @@
+{
+  "schema_version": "1",
+  "request": {
+    "schema_version": "1",
+    "campaign": {
+      "tenant": "first-client",
+      "id": "campaign",
+      "revision": 1,
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "brand": "prism",
+      "category": "visual-tech",
+      "exclusivity": []
+    },
+    "currency": "EUR",
+    "budget_minor": 10000,
+    "candidates": [
+      {
+        "slot": "closing",
+        "revision": 1,
+        "units": 1,
+        "creative_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      {
+        "slot": "event-card",
+        "revision": 1,
+        "units": 1,
+        "creative_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      {
+        "slot": "opening",
+        "revision": 1,
+        "units": 1,
+        "creative_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      {
+        "slot": "project-card",
+        "revision": 1,
+        "units": 1,
+        "creative_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ],
+    "priorities": [
+      {
+        "placement": "closing",
+        "weight": 3
+      },
+      {
+        "placement": "opening",
+        "weight": 5
+      },
+      {
+        "placement": "project_card",
+        "weight": 4
+      }
+    ]
+  },
+  "rates": [
+    {
+      "schema_version": "1",
+      "slot": "opening",
+      "slot_revision": 1,
+      "revision": 1,
+      "currency": "EUR",
+      "validity": {
+        "starts_at": "2027-01-31T00:00:00.000000+00:00",
+        "ends_at": "2027-02-04T00:00:00.000000+00:00"
+      },
+      "fee_minor": 5500,
+      "production_minor": 800,
+      "rights_minor": 700,
+      "talent_minor": 600,
+      "opportunity_minor": 500,
+      "sales_commission_bps": 1000,
+      "evidence": {
+        "evidence_id": "rate-opening",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "disclosure_evidence": {
+        "evidence_id": "approved-price-opening",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "remedy": "review_replacement_placement"
+    },
+    {
+      "schema_version": "1",
+      "slot": "closing",
+      "slot_revision": 1,
+      "revision": 1,
+      "currency": "EUR",
+      "validity": {
+        "starts_at": "2027-01-31T00:00:00.000000+00:00",
+        "ends_at": "2027-02-04T00:00:00.000000+00:00"
+      },
+      "fee_minor": 4500,
+      "production_minor": 800,
+      "rights_minor": 700,
+      "talent_minor": 600,
+      "opportunity_minor": 500,
+      "sales_commission_bps": 1000,
+      "evidence": {
+        "evidence_id": "rate-closing",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "disclosure_evidence": {
+        "evidence_id": "approved-price-closing",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "remedy": "review_replacement_placement"
+    },
+    {
+      "schema_version": "1",
+      "slot": "project-card",
+      "slot_revision": 1,
+      "revision": 1,
+      "currency": "EUR",
+      "validity": {
+        "starts_at": "2027-01-31T00:00:00.000000+00:00",
+        "ends_at": "2027-02-04T00:00:00.000000+00:00"
+      },
+      "fee_minor": 3500,
+      "production_minor": 800,
+      "rights_minor": 700,
+      "talent_minor": 600,
+      "opportunity_minor": 500,
+      "sales_commission_bps": 1000,
+      "evidence": {
+        "evidence_id": "rate-project-card",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "disclosure_evidence": {
+        "evidence_id": "approved-price-project-card",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "remedy": "review_replacement_placement"
+    },
+    {
+      "schema_version": "1",
+      "slot": "event-card",
+      "slot_revision": 1,
+      "revision": 1,
+      "currency": "EUR",
+      "validity": {
+        "starts_at": "2027-01-31T00:00:00.000000+00:00",
+        "ends_at": "2027-02-04T00:00:00.000000+00:00"
+      },
+      "fee_minor": 3000,
+      "production_minor": 800,
+      "rights_minor": 700,
+      "talent_minor": 600,
+      "opportunity_minor": 500,
+      "sales_commission_bps": 1000,
+      "evidence": {
+        "evidence_id": "rate-event-card",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "disclosure_evidence": {
+        "evidence_id": "approved-price-event-card",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "remedy": "review_replacement_placement"
+    }
+  ],
+  "expected": [
+    {
+      "kind": "channel_only",
+      "slots": [
+        "closing",
+        "opening"
+      ],
+      "fee_minor": 10000,
+      "contribution_minor": 3800
+    },
+    {
+      "kind": "platform_only",
+      "slots": [
+        "event-card",
+        "project-card"
+      ],
+      "fee_minor": 6500,
+      "contribution_minor": 650
+    },
+    {
+      "kind": "combined",
+      "slots": [
+        "opening",
+        "project-card"
+      ],
+      "fee_minor": 9000,
+      "contribution_minor": 2900
+    }
+  ]
+}
