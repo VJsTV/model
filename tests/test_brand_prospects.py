@@ -5,6 +5,8 @@ from pathlib import Path
 import unittest
 
 from vjstv.contracts import ContractError, Decision, EvidenceRef, Visibility
+from vjstv.partnerships.brand_adapters import public_research
+from vjstv.drive import AdmissionRegister, FakeDrive, ResearchRecord, RightsState
 from vjstv.partnerships.brands import (
     Access, AgencyMandate, Brand, CampaignBrief, Catalogue, Company, Fit, Format, Intent, Objective,
     OrganizationKind, Programme, ProspectEvidence, Prospects, Scope, Window,
@@ -116,7 +118,7 @@ class ProspectTests(unittest.TestCase):
         f = self.f
         request = brief(requester="agency")
         parent_request = replace(request, id="sibling-campaign", requester_org="parent", brand_id="spectrum")
-        mandate = AgencyMandate("agency", "prism", request.id, 1,
+        mandate = AgencyMandate("agency", "prism", request.id, 1, request.fingerprint,
                                 Window(NOW - timedelta(days=1), NOW + timedelta(days=30)), (proof("mandate"),))
         f.catalogue = replace(f.catalogue, campaigns=(request, parent_request),
                               observations=(*f.catalogue.observations, observation("sibling", "spectrum")),
@@ -156,6 +158,18 @@ class ProspectTests(unittest.TestCase):
         self.assertEqual(suggestions[0]["status"], "sponsored_concept_for_clearance")
         f.withdrawn.add("programme")
         self.assertFalse(f.prospects.programming(SCOPE, "campaign", 1, (programme,))["suggestions"])
+
+    def test_current_research_register_withdrawal(self):
+        register = AdmissionRegister()
+        record = ResearchRecord("history", "fixture-r1", "Synthetic sponsorship", "public-root", "VJsTV",
+                                rights=RightsState.VERIFIED, access="PUBLIC")
+        register.collect(FakeDrive([[record]]))
+        self.assertTrue(register.admit("history", "fixture-r1", True))
+        admitted = public_research(register, SCOPE.tenant)
+        self.assertTrue(admitted(SCOPE, proof("history")))
+        self.assertFalse(admitted(SCOPE, proof("history", private=True)))
+        register.withdraw("history")
+        self.assertFalse(admitted(SCOPE, proof("history")))
 
     def test_versioned_synthetic_catalogue_replay(self):
         fixture = Path(__file__).with_name("fixtures") / "partnerships" / "prospects.v1.json"

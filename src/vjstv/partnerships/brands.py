@@ -74,6 +74,11 @@ def digest(body):
     return sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
 
 
+def _sha(value):
+    if not isinstance(value, str) or re.fullmatch(r"[a-f0-9]{64}", value) is None:
+        raise ContractError("a partnership artifact needs a SHA-256 digest")
+
+
 def citations(refs):
     return [{"evidence_id": key, "source_revision": revision}
             for key, revision in sorted({(ref.evidence_id, ref.source_revision) for ref in refs})]
@@ -239,10 +244,12 @@ class AgencyMandate:
     brand_id: str
     campaign_id: str
     campaign_revision: int
+    campaign_digest: str
     window: Window
     evidence: tuple[EvidenceRef, ...]
 
     def __post_init__(self):
+        _sha(self.campaign_digest)
         for value in (self.agency_id, self.brand_id, self.campaign_id):
             opaque_id(value, "agency mandate identifier")
         if (type(self.campaign_revision) is not int or not 1 <= self.campaign_revision < 10**6
@@ -412,9 +419,10 @@ class Catalogue:
                                     _tuple(row["evidence"], EvidenceRef.parse))
 
         def mandate(row):
-            _wire_object(row, {"agency_id", "brand_id", "campaign_id", "campaign_revision", "window", "evidence"})
+            _wire_object(row, {"agency_id", "brand_id", "campaign_id", "campaign_revision", "campaign_digest", "window", "evidence"})
             return AgencyMandate(row["agency_id"], row["brand_id"], row["campaign_id"], row["campaign_revision"],
-                                 Window.parse(row["window"]), _tuple(row["evidence"], EvidenceRef.parse))
+                                 row["campaign_digest"], Window.parse(row["window"]),
+                                 _tuple(row["evidence"], EvidenceRef.parse))
 
         return cls(raw["tenant"], _tuple(raw["companies"], company, limit=10_000),
                    _tuple(raw["brands"], brand, limit=10_000),
@@ -477,7 +485,10 @@ class Prospects:
     def _catalogue(self, scope, access):
         if not self.permitted(scope, access):
             raise PermissionError("partnership scope unavailable")
-        result = self.load(scope, access)
+        try:
+            result = self.load(scope, access)
+        except Exception:
+            raise PermissionError("partnership scope unavailable") from None
         if not isinstance(result, Catalogue) or result.tenant != scope.tenant:
             raise PermissionError("partnership scope unavailable")
         return result
@@ -512,7 +523,8 @@ class Prospects:
             return Intent.INBOUND
         mandate = mandates.get((requester.id, brand.id, campaign.id, campaign.revision))
         if (
-            requester.kind is OrganizationKind.AGENCY and mandate is not None and mandate.window.contains(now)
+            requester.kind is OrganizationKind.AGENCY and mandate is not None
+            and mandate.campaign_digest == campaign.fingerprint and mandate.window.contains(now)
             and mandate.window.covers(campaign.window) and self.current(scope, mandate.evidence)
             and _yes(self.verified_mandate, scope, mandate)
         ):
@@ -522,6 +534,8 @@ class Prospects:
     def campaign(self, scope, campaign_id, revision):
         """Return the exact current verified campaign in an authorized private view."""
         opaque_id(campaign_id, "campaign identifier")
+        if type(revision) is not int or not 1 <= revision < 10**6:
+            raise ContractError("invalid campaign revision")
         catalogue = self._catalogue(scope, Access.CAMPAIGN)
         latest = max((row for row in catalogue.campaigns if row.id == campaign_id),
                      key=lambda row: row.revision, default=None)
@@ -548,7 +562,12 @@ class Prospects:
             raise ContractError("invalid prospect valuation date")
         companies = {item.id: item for item in catalogue.companies}
         # Public prospect access alone must never expose an inbound request.
-        private = self._catalogue(scope, Access.CAMPAIGN) if self.permitted(scope, Access.CAMPAIGN) else None
+        private = None
+        if self.permitted(scope, Access.CAMPAIGN):
+            try:
+                private = self._catalogue(scope, Access.CAMPAIGN)
+            except PermissionError:
+                pass
         by_brand = defaultdict(list)
         for row in catalogue.observations:
             if day - timedelta(days=history_days) <= row.observed_on <= day:

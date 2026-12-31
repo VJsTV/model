@@ -230,7 +230,8 @@
         "campaign_id",
         "campaign_revision",
         "window",
-        "evidence"
+        "evidence",
+        "campaign_digest"
       ],
       "properties": {
         "agency_id": {
@@ -257,6 +258,10 @@
           },
           "maxItems": 64,
           "minItems": 1
+        },
+        "campaign_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
         }
       }
     },

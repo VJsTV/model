@@ -36,3 +36,19 @@ PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_brand_prospects.
 make check PYTHON=python3.12
 make demo PYTHON=python3.12
 ```
+
+## Pinned agency integration
+
+The research adapter checks public evidence against the current admission
+register. The agency adapter verifies the exact partnership context. The intake
+adapter checks reviewed location, timezone, dates and declared budget using the
+normalized brief and a separate origin verifier. The synthetic replay tests
+scope, budget and mandate withdrawal against the owning branches.
+
+```sh
+integration_dir=$(mktemp -d)
+git archive HEAD | tar -x -C "$integration_dir"
+git archive 5156073 src/vjstv/agency/policy.py | tar -x -C "$integration_dir"
+git archive 4de3545 src/vjstv/agency/briefs.py | tar -x -C "$integration_dir"
+(cd "$integration_dir" && PYTHONPATH=src:tests python3.12 -m evals.agency.brand_intake_replay)
+```
