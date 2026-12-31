@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/sponsor-inventory.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/catalogue"
+    },
+    {
+      "$ref": "#/$defs/receipt"
+    }
+  ],
+  "$defs": {
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starts_at",
+        "ends_at"
+      ],
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface",
+        "location",
+        "territory"
+      ],
+      "properties": {
+        "surface": {
+          "enum": [
+            "channel",
+            "platform"
+          ]
+        },
+        "location": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        }
+      }
+    },
+    "evidence": {
+      "$ref": "evidence-ref.schema.json",
+      "properties": {
+        "reviewed": {
+          "const": true
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "pool",
+        "window",
+        "max_units",
+        "max_ad_seconds",
+        "separation_seconds",
+        "blackouts",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "pool": {
+          "$ref": "#/$defs/pool"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "max_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "max_ad_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 31536000
+        },
+        "separation_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "blackouts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/window"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "pool_id",
+        "placement",
+        "edition",
+        "window",
+        "capacity",
+        "duration_seconds",
+        "disclosure",
+        "schedule_revision",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "pool_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "placement": {
+          "enum": [
+            "sponsored_block",
+            "opening",
+            "closing",
+            "premiere",
+            "festival_coverage",
+            "project_card",
+            "event_promotion",
+            "studio_promotion"
+          ]
+        },
+        "edition": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "disclosure": {
+          "enum": [
+            "sponsored",
+            "paid_partnership"
+          ]
+        },
+        "schedule_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "revision",
+        "units",
+        "creative_digest"
+      ],
+      "properties": {
+        "slot": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "creative_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "campaign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant",
+        "id",
+        "revision",
+        "digest",
+        "brand",
+        "category",
+        "exclusivity"
+      ],
+      "properties": {
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "brand": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "category": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "exclusivity": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        }
+      }
+    },
+    "catalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "generation",
+        "policies",
+        "slots"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/policy"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slot"
+          },
+          "minItems": 0,
+          "maxItems": 10000
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "bundle_id",
+        "version",
+        "state",
+        "hold_expires_at",
+        "generation",
+        "proposal_digest",
+        "reason",
+        "review_required",
+        "claims"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "bundle_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "state": {
+          "enum": [
+            "available",
+            "held",
+            "approved",
+            "displaced",
+            "expired",
+            "cancelled",
+            "delivered"
+          ]
+        },
+        "hold_expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "proposal_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "review_required": {
+          "type": "boolean"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      }
+    }
+  }
+}

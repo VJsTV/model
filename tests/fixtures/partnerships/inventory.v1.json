@@ -1,0 +1,171 @@
+{
+  "schema_version": "1",
+  "generation": 1,
+  "policies": [
+    {
+      "id": "break",
+      "pool": {
+        "surface": "channel",
+        "location": "channel-1",
+        "territory": "FR"
+      },
+      "window": {
+        "starts_at": "2027-02-08T00:00:00.000000+00:00",
+        "ends_at": "2027-02-08T00:10:00.000000+00:00"
+      },
+      "max_units": 3,
+      "max_ad_seconds": 60,
+      "separation_seconds": 0,
+      "blackouts": [],
+      "evidence": {
+        "evidence_id": "break-policy",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "site",
+      "pool": {
+        "surface": "platform",
+        "location": "home-page",
+        "territory": "FR"
+      },
+      "window": {
+        "starts_at": "2027-02-08T00:00:00.000000+00:00",
+        "ends_at": "2027-02-09T00:00:00.000000+00:00"
+      },
+      "max_units": 4,
+      "max_ad_seconds": 0,
+      "separation_seconds": 0,
+      "blackouts": [],
+      "evidence": {
+        "evidence_id": "site-policy",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    }
+  ],
+  "slots": [
+    {
+      "id": "opening",
+      "revision": 1,
+      "pool_id": "break",
+      "placement": "opening",
+      "edition": "edition-one",
+      "window": {
+        "starts_at": "2027-02-08T00:00:00.000000+00:00",
+        "ends_at": "2027-02-08T00:00:30.000000+00:00"
+      },
+      "capacity": 1,
+      "duration_seconds": 25,
+      "disclosure": "sponsored",
+      "schedule_revision": "schedule-r1",
+      "evidence": {
+        "evidence_id": "opening",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "closing",
+      "revision": 1,
+      "pool_id": "break",
+      "placement": "closing",
+      "edition": "edition-one",
+      "window": {
+        "starts_at": "2027-02-08T00:00:50.000000+00:00",
+        "ends_at": "2027-02-08T00:01:30.000000+00:00"
+      },
+      "capacity": 1,
+      "duration_seconds": 35,
+      "disclosure": "sponsored",
+      "schedule_revision": "schedule-r1",
+      "evidence": {
+        "evidence_id": "closing",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "special",
+      "revision": 1,
+      "pool_id": "break",
+      "placement": "festival_coverage",
+      "edition": "edition-one",
+      "window": {
+        "starts_at": "2027-02-08T00:01:30.000000+00:00",
+        "ends_at": "2027-02-08T00:02:15.000000+00:00"
+      },
+      "capacity": 1,
+      "duration_seconds": 40,
+      "disclosure": "sponsored",
+      "schedule_revision": "schedule-r1",
+      "evidence": {
+        "evidence_id": "special",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "project-card",
+      "revision": 1,
+      "pool_id": "site",
+      "placement": "project_card",
+      "edition": "edition-one",
+      "window": {
+        "starts_at": "2027-02-08T00:00:00.000000+00:00",
+        "ends_at": "2027-02-09T00:00:00.000000+00:00"
+      },
+      "capacity": 1,
+      "duration_seconds": 0,
+      "disclosure": "paid_partnership",
+      "schedule_revision": "site-r1",
+      "evidence": {
+        "evidence_id": "project-card",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    },
+    {
+      "id": "event-card",
+      "revision": 1,
+      "pool_id": "site",
+      "placement": "event_promotion",
+      "edition": "edition-one",
+      "window": {
+        "starts_at": "2027-02-08T00:00:00.000000+00:00",
+        "ends_at": "2027-02-09T00:00:00.000000+00:00"
+      },
+      "capacity": 2,
+      "duration_seconds": 0,
+      "disclosure": "paid_partnership",
+      "schedule_revision": "site-r1",
+      "evidence": {
+        "evidence_id": "event-card",
+        "source_revision": "fixture-r1",
+        "locator": "fixture/sponsorship",
+        "classification": "PRIVATE",
+        "reviewed": true,
+        "schema_version": "1"
+      }
+    }
+  ]
+}
