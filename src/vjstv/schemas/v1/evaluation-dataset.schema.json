@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/evaluation-dataset.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "freeze_owner",
+    "frozen_on",
+    "cutoff",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "freeze_owner": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "frozen_on": {
+      "type": "string",
+      "format": "date"
+    },
+    "cutoff": {
+      "type": "string",
+      "format": "date"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      },
+      "maxItems": 4096,
+      "minItems": 2
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "group_id",
+        "split",
+        "domain",
+        "observed_on",
+        "provenance",
+        "prompt",
+        "works",
+        "artists",
+        "editions",
+        "organizations",
+        "oracle"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "group_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "split": {
+          "enum": [
+            "holdout",
+            "development",
+            "training",
+            "retrieval"
+          ]
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "observed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "provenance": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "works": {
+          "$ref": "#/$defs/ids"
+        },
+        "artists": {
+          "$ref": "#/$defs/ids"
+        },
+        "editions": {
+          "$ref": "#/$defs/ids"
+        },
+        "organizations": {
+          "$ref": "#/$defs/ids"
+        },
+        "oracle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/oracle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "expected",
+        "abstention_reason",
+        "expected_evidence",
+        "required_evidence",
+        "alternative_evidence"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": [
+            "answer",
+            "abstain"
+          ]
+        },
+        "expected": {
+          "type": "string"
+        },
+        "abstention_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expected_evidence": {
+          "$ref": "#/$defs/ids"
+        },
+        "required_evidence": {
+          "$ref": "#/$defs/ids"
+        },
+        "alternative_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ids"
+          },
+          "maxItems": 16
+        },
+        "retrieval_allowlist": {
+          "$ref": "#/$defs/ids"
+        }
+      }
+    }
+  }
+}
