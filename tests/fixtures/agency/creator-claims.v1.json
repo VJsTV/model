@@ -1,0 +1,10 @@
+{
+  "schema_version": "1",
+  "tenant": "fixture-agency",
+  "project": "fixture-project",
+  "subjects": {"artist": "artist-model", "studio": "studio-model"},
+  "claimants": {"owner": "account-a", "competing": "account-b"},
+  "reviewers": ["reviewer-a", "reviewer-b"],
+  "proof_refs": ["evidence-a", "evidence-b", "evidence-c"],
+  "private_correction": {"before": "synthetic-previous-fee", "after": "synthetic-corrected-fee"}
+}
