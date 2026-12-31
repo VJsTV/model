@@ -1,5 +1,6 @@
 from dataclasses import replace
 from datetime import timedelta
+from decimal import Decimal
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ import unittest
 
 from evals.agency.opportunity_replay import FIXTURE, load, replay
 from vjstv.agency.opportunities import (
-    Category, MatchScope, NoticeState, Page, RecordedSource, Watchlist,
+    BudgetRange, Category, DiscoveryQuery, MatchScope, NoticeState, Page, RecordedSource, Watchlist,
 )
 from vjstv.contracts import ContractError
 
@@ -119,6 +120,59 @@ class OpportunityTests(unittest.TestCase):
         self.assertEqual(self.watch.matching(self.artist)["opportunities"], [])
         self.assertEqual(self.refresh(replace(self.brand, observed_at=self.now)), 0)
         self.assertEqual(self.inspect(self.brand).status, "active")
+
+    def test_discovery_uses_cited_venue_budget_and_artistic_facts(self):
+        body = self.brand.document.body.replace("Lyon, FR", "Montréal, CA").replace(
+            "geometric visual material", "Géométrie abstraite | Reactive visuals"
+        )
+        notice = self.revise(self.brand, 1, body=body)
+        self.refresh(notice)
+        self.verify(notice)
+        query = DiscoveryQuery(
+            frozenset({Category.BRAND, Category.FESTIVAL}), frozenset({"CA"}),
+            BudgetRange("EUR", Decimal(2200), Decimal(2500)),
+            frozenset({"Geometrie abstraite", "reactive visuals"}),
+        )
+        card, = self.watch.matching(self.artist, query=query)["opportunities"]
+        self.assertEqual(card["project_id"], notice.project_id)
+        self.assertEqual(set(card["discovery"]["facets"]), {"categories", "venue_countries", "budget", "artistic_terms"})
+        self.assertTrue(all(cite["source_revision"] == notice.document.evidence.source_revision
+                            for cites in card["discovery"]["facets"].values() for cite in cites))
+        for mismatch in (
+            replace(query, categories=frozenset({Category.PROJECTION})),
+            replace(query, venue_countries=frozenset({"FR"})),
+            replace(query, budget=BudgetRange("CAD", Decimal(2200), Decimal(2500))),
+            replace(query, budget=BudgetRange("EUR", Decimal("2200.01"), Decimal(2500))),
+            replace(query, artistic_terms=frozenset({"reactive visuals", "holographic projection"})),
+        ):
+            with self.subTest(mismatch=mismatch):
+                self.assertEqual(self.watch.matching(self.artist, query=mismatch)["opportunities"], [])
+        self.assertEqual(self.watch.matching(replace(self.artist, country="CA"), query=query)["opportunities"], [])
+        self.denied.add(notice.document.evidence.evidence_id)
+        self.assertEqual(self.watch.matching(self.artist, query=query)["opportunities"], [])
+
+    def test_discovery_signals_refresh_without_confusing_deadline(self):
+        for item in (self.festival, self.brand):
+            self.refresh(item)
+            self.verify(item)
+        query = DiscoveryQuery()
+        festival, brand = self.watch.matching(self.artist, query=query)["opportunities"]
+        self.assertEqual((festival["deadline_state"], festival["discovery"]["freshness_state"]),
+                         ("closing_soon", "current"))
+        self.assertEqual((brand["deadline_state"], brand["discovery"]["freshness_state"]), ("open", "current"))
+        self.now += timedelta(days=1)
+        brand, = self.watch.matching(self.artist, query=query)["opportunities"]
+        self.assertEqual((brand["deadline_state"], brand["discovery"]["freshness_state"]), ("open", "refresh_due"))
+        self.now += timedelta(days=2)
+        self.assertEqual(self.watch.matching(self.artist, query=query)["opportunities"], [])
+
+    def test_discovery_rejects_malformed_filters(self):
+        with self.assertRaises(ContractError):
+            DiscoveryQuery(categories=frozenset({"festival"}))
+        with self.assertRaises(ContractError):
+            DiscoveryQuery(venue_countries=frozenset({"France"}))
+        with self.assertRaises(ContractError):
+            BudgetRange("EUR", Decimal("NaN"), Decimal(2000))
 
     def test_eligibility_opt_in_project_and_source_authority_are_current(self):
         self.refresh(self.brand)

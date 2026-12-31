@@ -52,6 +52,16 @@ eligibility go to human review. Downstream matching owns feasibility
 checks such as artist availability, budget sufficiency and visual
 fit.
 
+Pass a `DiscoveryQuery` to search by industry category, venue country,
+advertised budget range and artistic terms. Multiple categories or countries are
+alternatives. All supplied artistic terms must appear in reviewed brief
+fields after case and accent normalization. Budget ranges include their
+endpoints and must overlap in the same currency. An overlap is a sourcing
+signal and still needs a reviewed quote and feasibility check. Venue country
+and applicant eligibility are evaluated independently. Results cite the
+facts behind each selected facet. `source_fresh_until` and `refresh_due`
+let a manager review the source separately from the submission deadline.
+
 Each active item carries its project revision, cited brief, published
 eligibility explanation, human review reference, confidence,
 deadline state and next review time. Near-deadline items are marked
@@ -80,10 +90,7 @@ exercises the owning policy from #115 and demonstrates that a manager's
 mandate revocation removes the opportunity.
 
 ```sh
-integration_dir=$(mktemp -d)
-git archive HEAD | tar -x -C "$integration_dir"
-git archive 5156073 src/vjstv/agency/policy.py | tar -x -C "$integration_dir"
-(cd "$integration_dir" && PYTHONPATH=src python3.12 -m evals.agency.opportunity_authority_replay)
+PYTHONPATH=src python3.12 -m evals.agency.opportunity_authority_replay
 ```
 
 [Source replay fixture](../../evals/agency/opportunity-sources.v1.json) · [Notice schema](../../src/vjstv/schemas/v1/agency-opportunity-notice.schema.json) · [Watchlist schema](../../src/vjstv/schemas/v1/agency-opportunity-watchlist.schema.json) · [Opportunity discovery issue #57](https://github.com/VJsTV/model/issues/57)

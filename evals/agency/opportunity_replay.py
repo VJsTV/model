@@ -38,7 +38,7 @@ def load(fixture):
     return now, tenant, tuple(register), feeds
 
 
-def replay(fixture):
+def replay(fixture, *, query=None):
     now, tenant, sources, feeds = load(fixture)
     watch = Watchlist(
         sources, admit=lambda source, ref: ref.reviewed, reviewer_allowed=lambda actor, scope, _: actor == "fixture-reviewer" and scope == tenant,
@@ -53,7 +53,7 @@ def replay(fixture):
             view = watch.inspect("fixture-reviewer", tenant, project)
             watch.approve("fixture-reviewer", tenant, project, view.revision, "fixture-review", now + timedelta(days=7))
         result = watch.matching(MatchScope(tenant, "fixture-manager", "fixture-artist", "FR", "individual",
-                                         frozenset({"mapping"})))
+                                         frozenset({"mapping"})), query=query)
         return {"schema_version": "1", "fixture": FIXTURE.name, "new_source_records": inserted,
                 "replayed_source_records": replayed, "distinct_projects": len(projects), "watchlist": result}
     finally:

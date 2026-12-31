@@ -110,6 +110,26 @@
               "open"
             ]
           },
+          "discovery": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source_fresh_until", "freshness_state", "facets"],
+            "properties": {
+              "source_fresh_until": {"type": "string", "format": "date-time"},
+              "freshness_state": {"enum": ["current", "refresh_due"]},
+              "facets": {
+                "type": "object",
+                "propertyNames": {"enum": ["categories", "venue_countries", "budget", "artistic_terms"]},
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "https://github.com/VJsTV/model/schemas/v1/agency-brief.schema.json#/$defs/citation"
+                  }
+                }
+              }
+            }
+          },
           "confidence": {
             "const": "reviewed_current_sources"
           },

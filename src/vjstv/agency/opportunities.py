@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from enum import StrEnum
 from hashlib import sha256
 import json
@@ -16,7 +17,7 @@ from typing import Protocol
 from ..contracts import ContractError, Decision, EvidenceRef, _wire_object, opaque_id, require_version
 from ..research_ingestion import _open_private_index
 from ..rights import require_instant
-from .briefs import BriefRevision, Document, Field, Priority, extract
+from .briefs import BriefRevision, Citation, Document, Field, Priority, _normalized, extract
 
 
 class SourceKind(StrEnum):
@@ -217,6 +218,85 @@ class MatchScope:
 
 
 @dataclass(frozen=True, slots=True)
+class BudgetRange:
+    currency: str
+    minimum: Decimal
+    maximum: Decimal
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.currency, str) or not re.fullmatch(r"[A-Z]{3}", self.currency)
+            or any(not isinstance(value, Decimal) or not value.is_finite()
+                   for value in (self.minimum, self.maximum))
+            or not 0 <= self.minimum <= self.maximum
+        ):
+            raise ContractError("invalid opportunity budget range")
+
+
+@dataclass(frozen=True, slots=True)
+class DiscoveryQuery:
+    categories: frozenset[Category] = frozenset()
+    venue_countries: frozenset[str] = frozenset()
+    budget: BudgetRange | None = None
+    artistic_terms: frozenset[str] = frozenset()
+
+    def __post_init__(self):
+        if (
+            not isinstance(self.categories, frozenset)
+            or any(not isinstance(value, Category) for value in self.categories)
+            or not isinstance(self.venue_countries, frozenset) or len(self.venue_countries) > 24
+            or any(not isinstance(code, str) or not re.fullmatch(r"[A-Z]{2}", code)
+                   for code in self.venue_countries)
+            or self.budget is not None and not isinstance(self.budget, BudgetRange)
+            or not isinstance(self.artistic_terms, frozenset) or len(self.artistic_terms) > 24
+            or any(not isinstance(term, str) or not 1 <= len(term.strip()) <= 160
+                   or any(ord(char) < 32 for char in term) for term in self.artistic_terms)
+        ):
+            raise ContractError("invalid opportunity discovery query")
+
+    def citations(self, candidate: Candidate) -> dict[str, tuple[Citation, ...]] | None:
+        """Return source pins for every selected facet, or no match."""
+        brief = candidate.brief
+        if brief is None:
+            return None
+        selected = {}
+        if self.categories:
+            if self.categories.isdisjoint(candidate.categories):
+                return None
+            selected["categories"] = brief.sources
+        if self.venue_countries:
+            venue = brief.get(Field.LOCATION)
+            if venue is None or venue.country not in self.venue_countries:
+                return None
+            selected["venue_countries"] = tuple(
+                ref for fact in brief.facts if fact.field is Field.LOCATION and fact.priority is Priority.REQUIRED
+                for ref in fact.citations
+            )
+        if self.budget:
+            budget = brief.get(Field.BUDGET)
+            if (
+                budget is None or budget.currency != self.budget.currency
+                or budget.maximum < self.budget.minimum or budget.minimum > self.budget.maximum
+            ):
+                return None
+            selected["budget"] = tuple(
+                ref for fact in brief.facts if fact.field is Field.BUDGET and fact.priority is Priority.REQUIRED
+                for ref in fact.citations
+            )
+        if self.artistic_terms:
+            remaining = {_normalized(term.strip()) for term in self.artistic_terms}
+            artistic = set()
+            for fact in brief.facts:
+                if fact.field is Field.ARTISTIC and remaining.intersection(map(_normalized, fact.value)):
+                    remaining.difference_update(map(_normalized, fact.value))
+                    artistic.update(fact.citations)
+            if remaining:
+                return None
+            selected["artistic_terms"] = tuple(sorted(artistic))
+        return selected
+
+
+@dataclass(frozen=True, slots=True)
 class Candidate:
     project_id: str
     revision: str | None
@@ -232,6 +312,7 @@ class Candidate:
     organizer_id: str | None = None
     edition_id: str | None = None
     brief_id: str | None = None
+    source_fresh_until: datetime | None = None
 
     def to_wire(self):
         return {
@@ -432,7 +513,7 @@ class Watchlist:
         exemplar = fresh[0]
         name = exemplar.title
         identity = {"organizer_id": exemplar.organizer_id, "edition_id": exemplar.edition_id,
-                    "brief_id": exemplar.brief_id}
+                    "brief_id": exemplar.brief_id, "source_fresh_until": renewal}
         if deadline is not None and deadline <= now:
             return Candidate(project, revision, "expired", name, categories, brief, deadline, None, newest, **identity)
         hard_questions = [item for item in brief.questions
@@ -485,10 +566,14 @@ class Watchlist:
             and skills is not None and (skills == ("none",) or set(skills) <= scope.verified_skills)
         )
 
-    def matching(self, scope: MatchScope, *, soon: timedelta = timedelta(days=2), limit: int = 20) -> dict:
+    def matching(
+        self, scope: MatchScope, *, query: DiscoveryQuery | None = None,
+        soon: timedelta = timedelta(days=2), limit: int = 20,
+    ) -> dict:
         if (
             not isinstance(scope, MatchScope) or not isinstance(soon, timedelta)
             or not timedelta(0) <= soon <= timedelta(days=30) or type(limit) is not int or not 1 <= limit <= 100
+            or query is not None and not isinstance(query, DiscoveryQuery)
         ):
             raise ContractError("invalid matching watchlist query")
         if not _allow(self._opted_in, scope):
@@ -502,7 +587,8 @@ class Watchlist:
             if not _allow(self._matching_allowed, scope, project):
                 continue
             candidate = self._candidate(scope.tenant_id, project, self._time())
-            if candidate and candidate.status == "active" and self._fits(scope, candidate.brief):
+            if (candidate and candidate.status == "active" and self._fits(scope, candidate.brief)
+                    and (query is None or query.citations(candidate) is not None)):
                 candidates.append(candidate)
         results = []
         for prior in sorted(candidates, key=lambda val: (val.deadline, val.project_id)):
@@ -535,8 +621,18 @@ class Watchlist:
             now = self._time()
             latest = self._candidate(scope.tenant_id, project, now)
             if latest is not None and latest.status == "active" and latest.revision == result["revision"]:
-                current.append({**result, **latest.to_wire(),
-                                "deadline_state": "closing_soon" if latest.deadline - now <= soon else "open"})
+                projection = {**result, **latest.to_wire(),
+                              "deadline_state": "closing_soon" if latest.deadline - now <= soon else "open"}
+                if query is not None:
+                    facets = query.citations(latest)
+                    if facets is None:
+                        continue
+                    projection["discovery"] = {
+                        "source_fresh_until": latest.source_fresh_until.isoformat(),
+                        "freshness_state": "refresh_due" if latest.source_fresh_until - now <= soon else "current",
+                        "facets": {name: [ref.to_wire() for ref in refs] for name, refs in facets.items()},
+                    }
+                current.append(projection)
         return {"schema_version": "1", "opportunities": current if _allow(self._opted_in, scope) else []}
 
 

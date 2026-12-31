@@ -3,12 +3,14 @@ from datetime import date
 from importlib.resources import files
 import json
 from pathlib import Path
+from runpy import run_path
 import unittest
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from contract_cases import cases
+from vjstv.agency.opportunities import DiscoveryQuery
 from vjstv.cli import demo
 from vjstv.identity import IdentityAccess, IdentityIndex
 from vjstv.identity.contracts import IdentitySnapshot
@@ -55,6 +57,18 @@ class SchemaTests(unittest.TestCase):
         view = ProductionIndex.parse(snapshot, production).view(identities, allows)
         profile = view.public_profile("artist-aurora-a")
         Draft202012Validator(schemas["creative-public-profile"], registry=registry).validate(profile.to_wire())
+
+        replay = run_path(str(Path(__file__).resolve().parents[1] / "evals/agency/opportunity_replay.py"))
+        notices = json.loads(replay["FIXTURE"].read_bytes())
+        _, _, _, feeds = replay["load"](notices)
+        for pages in feeds.values():
+            for page in pages:
+                for notice in page:
+                    Draft202012Validator(schemas["agency-opportunity-notice"], registry=registry).validate(
+                        notice.to_wire()
+                    )
+        watchlist = replay["replay"](notices, query=DiscoveryQuery(venue_countries=frozenset({"FR"})))["watchlist"]
+        Draft202012Validator(schemas["agency-opportunity-watchlist"], registry=registry).validate(watchlist)
 
 
 if __name__ == "__main__":
