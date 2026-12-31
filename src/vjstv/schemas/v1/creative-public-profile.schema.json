@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/creative-public-profile.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "entity_id",
+    "kind",
+    "display_name",
+    "aliases",
+    "facts",
+    "credits",
+    "affiliations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "entity_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "kind": {
+      "enum": [
+        "person",
+        "studio",
+        "collective",
+        "team"
+      ]
+    },
+    "display_name": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/name"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/name"
+      },
+      "maxItems": 50000
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/fact"
+      },
+      "maxItems": 50000
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/creditEdge"
+      },
+      "maxItems": 50000
+    },
+    "affiliations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/affiliationEdge"
+      },
+      "maxItems": 50000
+    }
+  },
+  "$defs": {
+    "creditEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "subject_id",
+        "source_subject_id",
+        "target_kind",
+        "target_id",
+        "role_id",
+        "evidence",
+        "confidence",
+        "production_partner_id"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "source_subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "target_kind": {
+          "enum": [
+            "work",
+            "performance",
+            "project"
+          ]
+        },
+        "target_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "role_id": {
+          "enum": [
+            "vj",
+            "visual_artist",
+            "creative_director",
+            "developer",
+            "projection_mapping_specialist",
+            "audiovisual_technician",
+            "filmmaker",
+            "production_crew",
+            "production_studio"
+          ]
+        },
+        "evidence": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "production_partner_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "affiliationEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "subject_id",
+        "counterpart_id",
+        "relation",
+        "position_id",
+        "period",
+        "evidence",
+        "confidence"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "subject_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "counterpart_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "relation": {
+          "enum": [
+            "member",
+            "collaborator"
+          ]
+        },
+        "position_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/period"
+        },
+        "evidence": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  }
+}
