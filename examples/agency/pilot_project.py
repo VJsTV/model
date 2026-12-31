@@ -5,9 +5,9 @@ from datetime import timedelta
 from test_talent_calendar import CalendarFixture
 from vjstv.agency.briefs import Document, Field as BriefField, extract
 from vjstv.agency.opportunities import MatchScope, Notice, NoticeState, RecordedSource, Source, SourceKind, Watchlist
-from vjstv.agency.calendar import Command, Intent as CalendarIntent, ResourceKind
+from vjstv.agency.calendar import Command, Intent as CalendarIntent, Resource, ResourceKind
 from vjstv.agency.matching import (
-    Artist, Authority, Basis, Feature, Gate, GateDecision, Matcher, PairReview, Pin, Project, Quote,
+    Artist, Authority, Basis, Feature, Gate, GateDecision, Matcher, PairReview, Pin, Project, Quantity, Quote,
     Role as MatchingRole, Scope as MatchingScope,
 )
 from vjstv.agency.policy import Action, AgencyPolicy, Field, Purpose, Role, Scope as AgencyScope
@@ -103,13 +103,12 @@ def run(raw, variant):
     for actor, role in (("manager", Role.MANAGER), ("client", Role.CLIENT), ("reviewer", Role.REVIEWER),
                         *((artist, Role.ARTIST) for artist in people)):
         policy.provision_member(scope.tenant, scope.project, actor, role)
-    scopes = {}
-    for artist in people:
+    alternate = Resource(ResourceKind.PERSON, "artist-c")
+    for artist in (*people, alternate.resource_id):
         policy.admit_verified_subject(scope.tenant, artist, artist)
         consent = AgencyScope(scope.tenant, scope.project, artist, Purpose.MATCHING,
                               frozenset({Field.BRIEF, Field.FEES, Field.FIT}),
                               fixture.now, fixture.now + timedelta(days=30))
-        scopes[artist] = consent
         policy.consent(artist, consent)
         policy.delegate(artist, "manager", consent)
         for actor, actions in (
@@ -159,11 +158,13 @@ def run(raw, variant):
     def review(sc, project, artist, role):
         checks = tuple(GateDecision(gate, Decision.ALLOW, (proof(gate.value),)) for gate in Gate)
         return PairReview(project.pin, artist.pin, role.seat_id, checks,
-                          Quote("EUR", 60_000, 4_000, 0, (proof("quote"),)), frozenset({artist.pin.record_id}))
+                          Quote("EUR", 65_000 if artist.pin.record_id == alternate.resource_id else 60_000,
+                                4_000, 0, (proof("quote"),)), frozenset({artist.pin.record_id}))
 
     try:
         lead = find_lead(fixture, policy, context, notice, people[0])
-        for resource in fixture.resources:
+        resources = (*fixture.resources, alternate)
+        for resource in resources:
             ledger.publish(fixture.calendar(resource))
         record("manager", Step.LEAD)
         phase_ids = {block.phase: block.phase.value for block in calendar_plan.blocks}
@@ -173,24 +174,29 @@ def run(raw, variant):
             for index, block in enumerate(calendar_plan.blocks)
         ))
         record("manager", Step.QUALIFY, plan=journal_plan)
+        technical = {"mapping": ("facade-projection", "shared-projector"),
+                     "electronics": ("synchronized-electronics", None)}
         project = Project(
             Pin(scope.tenant, scope.project, brief.revision, (brief_pin,)), "festival", "FR",
-            tuple(MatchingRole(f"seat-{role}", role, frozenset(), frozenset(), (proof(f"role-{role}"),))
+            tuple(MatchingRole(f"seat-{role}", role, frozenset({technical[role][0]}), frozenset(),
+                               (proof(f"role-{role}", brief.revision),),
+                               (Quantity(technical[role][1], 1),) if technical[role][1] else ())
                   for role in sorted({item.role for item in brief.get(BriefField.CREW)})),
-            (), None, brief.get(BriefField.BUDGET).currency, int(brief.get(BriefField.BUDGET).maximum * 100), 10_000,
+            (), None, brief.get(BriefField.BUDGET).currency, int(brief.get(BriefField.BUDGET).maximum * 100),
+            10_000, (Quantity("shared-projector", 1),),
         )
         candidates = tuple(
             Artist(Pin(scope.tenant, person, "fixture-artist", (proof(person),)), "synthetic",
-                   (Feature(role, Basis.VERIFIED, proof(f"verified-{role}")),), (), (), (), None)
-            for person, role in zip(people, ("mapping", "electronics"))
+                   (Feature(role, Basis.VERIFIED, proof(f"verified-role-{person}")),),
+                   (Feature(technical[role][0], Basis.VERIFIED, proof(f"verified-technique-{person}")),), (), (), None)
+            for person, role in (*zip(people, ("mapping", "electronics")), (alternate.resource_id, "electronics"))
         )
 
         def team_plan(sc, project, rows):
             selected = {person for row in rows for person in row.people}
-            return replace(calendar_plan, demands=tuple(
-                demand for demand in calendar_plan.demands
-                if demand.resource.kind is ResourceKind.EQUIPMENT or demand.resource.resource_id in selected
-            ))
+            return fixture.plan(resources=tuple(resource for resource in resources
+                                                if resource.kind is ResourceKind.EQUIPMENT
+                                                or resource.resource_id in selected))
 
         matching = TeamMatcher(Matcher(Authority(can_match, lambda _, ref: ref.reviewed, review)),
                                review_team=calendar_team_review(ledger, team_plan, lambda *_: (proof("schedule"),)))
@@ -222,8 +228,8 @@ def run(raw, variant):
         proposal = Proposal(
             scope, 1, brief.revision, selected, available, fixture.now.date(),
             tuple(DeliverableFee(milestone.id, label,
-                                 Fee("EUR", rates["client_minor_per_milestone"], rates["travel_minor"],
-                                     rates["crew_minor"], rates["usage_minor"], rates["production_minor"],
+                                 Fee("EUR", rates["client_minor_per_milestone"], rates["crew_minor"],
+                                     rates["travel_minor"], rates["usage_minor"], rates["contingency_minor"],
                                      (ArtistShare(milestone.owner, rates["creator_minor_per_milestone"], 1000),)))
                   for milestone, label in zip(journal_plan.milestones, labels)),
             (), proof("price-review"), proof("client-disclosure"),

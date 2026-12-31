@@ -31,6 +31,8 @@ def check(results, expected_path):
                 raise AssertionError("invalid delivery measures")
             if {item["disclosure"] for item in sponsor["offer"]["deliverables"]} != {"sponsored", "paid_partnership"}:
                 raise AssertionError("missing public disclosure")
+            if sum(team["complete"] for team in row["role_views"]["creative_team_matching"]["teams"]) < 2:
+                raise AssertionError("the shortlist lacks a feasible alternative")
             if len(client["accepted_deliverables"]) != 4 or client["project_id"] != row["project_id"]:
                 raise AssertionError("the client report does not match the accepted project")
             private = row["role_views"]["commercial_analyst"]

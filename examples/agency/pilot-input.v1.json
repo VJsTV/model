@@ -11,6 +11,6 @@
     "travel_minor": 5000,
     "crew_minor": 2000,
     "usage_minor": 1000,
-    "production_minor": 2000
+    "contingency_minor": 2000
   }
 }
