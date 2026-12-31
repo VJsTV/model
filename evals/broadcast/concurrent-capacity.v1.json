@@ -1,0 +1,172 @@
+{
+  "schema_version": "1",
+  "workload": "three-channel-30-day-window",
+  "feed_mbps": "6",
+  "plans": [
+    {
+      "id": "managed-shared-contribution",
+      "provider": "cloudflare-stream",
+      "primary": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "12",
+        "failure_domains": [
+          "site_a",
+          "managed_provider_a"
+        ],
+        "allowed": true
+      },
+      "standby": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "10",
+        "failure_domains": [
+          "site_a",
+          "independent_delivery"
+        ],
+        "allowed": true
+      },
+      "outage": {
+        "failure_domain": "site_a",
+        "outage_seconds": 1800,
+        "switch_seconds": 10
+      }
+    },
+    {
+      "id": "managed-independent-contribution",
+      "provider": "cloudflare-stream",
+      "primary": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "12",
+        "failure_domains": [
+          "site_a",
+          "managed_provider_a"
+        ],
+        "allowed": true
+      },
+      "standby": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "10",
+        "failure_domains": [
+          "site_c",
+          "independent_delivery"
+        ],
+        "allowed": true
+      },
+      "outage": {
+        "failure_domain": "site_a",
+        "outage_seconds": 1800,
+        "switch_seconds": 10
+      }
+    },
+    {
+      "id": "managed-standby-limited",
+      "provider": "cloudflare-stream",
+      "primary": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "12",
+        "failure_domains": [
+          "site_a",
+          "managed_provider_a"
+        ],
+        "allowed": true
+      },
+      "standby": {
+        "channels": 1,
+        "ingest_mbps": "8",
+        "delivery_mbps": "500",
+        "latency_p95_seconds": "10",
+        "failure_domains": [
+          "site_c",
+          "independent_delivery"
+        ],
+        "allowed": true
+      },
+      "outage": {
+        "failure_domain": "site_a",
+        "outage_seconds": 1800,
+        "switch_seconds": 10
+      }
+    },
+    {
+      "id": "isolated-origin",
+      "provider": "isolated-ffmpeg-cdn",
+      "primary": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "8",
+        "failure_domains": [
+          "site_b",
+          "owned_origin"
+        ],
+        "allowed": true
+      },
+      "standby": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "10",
+        "failure_domains": [
+          "site_c",
+          "independent_delivery"
+        ],
+        "allowed": true
+      },
+      "outage": {
+        "failure_domain": "owned_origin",
+        "outage_seconds": 1800,
+        "switch_seconds": 10
+      },
+      "self_hosted_quote": {
+        "host_hourly_usd": "0.36",
+        "delivery_gb_usd": "0.035",
+        "operator_monthly_usd": null
+      }
+    },
+    {
+      "id": "isolated-low-uplink",
+      "provider": "isolated-ffmpeg-cdn",
+      "primary": {
+        "channels": 3,
+        "ingest_mbps": "12",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "8",
+        "failure_domains": [
+          "site_b",
+          "owned_origin"
+        ],
+        "allowed": true
+      },
+      "standby": {
+        "channels": 3,
+        "ingest_mbps": "30",
+        "delivery_mbps": "1600",
+        "latency_p95_seconds": "10",
+        "failure_domains": [
+          "site_c",
+          "independent_delivery"
+        ],
+        "allowed": true
+      },
+      "outage": {
+        "failure_domain": "owned_origin",
+        "outage_seconds": 0,
+        "switch_seconds": 10
+      },
+      "self_hosted_quote": {
+        "host_hourly_usd": "0.36",
+        "delivery_gb_usd": "0.07",
+        "operator_monthly_usd": null
+      }
+    }
+  ]
+}
