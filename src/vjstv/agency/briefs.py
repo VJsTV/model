@@ -139,13 +139,15 @@ class Fact:
 @dataclass(frozen=True, slots=True)
 class Question:
     field: Field
+    priority: Priority
     code: str
     question: str
     citations: tuple[Citation, ...]
 
     def to_wire(self):
         return {
-            "field": self.field.value, "code": self.code, "question": self.question,
+            "field": self.field.value, "priority": self.priority.value, "code": self.code,
+            "question": self.question,
             "citations": [item.to_wire() for item in self.citations],
         }
 
@@ -375,7 +377,7 @@ def extract(project_id: str, documents: tuple[Document, ...]) -> BriefRevision:
             value, refs = next(iter(candidates.items()))
             facts[key] = Fact(name, priority, value, tuple(sorted(refs)))
             continue
-        questions[key] = Question(name, code, _QUESTIONS.get(name, f"Can you confirm {name.replace('_', ' ')}?"),
+        questions[key] = Question(name, priority, code, _QUESTIONS.get(name, f"Can you confirm {name.replace('_', ' ')}?"),
                                   citations or sources)
 
     zone = facts.get((Field.TIMEZONE, Priority.REQUIRED))
@@ -387,7 +389,7 @@ def extract(project_id: str, documents: tuple[Document, ...]) -> BriefRevision:
                 if fact and fact.value.astimezone(ZoneInfo(zone.value)).utcoffset() != fact.value.utcoffset():
                     del facts[key]
                     questions[key] = Question(
-                        name, "timezone_conflict", _QUESTIONS.get(name, f"What offset applies to {name.replace('_', ' ')}?"),
+                        name, priority, "timezone_conflict", _QUESTIONS.get(name, f"What offset applies to {name.replace('_', ' ')}?"),
                         tuple(sorted(set((*fact.citations, *zone.citations)))),
                     )
     milestones = [facts.get((name, Priority.REQUIRED)) for name in
@@ -399,7 +401,7 @@ def extract(project_id: str, documents: tuple[Document, ...]) -> BriefRevision:
                 key = row.field, row.priority
                 facts.pop(key, None)
                 questions[key] = Question(
-                    row.field, "schedule_conflict", "What is the correct order and timing of production milestones?",
+                    row.field, row.priority, "schedule_conflict", "What is the correct order and timing of production milestones?",
                     tuple(sorted(set((*left.citations, *right.citations)))),
                 )
     deadline_key = (Field.DEADLINE, Priority.REQUIRED)
@@ -408,7 +410,7 @@ def extract(project_id: str, documents: tuple[Document, ...]) -> BriefRevision:
     if deadline and dates and deadline.value.date() > dates.value.end:
         del facts[deadline_key]
         questions[deadline_key] = Question(
-            Field.DEADLINE, "deadline_after_project", _QUESTIONS[Field.DEADLINE],
+            Field.DEADLINE, Priority.REQUIRED, "deadline_after_project", _QUESTIONS[Field.DEADLINE],
             tuple(sorted(set((*deadline.citations, *dates.citations)))),
         )
     rows = tuple(facts[key] for key in sorted(facts))

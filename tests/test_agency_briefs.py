@@ -34,6 +34,12 @@ class AgencyBriefTests(unittest.TestCase):
         self.assertEqual([row.line for row in deadline.citations], [3, 4])
         self.assertEqual(result.questions, ())
 
+    def test_ambiguity_in_preferred_values_keeps_hard_requirements_distinct(self):
+        result = extract("separate", (document("Budget: EUR 5000\nPreferred budget: $7000"),))
+        self.assertEqual(str(result.get(Field.BUDGET).minimum), "5000")
+        question = next(row for row in result.questions if row.field is Field.BUDGET)
+        self.assertEqual((question.priority, question.code), (Priority.PREFERRED, "unresolved_value"))
+
     def test_conflicting_dates_and_ambiguous_currency_stay_unresolved(self):
         body = self.briefs["branded-installation"]
         result = extract("installation", (document(body), document("Dates: 2027-04-04..2027-04-08", "syndication")))

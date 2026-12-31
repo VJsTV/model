@@ -103,7 +103,8 @@
           "field",
           "code",
           "question",
-          "citations"
+          "citations",
+          "priority"
         ],
         "properties": {
           "field": {
@@ -154,6 +155,12 @@
               "$ref": "#/$defs/citation"
             },
             "minItems": 1
+          },
+          "priority": {
+            "enum": [
+              "required",
+              "preferred"
+            ]
           }
         }
       }
