@@ -641,11 +641,24 @@ class Inventory:
                        {slots[claim.slot].pool_id: policies[slots[claim.slot].pool_id] for claim in approvals},
                        approvals.copy(), problems.copy(), fits)
 
-    def preview(self, scope, campaign, claims):
+    def preview(self, scope, campaign, claims, *, own_bundle=None, proposal_digest=None):
         self._authorize(scope, Access.PREVIEW, campaign)
         claims = claim_set(claims)
         with self._transaction():
-            preview = self._preview(scope, campaign, claims, _utc(self.clock()))
+            now = _utc(self.clock())
+            exclude = None
+            if own_bundle is not None:
+                self._authorize(scope, Access.READ, campaign)
+                _ids(own_bundle)
+                _digest(proposal_digest)
+                row = self._row(scope, own_bundle)
+                request = json.loads(row["request"]) if row is not None else {}
+                if (request.get("campaign") != campaign.to_wire() or request.get("proposal_digest") != proposal_digest
+                        or request.get("claims") != [asdict(item) for item in claims]
+                        or self._state(row, now) not in {State.HELD, State.APPROVED}):
+                    raise InventoryDenied()
+                exclude = scope.tenant, own_bundle
+            preview = self._preview(scope, campaign, claims, now, exclude=exclude)
         self._authorize(scope, Access.PREVIEW, campaign)
         return preview
 
