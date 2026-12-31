@@ -75,12 +75,21 @@ class Chapter:
     status: str = "suggested"
 
 
+_SHAPES = {"unknown", "circles", "rectangles", "lines", "mixed"}
+_LAYOUTS = {"unknown", "centered", "repeated", "scattered"}
+
+
 @dataclass(frozen=True, slots=True)
 class VisionDraft:
     tag: str
     visible_text: str | None = None
+    shape: str | None = None
+    layout: str | None = None
 
     def __post_init__(self):
+        if (self.shape is not None and self.shape not in _SHAPES
+                or self.layout is not None and self.layout not in _LAYOUTS):
+            raise ContractError("visual description requires observable shape and layout vocabulary")
         if self.tag not in (
             "geometric_shapes",
             "visible_text",
@@ -92,6 +101,12 @@ class VisionDraft:
             if self.tag != "visible_text":
                 raise ContractError("OCR requires a visible-text tag")
             object.__setattr__(self, "visible_text", caption_text(self.visible_text))
+
+    @property
+    def description(self):
+        if self.shape in _SHAPES - {"unknown"} and self.layout in _LAYOUTS - {"unknown"}:
+            return f"{self.layout.capitalize()} {self.shape}."
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,15 +140,25 @@ def _png(frame):
 
 
 class BrokerVision:
-    def __init__(self, router: Router, pin: ModelPin):
-        if not isinstance(router, Router):
+    def __init__(self, router: Router, pin: ModelPin, *, descriptions=False):
+        if not isinstance(router, Router) or type(descriptions) is not bool:
             raise ContractError("vision adapter requires the local broker")
         self.router, self.pin = router, pin
+        self.descriptions = descriptions
 
     def describe(self, frame, source, cancelled):
         if not public_source(source):
             return None
         trace = canonical_digest((frame.digest, source.asset_sha256, frame.at_ms))
+        prompt = (
+            "Describe visible shapes or text only. Set tag to geometric_shapes, visible_text, "
+            "figure_like_shapes, or unclassified. Give literal visible_text or use the word none."
+        )
+        output_schema = {"tag": "string", "visible_text": "string"}
+        if self.descriptions:
+            prompt += (" Use shape: circles, rectangles, lines, mixed or unknown. "
+                       "Use layout: centered, repeated, scattered or unknown.")
+            output_schema.update(shape="string", layout="string")
         result = self.router.infer(
             {
                 "schema_version": "2",
@@ -143,14 +168,11 @@ class BrokerVision:
                 "model_digest": self.pin.broker_digest,
                 "purpose": source.rights.scope.purpose,
                 "capability": "vision",
-                "prompt": (
-                    "Describe visible shapes or text only. Set tag to geometric_shapes, visible_text, "
-                    "figure_like_shapes, or unclassified. Give literal visible_text or use the word none."
-                ),
+                "prompt": prompt,
                 "output_tokens": 128,
                 "timeout_ms": 10000,
                 "functions": {},
-                "output_schema": {"tag": "string", "visible_text": "string"},
+                "output_schema": output_schema,
                 "media": {"mime": "image/png", "data": b64encode(_png(frame)).decode("ascii")},
             },
             cancelled=cancelled,
@@ -159,6 +181,8 @@ class BrokerVision:
             return None
         data = result["output"]["output"]
         text = data["visible_text"] if data["tag"] == "visible_text" else None
+        if self.descriptions:
+            return VisionDraft(data["tag"], text, data["shape"], data["layout"])
         return VisionDraft(data["tag"], text)
 
 

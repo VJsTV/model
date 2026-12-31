@@ -46,3 +46,31 @@ performance recordings are pending. Parakeet and CLAP also need dedicated
 transducer and audio event adapters. The fixture run performs no model acquisition.
 
 [Scene report schema](../../src/vjstv/schemas/v1/timed-scenes-report.schema.json) · [Issue #29](https://github.com/VJsTV/model/issues/29) · [Model portfolio issue #13](https://github.com/VJsTV/model/issues/13)
+
+## Measured composition and sample motion
+
+The optional visual feature report keeps 64 RGB bins, edge density per
+quadrant, two luminance symmetry measures and an observable pattern class.
+Sparse optical flow finds unambiguous 4-by-4 block matches within two sample
+pixels and reports support alongside median displacement. It excludes
+sampled cuts, flashes and gaps. Flat or ambiguous matches yield no flow.
+Coordinates refer to the downsampled frame. They do not measure camera or
+object motion in physical units.
+
+Confined extraction preserves the admitted aspect ratio at up to 32 pixels
+per side. It uses the approved SDR profile and checks source bytes again before
+releasing samples. Untimed or offset streams enter review for clock mapping.
+An optional broker description uses a fixed shape and layout vocabulary
+alongside draft OCR. Artist identity, software, projection method and genre
+require separate evidence.
+
+```sh
+PYTHONPATH=src:tests python3.12 -m evals.av_analysis.features --samples 3 --isolated-fixture
+```
+
+This runs seven known visual structures and translates two sample textures by
+known pixel offsets. The scenario names describe the synthetic test setup.
+Throughput and supervisor RSS describe the local harness. The isolated run
+additionally measures FFmpeg, probe, and analysis wall time on a generated
+clip. Neural model quality and native decoder RSS are outside these results.
+[Feature report schema](../../src/vjstv/schemas/v1/timed-visual-features.schema.json)

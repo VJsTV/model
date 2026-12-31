@@ -1,0 +1,12 @@
+{
+  "schema_version": "1",
+  "cases": [
+    {"id": "translated-tiles", "context": "animation", "stimulus": "texture", "dx": 1, "dy": 0, "pattern": "mixed_structure"},
+    {"id": "bands-and-flash", "context": "live VJing", "stimulus": "flash_bands", "pattern": "repeated_bands"},
+    {"id": "tiled-rule", "context": "generative art", "stimulus": "grid", "pattern": "repeated_grid"},
+    {"id": "mapped-columns", "context": "projection mapping", "stimulus": "vertical_split", "pattern": "vertical_edges"},
+    {"id": "architectural-lines", "context": "architectural visuals", "stimulus": "horizontal_split", "pattern": "horizontal_edges"},
+    {"id": "responsive-texture", "context": "interactive art", "stimulus": "texture", "dx": 0, "dy": 1, "pattern": "mixed_structure"},
+    {"id": "even-field", "context": "immersive performance", "stimulus": "field", "pattern": "low_luminance_contrast"}
+  ]
+}

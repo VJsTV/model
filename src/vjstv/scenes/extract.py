@@ -2,21 +2,20 @@
 
 from __future__ import annotations
 
+from fractions import Fraction
 from tempfile import TemporaryFile
 
 from ..audio import PCM
 from ..contracts import ContractError
 from ..media_assets import Integrity
-from ..processing import Container, Processor, _input_options, inspect_bytes
+from ..processing import Container, Processor, _admitted_streams, _input_options, inspect_bytes
 from ..processing.worker import ProcessingError
 from ..rights import RightsAction
 from ..timed_media import Access, Source
 from . import Frame, batch_digest
 
 _STEP_MS = 200
-_WIDTH = 32
-_HEIGHT = 18
-_FRAME_SIZE = _WIDTH * _HEIGHT * 3
+_MAX_SAMPLE_EDGE = 32
 
 
 def extract(
@@ -59,13 +58,14 @@ def extract(
 
     access.require(source, expected.sha256, RightsAction.EDIT)
     observed = processor.probe(stream, expected, container, stop)
-    if (
-        observed.duration_ms is None
-        or end > observed.duration_ms
-        or len(observed.video) != 1
-        or len(observed.audio) > 1
+    video_stream = _admitted_streams(observed, limits)
+    if end > observed.duration_ms or any(
+        item.start_ms != 0 for item in (video_stream, *observed.audio)
     ):
         raise ProcessingError("extraction_window_unavailable")
+    scale = min(Fraction(1), Fraction(_MAX_SAMPLE_EDGE, max(video_stream.width, video_stream.height)))
+    width, height = (max(2, round(value * scale)) for value in (video_stream.width, video_stream.height))
+    frame_bytes = width * height * 3
     start_seconds, end_seconds = begin / 1000, end / 1000
     inargs = (
         "ffmpeg",
@@ -85,7 +85,7 @@ def extract(
     count = (source.duration_ms + _STEP_MS - 1) // _STEP_MS
     vf = (
         f"trim=start={start_seconds:.3f}:end={end_seconds:.3f},setpts=PTS-STARTPTS,"
-        f"fps=5:start_time=0,scale={_WIDTH}:{_HEIGHT}:flags=area,format=rgb24"
+        f"fps=5:start_time=0,scale={width}:{height}:flags=area:in_color_matrix=bt709,format=rgb24"
     )
     with TemporaryFile(dir=scratch_directory) as video:
         processor.worker._run(
@@ -111,13 +111,13 @@ def extract(
             video,
             stop,
         )
-        measured = inspect_bytes(video, count * _FRAME_SIZE, stop)
-        if measured.bytes % _FRAME_SIZE:
+        measured = inspect_bytes(video, count * frame_bytes, stop)
+        if measured.bytes % frame_bytes:
             raise ProcessingError("incomplete_rgb_extraction")
         raw = video.read(measured.bytes)
     frames = tuple(
-        Frame(index * _STEP_MS, _WIDTH, _HEIGHT, raw[pos : pos + _FRAME_SIZE])
-        for index, pos in enumerate(range(0, len(raw), _FRAME_SIZE))
+        Frame(index * _STEP_MS, width, height, raw[pos : pos + frame_bytes])
+        for index, pos in enumerate(range(0, len(raw), frame_bytes))
     )
     audio = None
     if observed.audio:
@@ -155,6 +155,8 @@ def extract(
                 raise ProcessingError("audio_clock_mismatch")
             audio = PCM(pcm.read(measured.bytes))
     access.require(source, expected.sha256, RightsAction.EDIT)
+    if inspect_bytes(stream, expected.bytes, stop) != expected:
+        raise ProcessingError("input_integrity_mismatch")
     access.require(source, batch_digest(frames))
     if audio is not None:
         access.require(source, audio.digest)

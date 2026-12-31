@@ -137,6 +137,12 @@
                   "unclassified"
                 ]
               },
+              "shape": {
+                "enum": [null, "unknown", "circles", "rectangles", "lines", "mixed"]
+              },
+              "layout": {
+                "enum": [null, "unknown", "centered", "repeated", "scattered"]
+              },
               "visible_text": {
                 "anyOf": [
                   {
