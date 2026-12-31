@@ -32,6 +32,10 @@ class SchemaTests(unittest.TestCase):
                 validator = Draft202012Validator(schemas[kind], registry=registry)
                 self.assertEqual(validator.is_valid(body), accepted)
 
+        media_fixture = Path(__file__).parent / "fixtures/offline-media/analysis-artifacts.v1.json"
+        for name, result in json.loads(media_fixture.read_bytes()).items():
+            Draft202012Validator(schemas[name], registry=registry).validate(result)
+
         fixture = files("vjstv").joinpath("fixtures", "synthetic_status.json")
         evidence = json.loads(fixture.read_text(encoding="utf-8"))["evidence"]
         Draft202012Validator(schemas["evidence-ref"], registry=registry).validate(evidence)
