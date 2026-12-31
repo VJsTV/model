@@ -1,0 +1,162 @@
+{
+  "schema_version": "1",
+  "source_date": "2026-12-31",
+  "video_rates_usd": {
+    "youtube-live": {
+      "source_per_thousand": null,
+      "delivery_per_thousand": null,
+      "monthly_storage_per_thousand": null
+    },
+    "cloudflare-stream": {
+      "source_per_thousand": "0",
+      "delivery_per_thousand": "1",
+      "monthly_storage_per_thousand": "5"
+    },
+    "mux-video": {
+      "source_per_thousand": null,
+      "delivery_per_thousand": null,
+      "monthly_storage_per_thousand": null
+    },
+    "aws-elemental": {
+      "source_per_thousand": null,
+      "delivery_per_thousand": null,
+      "monthly_storage_per_thousand": null
+    },
+    "isolated-ffmpeg-cdn": {
+      "source_per_thousand": null,
+      "delivery_per_thousand": null,
+      "monthly_storage_per_thousand": null
+    }
+  },
+  "unpriced_cost_dimensions": [
+    "staffing",
+    "support",
+    "redundant standby capacity",
+    "relay and contribution network",
+    "independent archive",
+    "tax and account terms",
+    "migration and exit egress",
+    "minimum commitments and existing storage"
+  ],
+  "fallback": "isolated-ffmpeg-cdn",
+  "workloads": {
+    "two-hour-event": {
+      "channels": 1,
+      "source_minutes_per_channel": 120,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 120,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": true
+    },
+    "two-hour-event-high-audience": {
+      "channels": 1,
+      "source_minutes_per_channel": 120,
+      "viewers_per_channel": 1000,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 120,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": true
+    },
+    "two-hour-event-no-recording": {
+      "channels": 1,
+      "source_minutes_per_channel": 120,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 0,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": false
+    },
+    "two-hour-event-expired-replay-grant": {
+      "channels": 1,
+      "source_minutes_per_channel": 120,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 120,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 3000,
+      "replay_authorized": false
+    },
+    "two-hour-event-failed-primary": {
+      "channels": 1,
+      "source_minutes_per_channel": 120,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 120,
+      "fallback_source_minutes": 30,
+      "fallback_retained_minutes": 30,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": true
+    },
+    "two-hour-event-low-bandwidth": {
+      "channels": 1,
+      "source_minutes_per_channel": 120,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "1.2",
+      "primary_retained_minutes": 120,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": true
+    },
+    "three-channel-30-day-window": {
+      "channels": 3,
+      "source_minutes_per_channel": 43200,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 30240,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": true
+    },
+    "three-channel-full-30-day-retention": {
+      "channels": 3,
+      "source_minutes_per_channel": 43200,
+      "viewers_per_channel": 100,
+      "delivered_mbps": "4",
+      "primary_retained_minutes": 129600,
+      "fallback_source_minutes": 0,
+      "fallback_retained_minutes": 0,
+      "requested_replay_viewer_minutes": 0,
+      "replay_authorized": true
+    }
+  },
+  "synthetic_route_review": {
+    "baseline": {
+      "availability": "0.97",
+      "coverage": "0.99",
+      "startup_p95_seconds": "4",
+      "latency_p95_seconds": "12",
+      "recovery_p95_seconds": "8",
+      "operator_minutes": "30"
+    },
+    "candidate": {
+      "availability": "0.98",
+      "coverage": "0.99",
+      "startup_p95_seconds": "3",
+      "latency_p95_seconds": "7",
+      "recovery_p95_seconds": "6",
+      "operator_minutes": "25"
+    },
+    "gate": {
+      "authorized": true,
+      "paired_on_target_routes": false,
+      "fallback_verified": false,
+      "full_cost_reviewed": false,
+      "owner_approved": false,
+      "minimum_coverage": "0.95",
+      "minimum_latency_gain_seconds": "2"
+    }
+  },
+  "rate_evidence": {
+    "cloudflare-stream": "https://github.com/cloudflare/cloudflare-docs/blob/a4608d876c804d303c9addf85f91ea62153e679d/src/content/docs/stream/pricing.mdx"
+  }
+}
