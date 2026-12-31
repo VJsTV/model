@@ -91,6 +91,12 @@ class BroadcastTests(unittest.TestCase):
                 (self.slot(asset_id=fixture["new_asset"]), self.slot("ch2")),
             )
         )
+        # Reproduce the original arrival order before the scheduler proposes r2.
+        self.assertIsNone(sim.pending_operation("ch1"))
+        self.assertEqual(sim.acknowledge(original, original.completed_at), fixture["expected_old_ack"])
+        self.assertFalse(sim.observe(self.report(original), original.completed_at + timedelta(seconds=1)))
+        self.assertIsNone(sim.channels["ch1"].applied_revision)
+        self.assertIsNone(sim.channels["ch2"].applied_revision)
         self.assertEqual(sim.tick("ch1", now + timedelta(seconds=1)), "PROPOSE_APPLY")
         current = self.receipt(sim, now=now + timedelta(seconds=2))
         self.assertEqual(
@@ -181,3 +187,17 @@ class BroadcastTests(unittest.TestCase):
         self.assertEqual(sim.channels["ch1"].attempts, 1)
         self.assertEqual(sim.channels["ch2"].attempts, 0)
         self.assertEqual(sim.tick("ch2", self.now), "PROPOSE_APPLY")
+
+
+    def test_withdrawn_apply_evidence_cannot_back_cached_live_status(self):
+        sim = self.simulator()
+        sim.tick("ch1", self.now)
+        receipt = self.receipt(sim)
+        sim.acknowledge(receipt, self.now)
+        sample = self.report(receipt)
+        self.assertTrue(sim.observe(sample, sample.observed_at))
+        withdrawn = {receipt}
+        sim._receipt_allowed = lambda current: current not in withdrawn
+        self.assertEqual(sim.status("ch1", sample.observed_at), Observation.UNKNOWN)
+        newer = self.report(receipt, start=sample.observed_at, before=2, after=3)
+        self.assertFalse(sim.observe(newer, newer.observed_at))

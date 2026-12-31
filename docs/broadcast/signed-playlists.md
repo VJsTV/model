@@ -27,3 +27,8 @@ observations use the separate revision-bound scheduler contracts. The tests
 use synthetic grants and verification callbacks.
 
 [Playlist schema](../../src/vjstv/schemas/v1/broadcast-playlist.schema.json) · [Control-plane issue #33](https://github.com/VJsTV/model/issues/33)
+
+An exact retry after an interrupted response returns the existing desired
+revision when the manifest and playlist both match the current head. Signature,
+current approval and remaining programme rights still apply. A conflicting
+manifest or stale revision cannot overwrite the channel.

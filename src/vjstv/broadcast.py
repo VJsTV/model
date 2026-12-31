@@ -410,6 +410,7 @@ class Scheduler:
             or not self._matches(report.operation, self._slot(name, now))
             or not state.applied.completed_at <= report.started_at < report.observed_at <= now
             or now - report.started_at > self._freshness
+            or not _approved(self._receipt_allowed, state.applied)
             or state.last_clock is not None
             and now < state.last_clock
             or state.playback is not None
@@ -433,6 +434,8 @@ class Scheduler:
             return Observation.UNKNOWN
         if state.applied is None or not self._matches(state.applied.operation, slot):
             return Observation.DEGRADED if state.applied or state.attempts else Observation.STARTING
+        if not _approved(self._receipt_allowed, state.applied):
+            return Observation.UNKNOWN
         report = state.playback
         if report is None:
             return Observation.STARTING

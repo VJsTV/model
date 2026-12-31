@@ -207,3 +207,16 @@ class PlaylistTests(PlaylistFixture):
             self.stage(newer, expected=1)
         self.assertEqual(self.book.head("ch1"), accepted)
         self.assertEqual(self.stage(self.playlists["ch2"]).playlist.channel, "ch2")
+
+    def test_atomic_retry_requires_identical_current_release_and_rechecks_rights(self):
+        playlist = self.playlists["ch1"]
+        accepted = self.stage(playlist)
+        self.assertEqual(self.stage(playlist), accepted)
+        foreign_manifest = replace(self.manifest(playlist), image_digest="b" * 64)
+        with self.assertRaisesRegex(ContractError, "compare-and-swap"):
+            self.stage(playlist, manifest=foreign_manifest)
+        self.revoke("ch1", "event", NOW)
+        with self.assertRaises(PermissionError):
+            self.stage(playlist)
+        self.assertEqual(self.book.head("ch1"), accepted)
+        self.assertIsNone(self.book.head("ch2"))

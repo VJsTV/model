@@ -377,9 +377,10 @@ class PlaylistBook:
             self.db.execute("BEGIN IMMEDIATE")
             current = self.head(playlist.channel)
             revision = current.playlist.revision if current is not None else 0
-            if revision != expected_revision:
+            replay = current == accepted
+            if not replay and revision != expected_revision:
                 raise ContractError("playlist compare-and-swap failed")
-            if manifest.rollback_from_revision is not None:
+            if not replay and manifest.rollback_from_revision is not None:
                 if (
                     manifest.rollback_from_revision != revision
                     or self.db.execute(
@@ -399,6 +400,8 @@ class PlaylistBook:
                 raise PermissionError(
                     "programme has no current rights covering its remaining window"
                 )
+            if replay:
+                return current
             self.db.execute(
                 "INSERT INTO broadcast_playlists VALUES (?,?,?,?,?)",
                 (
