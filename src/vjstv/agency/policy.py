@@ -617,6 +617,32 @@ class AgencyPolicy:
             raise AgencyDenied()
         return RecordRef(context, record_id, revision), values
 
+    def search(self, principal: str, context: AgencyContext, *, limit: int = 25) -> tuple[str, ...]:
+        """List opaque candidates inside one authorized project and creator scope."""
+        _ids(principal)
+        if not isinstance(context, AgencyContext) or type(limit) is not int or not 1 <= limit <= 100:
+            raise ContractError("invalid private candidate search")
+        with self._transaction() as db:
+            revision = self._authorize(db, principal, context, Action.SHORTLIST, _instant(self._clock()))
+            matches = ()
+            if revision is not None:
+                fields = sorted(context.field_scope)
+                placeholders = ", ".join("?" for _ in fields)
+                rows = db.execute(
+                    "SELECT record FROM agency_record WHERE tenant=? AND project=? AND subject=? "
+                    f"AND field IN ({placeholders}) GROUP BY record HAVING COUNT(*)=? "
+                    "ORDER BY record LIMIT ?",
+                    (context.tenant_id, context.project_id, context.subject_id, *fields, len(fields), limit),
+                )
+                matches = tuple(row["record"] for row in rows)
+            allowed = revision is not None and self._authorize(
+                db, principal, context, Action.SHORTLIST, _instant(self._clock()),
+            ) == revision
+            self._audit(db, principal, context, Action.SHORTLIST, allowed)
+        if not allowed:
+            raise AgencyDenied()
+        return matches
+
     def read(self, principal: str, context: AgencyContext, record_id: str) -> dict[Field, str]:
         return self._access(principal, context, record_id, Action.READ)[1]
 

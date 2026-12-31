@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
 import json
 from uuid import uuid4
 
 from .policy import Action, AgencyContext, AgencyDenied, AgencyPolicy, Field, _ids, _instant
-from ..contracts import ContractError
+from ..contracts import ContractError, require_version
 
 
 _PROPOSABLE = {Action.READ, Action.SHORTLIST, Action.DRAFT, Action.REVIEW, Action.EXPORT}
@@ -35,6 +36,17 @@ class ProposalRequest:
             "action": self.action.value,
             "record_id": self.record_id,
         }
+
+
+    @classmethod
+    def parse(cls, raw: Mapping) -> ProposalRequest:
+        if not isinstance(raw, Mapping) or raw.keys() != {"schema_version", "context", "action", "record_id"}:
+            raise ContractError("invalid agency proposal fields")
+        require_version(raw["schema_version"])
+        try:
+            return cls(AgencyContext.parse(raw["context"]), Action(raw["action"]), raw["record_id"])
+        except (ValueError, TypeError):
+            raise ContractError("invalid agency proposal") from None
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,11 +130,11 @@ class ProposalQueue:
         ).fetchone()
         if row is None:
             raise AgencyDenied()
-        request = json.loads(row["request"])
-        author = AgencyContext.parse(request["context"])
+        request = ProposalRequest.parse(json.loads(row["request"]))
+        author = request.context
         if (
             not author.field_scope <= context.field_scope
-            or self._policy._authorize(db, author.actor_id, author, Action(request["action"]), now)
+            or self._policy._authorize(db, author.actor_id, author, request.action, now)
             != row["project_revision"]
         ):
             raise AgencyDenied()
@@ -139,10 +151,9 @@ class ProposalQueue:
                 db, principal, context, proposal_id, Action.REVIEW, _instant(self._policy._clock()),
             )
             self._policy._audit(db, principal, context, Action.REVIEW, True)
-            raw = json.loads(row["request"])
+            request = ProposalRequest.parse(json.loads(row["request"]))
             receipt = ProposalReceipt(proposal_id, row["project_revision"], row["digest"], row["approval"])
-            fields = AgencyContext.parse(raw["context"]).field_scope
-            return ReviewItem(receipt, Action(raw["action"]), raw["record_id"], fields)
+            return ReviewItem(receipt, request.action, request.record_id, request.context.field_scope)
 
     def approve(
         self, principal: str, context: AgencyContext, proposal_id: str, expected_digest: str,

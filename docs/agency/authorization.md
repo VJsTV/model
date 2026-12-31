@@ -25,7 +25,9 @@ Git and configure an owner-only directory. [Issue #55](https://github.com/VJsTV/
   Contacts require the verified owner and a privacy context. Owner export has
   a distinct grant and action. Clients can see their scoped brief and safe
   projection fields. All grants are exact and compose by intersection.
-- Authorize before querying a private record. The SQL query repeats tenant,
+- Use `AgencyPolicy.search` for exact-scope candidate discovery. It returns
+  only opaque record IDs after a second authorization check. Authorize before
+  querying a private record. The SQL query repeats tenant,
   project, creator, record and the allowed field projection. The service
   rechecks before release. Missing, guessed or out-of-scope resources return
   the same public denial. The audit table contains opaque context coordinates
