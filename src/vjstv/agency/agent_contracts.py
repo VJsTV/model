@@ -150,6 +150,19 @@ class Next(StrEnum):
     REVIEW = "review_draft"
 
 
+@dataclass(frozen=True, slots=True)
+class ModelReceipt:
+    action: Next
+    manifest_digest: str
+
+    def __post_init__(self):
+        if not isinstance(self.action, Next) or not isinstance(self.manifest_digest, str) or not self.manifest_digest.startswith(
+            "sha256:"
+        ):
+            raise ContractError("invalid admitted local model receipt")
+        require_digest(self.manifest_digest.removeprefix("sha256:"))
+
+
 class Mode(StrEnum):
     RULES = "reviewed_rules"
     MODEL = "local_model"

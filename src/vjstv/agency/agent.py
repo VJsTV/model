@@ -11,7 +11,7 @@ from time import monotonic
 from ..contracts import ContractError
 from ..research_ingestion import _open_private_index
 from .agent_contracts import (
-    Access, Approval, Artifact, Budget, Call, Finding, Intent, Mode, Next, PLAN_VERSION, PLANS, Request, ReviewChoice,
+    Access, Approval, Artifact, Budget, Call, Finding, Intent, Mode, ModelReceipt, PLAN_VERSION, PLANS, Request, ReviewChoice,
     Scope, State, classify, digest, identifier, instant, permit, stable, timestamp,
 )
 
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS agent_run (
   request_digest TEXT NOT NULL, budget TEXT NOT NULL, deadline TEXT NOT NULL,
   status TEXT NOT NULL, reason TEXT, step INTEGER NOT NULL DEFAULT 0, calls INTEGER NOT NULL DEFAULT 0,
   tokens INTEGER NOT NULL DEFAULT 0, serial INTEGER NOT NULL DEFAULT 0, lease_until TEXT,
-  findings TEXT NOT NULL DEFAULT '[]', next_action TEXT, proposal TEXT, receipt TEXT,
+  findings TEXT NOT NULL DEFAULT '[]', next_action TEXT, model_digest TEXT, proposal TEXT, receipt TEXT,
   PRIMARY KEY (tenant, task), UNIQUE (tenant, trace)
 );
 CREATE TABLE IF NOT EXISTS agent_approval (
@@ -109,7 +109,7 @@ class Agent:
     def _change(self, scope, task, **fields):
         names = {
             "status", "reason", "step", "calls", "tokens", "serial", "lease_until",
-            "findings", "next_action", "proposal", "receipt",
+            "findings", "next_action", "model_digest", "proposal", "receipt",
         }
         if not fields or not fields.keys() <= names:
             raise ContractError("invalid workflow transition")
@@ -217,6 +217,7 @@ class Agent:
             "reason": "review_evidence_and_scope", "correction_path": "return_and_submit_revised_request",
             "next_action": row["next_action"] or PLANS[intent].next_actions[0].value,
             "findings": [item.to_wire() for item in findings], "plan_version": PLAN_VERSION,
+            "model_digest": row["model_digest"],
         }
 
     def advance(self, actor, scope: Scope, task, *, retry=False):
@@ -229,7 +230,7 @@ class Agent:
         local_deadline = monotonic() + max(0, (deadline - instant(self.clock())).total_seconds())
         operation_id = digest({"scope": asdict(scope), "task": task, "request": row["request_digest"],
                                "step": row["step"], "plan": PLAN_VERSION})
-        next_action, draft, added = None, None, ()
+        model_receipt, draft, added = None, None, ()
         stop = None
 
         def cancelled():
@@ -259,8 +260,8 @@ class Agent:
                     stop = State.PAUSED, "model_unavailable"
                 else:
                     allowed = PLANS[intent].next_actions
-                    next_action = self.model(operation_id, intent, allowed, reserved_tokens, deadline, cancelled)
-                    if not isinstance(next_action, Next) or next_action not in allowed:
+                    model_receipt = self.model(operation_id, intent, allowed, reserved_tokens, deadline, cancelled)
+                    if not isinstance(model_receipt, ModelReceipt) or model_receipt.action not in allowed:
                         stop = State.STOPPED, "invalid_model_output"
             elif existing:
                 draft = self._draft(actor, scope, row, intent, existing)
@@ -302,7 +303,8 @@ class Agent:
             else:
                 facts = tuple(dict.fromkeys((*existing, *added)))
                 self._change(scope, task, status=State.READY, reason=None, lease_until=None, step=row["step"] + 1,
-                             next_action=next_action.value if next_action is not None else row["next_action"],
+                             next_action=model_receipt.action.value if model_receipt is not None else row["next_action"],
+                             model_digest=model_receipt.manifest_digest if model_receipt is not None else row["model_digest"],
                              findings=stable([item.to_wire() for item in facts]))
             return self._summary(self._row(actor, scope, task, Access.DRAFT, owner=True))
 

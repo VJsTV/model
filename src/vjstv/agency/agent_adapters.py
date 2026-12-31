@@ -5,7 +5,7 @@ from ..contracts import ContractError, Decision, EvidenceRef, SourceRef
 from ..inference.wire import Request as InferenceRequest, validate_result
 from ..sandbox.tools import ReadSource, RepositoryBroker
 from .agent import AgentDenied, ModelStop
-from .agent_contracts import Access, Fact, FactKey, Finding, Intent, Next, Tool, instant, require_digest, stable
+from .agent_contracts import Access, Fact, FactKey, Finding, Intent, ModelReceipt, Next, Tool, instant, require_digest, stable
 
 
 class LocalReviewModel:
@@ -53,7 +53,7 @@ class LocalReviewModel:
             raise ModelStop("invalid_model_output") from None
         if action not in allowed or parsed["calls"]:
             raise ModelStop("invalid_model_output")
-        return action
+        return ModelReceipt(action, self.model_digest)
 
 
 def engineering_reader(broker_for, target_for):

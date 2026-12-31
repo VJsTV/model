@@ -7,7 +7,7 @@ import unittest
 from vjstv.agency.agent import Agent, AgentConflict, AgentDenied, ModelStop
 from vjstv.agency.agent_adapters import LocalReviewModel, engineering_reader
 from vjstv.agency.agent_contracts import (
-    Access, Approval, Artifact, Budget, Call, Fact, FactKey, Finding, Intent, Mode, Next, PLANS, Request, ReviewChoice,
+    Access, Approval, Artifact, Budget, Call, Fact, FactKey, Finding, Intent, Mode, ModelReceipt, Next, PLANS, Request, ReviewChoice,
     Scope, State, Tool,
 )
 from vjstv.contracts import ContractError, EvidenceRef, SourceRef, Visibility
@@ -161,7 +161,7 @@ class AgentTests(unittest.TestCase):
         self.f.agent.submit(AUTHOR, task)
         stopped = self.f.agent.run(AUTHOR, SCOPE, task.task_id)
         self.assertEqual((stopped["status"], stopped["stop_reason"]), (State.PAUSED, "model_unavailable"))
-        self.f.agent.model = lambda *args: Next.COMPARE
+        self.f.agent.model = lambda *args: ModelReceipt(Next.COMPARE, "sha256:" + "a" * 64)
         self.assertEqual(self.f.agent.run(AUTHOR, SCOPE, task.task_id, retry=True)["stop_reason"], "execution_budget_exhausted")
 
     def test_interrupted_lease_recovers_once_with_stable_operation_id(self):
@@ -227,7 +227,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(self.f.agent.view(AUTHOR, SCOPE, task.task_id)["stop_reason"], "review_evidence_or_deadline_stale")
 
     def test_successful_model_action_only_routes_to_human_queue(self):
-        self.f.agent.model = lambda *args: Next.VERIFY
+        self.f.agent.model = lambda *args: ModelReceipt(Next.VERIFY, "sha256:" + "a" * 64)
         card, task = self.f.queued("compare packages", mode=Mode.MODEL)
         self.assertEqual(card["next_action"], Next.VERIFY)
         self.assertEqual(self.f.agent.view(AUTHOR, SCOPE, task.task_id)["status"], State.QUEUED)
@@ -270,6 +270,7 @@ class LocalAdaptersTests(unittest.TestCase):
             try:
                 result, _ = fixture.queued("compare packages", mode=Mode.MODEL)
                 self.assertEqual(result["next_action"], Next.VERIFY)
+                self.assertEqual(result["model_digest"], manifest.digest)
             finally:
                 fixture.agent.close()
                 broker.close()

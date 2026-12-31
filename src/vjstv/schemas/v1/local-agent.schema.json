@@ -200,7 +200,8 @@
         "next_action",
         "findings",
         "plan_version",
-        "proposal_digest"
+        "proposal_digest",
+        "model_digest"
       ],
       "properties": {
         "schema_version": {
@@ -274,6 +275,17 @@
         "proposal_digest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "model_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
