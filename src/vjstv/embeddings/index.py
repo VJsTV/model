@@ -21,6 +21,7 @@ from ..timed_media import Access, Source, public_source
 from . import Artifact, Modality, Space, Vector, parse_source
 
 _MAX_VECTORS = 50_000
+_MAX_COMPONENTS = 2_000_000
 
 
 def _private_db(path):
@@ -206,6 +207,8 @@ class VectorIndex:
             raise ContractError("invalid replacement vector snapshot")
         if len({item.id for item in artifacts}) != len(artifacts):
             raise ContractError("duplicate vector lineage in replacement")
+        if sum(item.vector.space.dimensions for item in artifacts) > _MAX_COMPONENTS:
+            raise ContractError("exact index generation exceeds its component budget")
         with self._db:
             self._db.execute("BEGIN IMMEDIATE")
             if expected_generation != self.generation:
