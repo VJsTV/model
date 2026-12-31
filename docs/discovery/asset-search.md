@@ -15,7 +15,7 @@ subject to typed facets and preview eligibility.
 - The lexical baseline scores title overlap and reviewed asset metadata.
   Hybrid mode also uses a versioned controlled vocabulary, optional
   provenance-bearing entity graph relationships and the optional timed
-  retrieval stack. The graph adapter follows scoped production lineage and
+  retrieval stack. The graph adapter forces the graph's public view, then follows scoped production lineage and
   reviewed creator and technique links. Timed ranking accepts only clip
   evidence bound to the exact approved preview rendition, revision and
   content digest. Graph and embedding providers cannot add an otherwise

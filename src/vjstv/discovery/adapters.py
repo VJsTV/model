@@ -11,11 +11,12 @@ _LINK_TYPE = {"project": "project", "person": "artist", "studio": "artist",
               "collective": "artist", "team": "artist", "technique": "technique"}
 
 
-def related_graph(read_graph):
-    """Project evidence-bearing paths from an owning public Catalog.read callback."""
+def related_graph(catalog, access, *, as_of, creative=None):
+    """Project evidence-bearing paths through the graph's public access policy."""
 
     def project(assets):
-        view = read_graph()
+        view = catalog.read(replace(access, public=True), as_of=as_of(),
+                            creative=creative() if creative is not None else None)
         nodes = {(key.kind.value, key.id): key for key in view.nodes}
         edges = defaultdict(list)
         for edge in view.links:
