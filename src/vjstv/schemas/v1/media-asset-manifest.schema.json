@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/media-asset-manifest.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/asset"
+      },
+      "minItems": 0,
+      "maxItems": 100000
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "recording_id",
+        "kind",
+        "object",
+        "created_at",
+        "evidence"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "recording_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "kind": {
+          "enum": [
+            "video",
+            "image",
+            "audio",
+            "captions",
+            "transcript",
+            "project",
+            "license",
+            "pack"
+          ]
+        },
+        "object": {
+          "$ref": "#/$defs/object"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        "transformation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/transformation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/format"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "retain_until": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "legal_hold": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "deleted"
+          ]
+        }
+      }
+    },
+    "transformation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "recipe_revision",
+        "recipe_digest",
+        "tool_version",
+        "parents",
+        "evidence"
+      ],
+      "properties": {
+        "recipe_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "recipe_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "recipe_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "tool_version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "parents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parent"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "evidence": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        }
+      }
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "sha256"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "storage_class",
+        "integrity"
+      ],
+      "properties": {
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "storage_class": {
+          "enum": [
+            "original",
+            "quarantine",
+            "working",
+            "delivery",
+            "preservation"
+          ]
+        },
+        "integrity": {
+          "$ref": "#/$defs/integrity"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permission_domain",
+        "grant_id",
+        "grant_revision",
+        "visibility",
+        "encryption_class"
+      ],
+      "properties": {
+        "permission_domain": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "grant_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "grant_revision": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "encryption_class": {
+          "enum": [
+            "host_managed",
+            "provider_managed",
+            "operator_key"
+          ]
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  }
+}

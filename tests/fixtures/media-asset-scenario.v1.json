@@ -1,0 +1,157 @@
+{
+  "schema_version": "1",
+  "manifest": {
+    "schema_version": "1",
+    "assets": [
+      {
+        "asset_id": "asset-original",
+        "recording_id": "capture-1",
+        "kind": "video",
+        "object": {
+          "scope": {
+            "permission_domain": "fixture-library",
+            "grant_id": "fixture-storage",
+            "grant_revision": "r1",
+            "visibility": "PRIVATE",
+            "encryption_class": "host_managed"
+          },
+          "storage_class": "original",
+          "integrity": {
+            "bytes": 33,
+            "sha256": "681104189b7cd80275d0caad28a072d6564b6e8e8e0ee8e8041b06b68577c213"
+          }
+        },
+        "created_at": "2025-02-01T00:00:00+00:00",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "fixture:catalogue",
+          "source_revision": "synthetic-v1",
+          "locator": "synthetic:metadata",
+          "classification": "PUBLIC",
+          "reviewed": true
+        },
+        "format": {
+          "container": "matroska",
+          "duration_ms": 6000,
+          "video": {
+            "codec": "av1",
+            "width": 1920,
+            "height": 1080,
+            "fps_num": 30000,
+            "fps_den": 1001,
+            "frame_rate_mode": "variable",
+            "color_primaries": "bt709",
+            "color_transfer": "bt709",
+            "color_matrix": "bt709",
+            "color_range": "limited",
+            "pixel_aspect_num": 1,
+            "pixel_aspect_den": 1
+          },
+          "audio": null,
+          "provenance": [
+            {
+              "field": "video",
+              "evidence": {
+                "schema_version": "1",
+                "evidence_id": "fixture:catalogue",
+                "source_revision": "synthetic-v1",
+                "locator": "synthetic:metadata",
+                "classification": "PUBLIC",
+                "reviewed": true
+              }
+            }
+          ]
+        },
+        "retain_until": "2026-03-01T00:00:00+00:00",
+        "legal_hold": true,
+        "transformation": null
+      },
+      {
+        "asset_id": "asset-full",
+        "recording_id": "capture-1",
+        "kind": "video",
+        "object": {
+          "scope": {
+            "permission_domain": "fixture-library",
+            "grant_id": "fixture-storage",
+            "grant_revision": "r1",
+            "visibility": "PRIVATE",
+            "encryption_class": "host_managed"
+          },
+          "storage_class": "delivery",
+          "integrity": {
+            "bytes": 34,
+            "sha256": "81fad69b4598588c11f3f5685d4b15a7efb3c0d12d79b9739853f6729a0d013a"
+          }
+        },
+        "created_at": "2025-02-02T00:00:00+00:00",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "fixture:catalogue",
+          "source_revision": "synthetic-v1",
+          "locator": "synthetic:metadata",
+          "classification": "PUBLIC",
+          "reviewed": true
+        },
+        "format": {
+          "container": "matroska",
+          "duration_ms": 6000,
+          "video": {
+            "codec": "av1",
+            "width": 1920,
+            "height": 1080,
+            "fps_num": 30000,
+            "fps_den": 1001,
+            "frame_rate_mode": "variable",
+            "color_primaries": "bt709",
+            "color_transfer": "bt709",
+            "color_matrix": "bt709",
+            "color_range": "limited",
+            "pixel_aspect_num": 1,
+            "pixel_aspect_den": 1
+          },
+          "audio": null,
+          "provenance": [
+            {
+              "field": "video",
+              "evidence": {
+                "schema_version": "1",
+                "evidence_id": "fixture:catalogue",
+                "source_revision": "synthetic-v1",
+                "locator": "synthetic:metadata",
+                "classification": "PUBLIC",
+                "reviewed": true
+              }
+            }
+          ]
+        },
+        "retain_until": "2026-03-01T00:00:00+00:00",
+        "legal_hold": false,
+        "transformation": {
+          "recipe_id": "synthetic-transcode",
+          "recipe_revision": "v1",
+          "recipe_digest": "4bd5fe1b08197639b384306a076a415e6cd0d5e0bd4ccad2d92861f952f3e0f0",
+          "tool_version": "fixture-1",
+          "parents": [
+            {
+              "asset_id": "asset-original",
+              "sha256": "681104189b7cd80275d0caad28a072d6564b6e8e8e0ee8e8041b06b68577c213"
+            }
+          ],
+          "evidence": {
+            "schema_version": "1",
+            "evidence_id": "fixture:catalogue",
+            "source_revision": "synthetic-v1",
+            "locator": "synthetic:metadata",
+            "classification": "PUBLIC",
+            "reviewed": true
+          }
+        }
+      }
+    ]
+  },
+  "payloads": {
+    "asset-original": "synthetic original fixture bytes\n",
+    "asset-full": "synthetic transcode fixture bytes\n"
+  }
+}

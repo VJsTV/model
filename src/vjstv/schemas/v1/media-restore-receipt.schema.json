@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/media-restore-receipt.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "restore_id",
+    "manifest_digest",
+    "status",
+    "reason",
+    "verified_count",
+    "staged_count",
+    "verified_bytes",
+    "observed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "restore_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "enum": [
+        "verified",
+        "staged",
+        "failed"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "integrity_verified",
+        "restore_byte_budget",
+        "checksum_or_size_mismatch",
+        "authorization_denied",
+        "object_missing",
+        "invalid_lineage",
+        "storage_unavailable"
+      ]
+    },
+    "verified_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024
+    },
+    "staged_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1024
+    },
+    "verified_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
