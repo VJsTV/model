@@ -1,0 +1,291 @@
+{
+  "timed-audio-report": {
+    "schema_version": "1",
+    "source": {
+      "segment": {
+        "segment_id": "fixture-segment",
+        "recording_id": "fixture-recording",
+        "start_ms": 0,
+        "end_ms": 200,
+        "state": "active"
+      },
+      "asset_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "extraction": {
+        "evidence_id": "synthetic-analysis",
+        "source_revision": "v1",
+        "locator": "fixture:signals",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "rights": {
+        "schema_version": "1",
+        "scope": {
+          "licensee_id": "fixture-studio",
+          "edition_id": "edition",
+          "rendition_id": "proxy",
+          "rendition_revision": "r1",
+          "route": "/offline/analysis",
+          "action": "analyze",
+          "purpose": "performance_analysis"
+        },
+        "territory": "US",
+        "agreement_revision": "r1"
+      }
+    },
+    "pcm_sha256": "56a43ef88ddfcd0f56f7dd973312c0e73d62f59655c01d7b4e59aaa3be8b3fb6",
+    "events": [
+      {
+        "span": {
+          "segment_id": "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89",
+          "recording_id": "fixture-recording",
+          "start_ms": 0,
+          "end_ms": 200,
+          "state": "active"
+        },
+        "label": "silence",
+        "rms": 0.0,
+        "peak": 0.0
+      }
+    ],
+    "cues": [],
+    "abstentions": [],
+    "revision": 1,
+    "correction_review": null
+  },
+  "timed-scenes-report": {
+    "schema_version": "1",
+    "source": {
+      "segment": {
+        "segment_id": "fixture-segment",
+        "recording_id": "fixture-recording",
+        "start_ms": 0,
+        "end_ms": 200,
+        "state": "active"
+      },
+      "asset_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "extraction": {
+        "evidence_id": "synthetic-analysis",
+        "source_revision": "v1",
+        "locator": "fixture:signals",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "rights": {
+        "schema_version": "1",
+        "scope": {
+          "licensee_id": "fixture-studio",
+          "edition_id": "edition",
+          "rendition_id": "proxy",
+          "rendition_revision": "r1",
+          "route": "/offline/analysis",
+          "action": "analyze",
+          "purpose": "performance_analysis"
+        },
+        "territory": "US",
+        "agreement_revision": "r1"
+      }
+    },
+    "frames_sha256": "a3a791884154ba4f328e27f263905e45a9b1b9edb685f2b1e325d0ec65a91c7c",
+    "method": "adaptive",
+    "frame_measures": [
+      {
+        "span": {
+          "segment_id": "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89",
+          "recording_id": "fixture-recording",
+          "start_ms": 0,
+          "end_ms": 200,
+          "state": "active"
+        },
+        "frame_sha256": "059907d3deef757f1c14d23896f315de7ac30a8cdcb9c6561adae6e136d7ce97",
+        "rgb_mean": [
+          128,
+          128,
+          128
+        ],
+        "brightness": 0.50196,
+        "pixel_change": null,
+        "palette_change": null,
+        "flash": false
+      }
+    ],
+    "shots": [
+      {
+        "span": {
+          "segment_id": "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89",
+          "recording_id": "fixture-recording",
+          "start_ms": 0,
+          "end_ms": 200,
+          "state": "active"
+        },
+        "keyframe": {
+          "span": {
+            "segment_id": "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89",
+            "recording_id": "fixture-recording",
+            "start_ms": 0,
+            "end_ms": 200,
+            "state": "active"
+          },
+          "frame_sha256": "059907d3deef757f1c14d23896f315de7ac30a8cdcb9c6561adae6e136d7ce97",
+          "rgb_mean": [
+            128,
+            128,
+            128
+          ],
+          "brightness": 0.50196,
+          "pixel_change": null,
+          "palette_change": null,
+          "flash": false
+        },
+        "start_reason": "source_start"
+      }
+    ],
+    "chapters": [
+      {
+        "span": {
+          "segment_id": "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89",
+          "recording_id": "fixture-recording",
+          "start_ms": 0,
+          "end_ms": 200,
+          "state": "active"
+        },
+        "label": "Visual interval 1",
+        "supporting_shots": [
+          "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89"
+        ],
+        "status": "suggested"
+      }
+    ],
+    "suggestions": [],
+    "sampling_gaps": [],
+    "max_sample_gap_ms": 200
+  },
+  "timed-visual-features": {
+    "schema_version": "1",
+    "method": "sampled-grid-v1",
+    "source": {
+      "segment": {
+        "segment_id": "fixture-segment",
+        "recording_id": "fixture-recording",
+        "start_ms": 0,
+        "end_ms": 200,
+        "state": "active"
+      },
+      "asset_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "extraction": {
+        "evidence_id": "synthetic-analysis",
+        "source_revision": "v1",
+        "locator": "fixture:signals",
+        "classification": "PUBLIC",
+        "reviewed": true,
+        "schema_version": "1"
+      },
+      "rights": {
+        "schema_version": "1",
+        "scope": {
+          "licensee_id": "fixture-studio",
+          "edition_id": "edition",
+          "rendition_id": "proxy",
+          "rendition_revision": "r1",
+          "route": "/offline/analysis",
+          "action": "analyze",
+          "purpose": "performance_analysis"
+        },
+        "territory": "US",
+        "agreement_revision": "r1"
+      }
+    },
+    "frames_sha256": "a3a791884154ba4f328e27f263905e45a9b1b9edb685f2b1e325d0ec65a91c7c",
+    "sample_width": 32,
+    "sample_height": 24,
+    "composition": [
+      {
+        "span": {
+          "segment_id": "bed47ba453423ab6cda59bd0a5511cd1ab38ef0129be9aab6fa5c8ac39d0eb89",
+          "recording_id": "fixture-recording",
+          "start_ms": 0,
+          "end_ms": 200,
+          "state": "active"
+        },
+        "frame_sha256": "059907d3deef757f1c14d23896f315de7ac30a8cdcb9c6561adae6e136d7ce97",
+        "rgb_bins": [
+          384,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          384
+        ],
+        "edges_by_quadrant": [
+          0.75,
+          0.71875,
+          0.70833,
+          0.67188
+        ],
+        "left_right_symmetry": 0.19608,
+        "top_bottom_symmetry": 0.19608,
+        "pattern": "repeated_grid"
+      }
+    ],
+    "motion": []
+  }
+}
