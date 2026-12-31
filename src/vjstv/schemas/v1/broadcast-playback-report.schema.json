@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/broadcast-playback-report.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation",
+    "observer_id",
+    "started_at",
+    "observed_at",
+    "frames_before",
+    "frames_after",
+    "playable"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "operation": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/broadcast-operation.schema.json"
+    },
+    "observer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "frames_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "frames_after": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "playable": {
+      "type": "boolean"
+    }
+  }
+}
