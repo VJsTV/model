@@ -1,0 +1,556 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/capacity/planning-scenario.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cost_scenario",
+    "capacity_profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "cost_scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "scenario_id",
+        "currency",
+        "as_of",
+        "quantities",
+        "compute",
+        "rates"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "scenario_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "quantities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "analysis_frames",
+            "analysis_frames_per_second",
+            "channels",
+            "channels_per_encoder",
+            "daily_ingest_gb",
+            "delivery_mbps",
+            "delivery_rounding_gb",
+            "full_viewers",
+            "hours_per_channel",
+            "input_tokens_per_request",
+            "operator_hours",
+            "output_tokens_per_request",
+            "partial_viewer_minutes",
+            "period_days",
+            "requests",
+            "retention_days",
+            "retry_channel_hours",
+            "retry_requests",
+            "seconds_per_request",
+            "storage_copies",
+            "storage_rounding_gb",
+            "viewer_event_minutes",
+            "web_control_hours"
+          ],
+          "properties": {
+            "analysis_frames": {
+              "$ref": "#/$defs/decimal"
+            },
+            "analysis_frames_per_second": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "channels": {
+              "$ref": "#/$defs/decimal"
+            },
+            "channels_per_encoder": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "daily_ingest_gb": {
+              "$ref": "#/$defs/decimal"
+            },
+            "delivery_mbps": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "delivery_rounding_gb": {
+              "$ref": "#/$defs/decimal"
+            },
+            "full_viewers": {
+              "$ref": "#/$defs/decimal"
+            },
+            "hours_per_channel": {
+              "$ref": "#/$defs/decimal"
+            },
+            "input_tokens_per_request": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "operator_hours": {
+              "$ref": "#/$defs/decimal"
+            },
+            "output_tokens_per_request": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "partial_viewer_minutes": {
+              "$ref": "#/$defs/decimal"
+            },
+            "period_days": {
+              "$ref": "#/$defs/decimal"
+            },
+            "requests": {
+              "$ref": "#/$defs/decimal"
+            },
+            "retention_days": {
+              "$ref": "#/$defs/decimal"
+            },
+            "retry_channel_hours": {
+              "$ref": "#/$defs/decimal"
+            },
+            "retry_requests": {
+              "$ref": "#/$defs/decimal"
+            },
+            "seconds_per_request": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "storage_copies": {
+              "$ref": "#/$defs/decimal"
+            },
+            "storage_rounding_gb": {
+              "$ref": "#/$defs/decimal"
+            },
+            "viewer_event_minutes": {
+              "$ref": "#/$defs/decimal"
+            },
+            "web_control_hours": {
+              "$ref": "#/$defs/decimal"
+            }
+          }
+        },
+        "compute": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inference",
+            "video_analysis",
+            "broadcast_encoding"
+          ],
+          "properties": {
+            "inference": {
+              "$ref": "#/$defs/compute"
+            },
+            "video_analysis": {
+              "$ref": "#/$defs/compute"
+            },
+            "broadcast_encoding": {
+              "$ref": "#/$defs/compute"
+            }
+          }
+        },
+        "rates": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "analysis_hardware_month": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "analysis_hardware_purchase": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "analysis_rented_hour": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "egress_gb": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "encoding_hardware_month": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "encoding_hardware_purchase": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "encoding_rented_hour": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "energy_kwh": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inference_hardware_month": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inference_hardware_purchase": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "inference_rented_hour": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "operator_hour": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "storage_gb_month": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "web_control_hour": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/rate"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "capacity_profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "basis",
+          "inputs"
+        ],
+        "properties": {
+          "basis": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "available",
+                  "per_request",
+                  "slots",
+                  "service_seconds",
+                  "target_occupancy",
+                  "offered_requests_per_hour"
+                ],
+                "properties": {
+                  "available": {
+                    "$ref": "#/$defs/resources"
+                  },
+                  "per_request": {
+                    "$ref": "#/$defs/resources"
+                  },
+                  "slots": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "service_seconds": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/decimal"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "target_occupancy": {
+                    "$ref": "#/$defs/decimal"
+                  },
+                  "offered_requests_per_hour": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/decimal"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "decimal": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+          "maxLength": 48
+        }
+      ]
+    },
+    "compute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "workers",
+        "active_watts",
+        "idle_watts",
+        "amortization_months"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "local",
+            "rented"
+          ]
+        },
+        "workers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "active_watts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "idle_watts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amortization_months": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/decimal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "rate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "effective_on",
+        "reference",
+        "price"
+      ],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "effective_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "reference": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "price": {
+          "$ref": "#/$defs/decimal"
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_millicores",
+        "ram_bytes",
+        "vram_bytes"
+      ],
+      "properties": {
+        "cpu_millicores": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ram_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "vram_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  }
+}

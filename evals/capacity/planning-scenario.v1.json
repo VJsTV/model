@@ -1,0 +1,138 @@
+{
+  "schema_version": "1",
+  "cost_scenario": {
+    "schema_version": "1",
+    "scenario_id": "synthetic-operating-envelope",
+    "currency": "USD",
+    "as_of": "2026-02-01",
+    "quantities": {
+      "period_days": 30,
+      "requests": 18000,
+      "retry_requests": 900,
+      "input_tokens_per_request": 1024,
+      "output_tokens_per_request": 128,
+      "seconds_per_request": "0.45",
+      "analysis_frames": 360000,
+      "analysis_frames_per_second": 30,
+      "channels": 3,
+      "hours_per_channel": 720,
+      "retry_channel_hours": 12,
+      "channels_per_encoder": 2,
+      "viewer_event_minutes": 120,
+      "full_viewers": 100,
+      "partial_viewer_minutes": 0,
+      "delivery_mbps": 3,
+      "daily_ingest_gb": "12.35",
+      "retention_days": 7,
+      "storage_copies": 2,
+      "storage_rounding_gb": 1,
+      "delivery_rounding_gb": 1,
+      "web_control_hours": 720,
+      "operator_hours": 10
+    },
+    "compute": {
+      "inference": {
+        "mode": "local",
+        "workers": 1,
+        "active_watts": 55,
+        "idle_watts": 20,
+        "amortization_months": 36
+      },
+      "video_analysis": {
+        "mode": "rented",
+        "workers": 1,
+        "active_watts": null,
+        "idle_watts": null,
+        "amortization_months": null
+      },
+      "broadcast_encoding": {
+        "mode": "local",
+        "workers": 2,
+        "active_watts": 45,
+        "idle_watts": 18,
+        "amortization_months": 36
+      }
+    },
+    "rates": {
+      "energy_kwh": {
+        "currency": "USD",
+        "effective_on": "2026-02-01",
+        "reference": "synthetic-planning-rate",
+        "price": "0.2"
+      },
+      "inference_hardware_purchase": {
+        "currency": "USD",
+        "effective_on": "2026-02-01",
+        "reference": "synthetic-planning-rate",
+        "price": "720"
+      },
+      "analysis_rented_hour": {
+        "currency": "USD",
+        "effective_on": "2026-02-01",
+        "reference": "synthetic-planning-rate",
+        "price": "0.7"
+      },
+      "encoding_hardware_month": {
+        "currency": "USD",
+        "effective_on": "2026-02-01",
+        "reference": "synthetic-planning-rate",
+        "price": "18"
+      },
+      "storage_gb_month": {
+        "currency": "USD",
+        "effective_on": "2026-02-01",
+        "reference": "synthetic-planning-rate",
+        "price": "0.01"
+      },
+      "operator_hour": {
+        "currency": "USD",
+        "effective_on": "2026-02-01",
+        "reference": "synthetic-planning-rate",
+        "price": "25"
+      },
+      "egress_gb": null,
+      "web_control_hour": null
+    }
+  },
+  "capacity_profiles": {
+    "linux_cpu_fixture": {
+      "basis": "Five-sample fixture p95 with one configured broker slot and illustrative RAM headroom.",
+      "inputs": {
+        "available": {
+          "cpu_millicores": 4000,
+          "ram_bytes": 30064771072,
+          "vram_bytes": 0
+        },
+        "per_request": {
+          "cpu_millicores": 1000,
+          "ram_bytes": 33554432,
+          "vram_bytes": 0
+        },
+        "slots": 1,
+        "service_seconds": "0.0823",
+        "target_occupancy": "0.7",
+        "offered_requests_per_hour": 1000
+      }
+    },
+    "apple_existing": {
+      "basis": "Existing Mac model, memory and comparable local replay unavailable.",
+      "inputs": null
+    },
+    "apple_mini_class": {
+      "basis": "Exact Apple Silicon mini configuration and comparable replay unavailable.",
+      "inputs": null
+    },
+    "apple_studio_class": {
+      "basis": "Exact Apple Silicon Studio configuration and comparable replay unavailable.",
+      "inputs": null
+    },
+    "nvidia_workstation": {
+      "basis": "Compatible GPU, approved native weights and comparable replay unavailable.",
+      "inputs": null
+    },
+    "rented_gpu": {
+      "basis": "Owner-reviewed rental rates and equivalent local workload receipt unavailable.",
+      "inputs": null
+    }
+  }
+}

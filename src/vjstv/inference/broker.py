@@ -11,6 +11,7 @@ from threading import BoundedSemaphore, Event
 from time import monotonic
 
 from ..contracts import opaque_id
+from ..metrics.capacity import WorkloadScheduler
 from ..metrics.telemetry import BrokerMetrics
 from .manifest import Bundle, canonical, number, object_fields
 from .process import Stop, Worker
@@ -66,7 +67,7 @@ def _extractive(raw, manifest):
 
 class Broker:
     def __init__(self, path: Path, bundle: Bundle, *, enabled, approved, queue: int = 0,
-                 metrics: BrokerMetrics | None = None):
+                 metrics: BrokerMetrics | None = None, scheduler: WorkloadScheduler | None = None):
         self.path = path
         self.bundle = bundle
         self.manifest = bundle.manifest
@@ -74,6 +75,7 @@ class Broker:
         self.approved = approved
         self.worker = Worker(bundle)
         self.metrics = metrics
+        self.scheduler = scheduler
         self.queue = number(queue, 0, 8)
         self.slots = BoundedSemaphore(1 + queue)
         self.stopped = Event()
@@ -244,7 +246,15 @@ class Broker:
                     raise Stop("model_unavailable")
             return False
 
-        response = self.worker.run(job, deadline, cancelled)
+        if self.scheduler is None:
+            response = self.worker.run(job, deadline, cancelled)
+        else:
+            if cancelled():
+                raise Stop("cancelled")
+            with self.scheduler.admit(job["capability"], job["output_tokens"], deadline) as reservation:
+                if not reservation.allowed:
+                    raise Stop("timeout" if reservation.reason == "deadline" else "model_unavailable")
+                response = self.worker.run(job, deadline, cancelled)
         if response.get("status") != "completed":
             raise Stop(response.get("status", "worker_failed"))
         metrics = dict(response["metrics"])
