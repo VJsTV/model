@@ -1,0 +1,642 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/capacity/benchmark-report.v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observed_at",
+    "workload_digest",
+    "environment",
+    "tools",
+    "retrieval",
+    "media",
+    "inference"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "workload_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "architecture",
+        "python",
+        "visible_cpus",
+        "host_ram_bytes",
+        "cgroup_memory_limit_bytes",
+        "cpu_quota_cores",
+        "apple_unified_memory",
+        "nvidia_devices"
+      ],
+      "properties": {
+        "system": {
+          "type": "string",
+          "minLength": 1
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visible_cpus": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host_ram_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cgroup_memory_limit_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cpu_quota_cores": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "apple_unified_memory": {
+          "type": "boolean"
+        },
+        "nvidia_devices": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ordinal",
+                  "vram_total_bytes",
+                  "vram_used_bytes",
+                  "gpu_utilization_pct"
+                ],
+                "properties": {
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "vram_total_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "vram_used_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "gpu_utilization_pct": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ffmpeg"
+      ],
+      "properties": {
+        "ffmpeg": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "retrieval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uncached",
+        "warm_cache",
+        "cache_hits",
+        "cache_entries"
+      ],
+      "properties": {
+        "uncached": {
+          "$ref": "#/$defs/summary"
+        },
+        "warm_cache": {
+          "$ref": "#/$defs/summary"
+        },
+        "cache_hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cache_entries": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_resize",
+        "audio_resample",
+        "video_analysis_preprocess",
+        "broadcast_encoding"
+      ],
+      "properties": {
+        "image_resize": {
+          "$ref": "#/$defs/summary"
+        },
+        "audio_resample": {
+          "$ref": "#/$defs/summary"
+        },
+        "video_analysis_preprocess": {
+          "$ref": "#/$defs/summary"
+        },
+        "broadcast_encoding": {
+          "$ref": "#/$defs/summary"
+        }
+      }
+    },
+    "inference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "engine",
+        "target"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "MEASURED",
+            "NOT_EXECUTED",
+            "FAILED"
+          ]
+        },
+        "engine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_digest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "token_accounting": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cold_requests": {
+          "$ref": "#/$defs/summary"
+        },
+        "cold_attempt_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "end_to_end_tokens_per_second": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "burst_wall_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "burst_outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "cancellation_probe": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "telemetry": {
+          "$ref": "#/$defs/telemetry"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "samples",
+        "p50",
+        "p95",
+        "max"
+      ],
+      "properties": {
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "p50": {
+          "type": "number",
+          "minimum": 0
+        },
+        "p95": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "unit",
+        "samples"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "MEASURED",
+            "NOT_EXECUTED",
+            "FAILED"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units_per_second": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wall_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cpu_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "peak_rss_bytes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/distribution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rss_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "window_seconds",
+        "accepted",
+        "pending_dispatch",
+        "active",
+        "queue_depth",
+        "peak_queue_depth",
+        "peak_connections",
+        "worker_slot_utilization",
+        "mean_queue_depth",
+        "outcomes",
+        "totals",
+        "metrics"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "window_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending_dispatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queue_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peak_queue_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peak_connections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "worker_slot_utilization": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean_queue_depth": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcomes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "totals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "queue_wait_ms",
+            "service_ms",
+            "load_ms",
+            "first_token_ms",
+            "worker_cpu_ms",
+            "peak_worker_rss_bytes",
+            "peak_process_tree_rss_bytes",
+            "peak_device_bytes",
+            "input_tokens",
+            "output_tokens",
+            "decode_tokens_per_second"
+          ],
+          "properties": {
+            "queue_wait_ms": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "service_ms": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "load_ms": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "first_token_ms": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "worker_cpu_ms": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "peak_worker_rss_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "peak_process_tree_rss_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "peak_device_bytes": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "input_tokens": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "output_tokens": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "decode_tokens_per_second": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/distribution"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "retrieval_documents": 300,
+  "retrieval_queries_per_sample": 200,
+  "image_frames_per_sample": 24,
+  "audio_seconds_per_sample": 6,
+  "video_frames_per_sample": 72,
+  "video_width": 320,
+  "video_height": 180,
+  "video_fps": 24,
+  "broker_prompt_repetitions": 64,
+  "broker_output_ceiling": 64,
+  "broker_queue": 1,
+  "broker_burst_clients": 3
+}

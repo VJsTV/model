@@ -11,9 +11,11 @@ from threading import BoundedSemaphore, Event
 from time import monotonic
 
 from ..contracts import opaque_id
+from ..metrics.capacity import WorkloadScheduler
+from ..metrics.telemetry import BrokerMetrics
 from .manifest import Bundle, canonical, number, object_fields
 from .process import Stop, Worker
-from .socket_io import read_frame, write_frame
+from .socket_io import Cancelled, read_frame, write_frame
 from .wire import MAX_REQUEST, MAX_RESPONSE, Request, decode, text, validate_claims, validate_result
 
 STOP_REASONS = frozenset({"cancelled", "timeout", "queue_saturated", "disabled", "model_unavailable",
@@ -64,13 +66,16 @@ def _extractive(raw, manifest):
 
 
 class Broker:
-    def __init__(self, path: Path, bundle: Bundle, *, enabled, approved, queue: int = 0):
+    def __init__(self, path: Path, bundle: Bundle, *, enabled, approved, queue: int = 0,
+                 metrics: BrokerMetrics | None = None, scheduler: WorkloadScheduler | None = None):
         self.path = path
         self.bundle = bundle
         self.manifest = bundle.manifest
         self.enabled = enabled
         self.approved = approved
         self.worker = Worker(bundle)
+        self.metrics = metrics
+        self.scheduler = scheduler
         self.queue = number(queue, 0, 8)
         self.slots = BoundedSemaphore(1 + queue)
         self.stopped = Event()
@@ -121,12 +126,19 @@ class Broker:
                     return
                 raise
             if self.slots.acquire(blocking=False):
+                accepted = monotonic()
+                if self.metrics is not None:
+                    self.metrics.accepted()
                 try:
-                    self.pool.submit(self._handle, conn, monotonic())
+                    self.pool.submit(self._handle, conn, accepted)
                 except RuntimeError:
                     conn.close()
                     self.slots.release()
+                    if self.metrics is not None:
+                        self.metrics.rejected("cancelled", accepted=True)
             else:
+                if self.metrics is not None:
+                    self.metrics.rejected("queue_saturated")
                 with conn:
                     self._respond(conn, failure("queue_saturated"), monotonic() + 0.025)
 
@@ -156,24 +168,39 @@ class Broker:
         return "preflight_passed"
 
     def _handle(self, conn, accepted):
+        started = monotonic()
+        status = "runtime_error"
+        worker_metrics = {}
+        if self.metrics is not None:
+            self.metrics.started()
         with conn:
             try:
                 deadline = accepted + self.manifest.limits.timeout_ms / 1000
                 raw = decode(read_frame(conn, deadline, MAX_REQUEST, self.stopped.is_set), MAX_REQUEST)
-                reply = self._dispatch(raw, conn, accepted, deadline)
+                reply = self._dispatch(raw, conn, accepted, deadline, worker_metrics)
+                status = "health" if raw == {"schema_version": "2", "op": "health"} else "completed"
             except TimeoutError:
-                reply = failure("timeout")
+                status = "timeout"
+                reply = failure(status)
+            except Cancelled:
+                status = "cancelled"
+                reply = failure(status)
             except Stop as exc:
-                reply = failure(str(exc) if str(exc) in STOP_REASONS else "runtime_error")
+                status = str(exc) if str(exc) in STOP_REASONS else "runtime_error"
+                reply = failure(status)
             except (ValueError, KeyError, TypeError, RecursionError):
-                reply = failure("invalid_input")
+                status = "invalid_input"
+                reply = failure(status)
             except Exception:
-                reply = failure("runtime_error")
+                reply = failure(status)
             finally:
+                if self.metrics is not None:
+                    self.metrics.finished(status, (started - accepted) * 1000, (monotonic() - started) * 1000,
+                                          worker_metrics)
                 self.slots.release()
             self._respond(conn, reply, monotonic() + 0.025)
 
-    def _dispatch(self, raw, conn, accepted, deadline):
+    def _dispatch(self, raw, conn, accepted, deadline, worker_metrics):
         if not isinstance(raw, dict):
             raise ValueError("request object required")
         state = self._health()
@@ -219,9 +246,21 @@ class Broker:
                     raise Stop("model_unavailable")
             return False
 
-        response = self.worker.run(job, deadline, cancelled)
+        if self.scheduler is None:
+            response = self.worker.run(job, deadline, cancelled)
+        else:
+            if cancelled():
+                raise Stop("cancelled")
+            with self.scheduler.admit(job["capability"], job["output_tokens"], deadline) as reservation:
+                if not reservation.allowed:
+                    raise Stop("timeout" if reservation.reason == "deadline" else "model_unavailable")
+                response = self.worker.run(job, deadline, cancelled)
         if response.get("status") != "completed":
             raise Stop(response.get("status", "worker_failed"))
+        metrics = dict(response["metrics"])
+        worker_metrics.update(metrics)
+        metrics.pop("worker_cpu_ms", None)
+        metrics.pop("decode_tokens_per_second", None)
         after = self._health()
         if after != "preflight_passed":
             raise Stop(after)
@@ -233,7 +272,7 @@ class Broker:
                 claims = validate_claims(decode(raw_result.encode(), MAX_RESPONSE), evidence)
                 return {"model_digest": manifest.digest, "claims": claims}
             output = validate_result(request, raw_result)
-            metrics = validate_metrics(response["metrics"], request.output_tokens)
+            metrics = validate_metrics(metrics, request.output_tokens)
         except (ValueError, TypeError, AttributeError, KeyError, RecursionError, OverflowError) as exc:
             raise Stop("invalid_output") from exc
         return {"schema_version": "2", "status": "completed", "model_digest": manifest.digest,

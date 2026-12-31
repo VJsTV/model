@@ -75,13 +75,18 @@ def _run(manifest, root, job):
     output, input_tokens, output_tokens, load, first, device_peak = result
     if output_tokens > job["output_tokens"]:
         raise BackendStop("output_budget")
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    elapsed = monotonic() - start
+    peak = usage.ru_maxrss
     if sys.platform != "darwin":
         peak *= 1024
     return {"status": "completed", "output": output, "metrics": {
         "input_tokens": input_tokens, "output_tokens": output_tokens, "load_ms": load * 1000,
         "first_token_ms": first * 1000 if first is not None else None,
         "peak_worker_rss_bytes": peak, "peak_device_bytes": device_peak,
+        "worker_cpu_ms": (usage.ru_utime + usage.ru_stime) * 1000,
+        "decode_tokens_per_second": (output_tokens - 1) / (elapsed - first)
+        if manifest.engine != "fixture" and first is not None and elapsed > first and output_tokens > 1 else None,
     }}
 
 

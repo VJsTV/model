@@ -14,6 +14,8 @@ from vjstv.index import EvidenceIndex
 from vjstv.inference.broker import Broker
 from vjstv.inference.client import Route, Router, health
 from vjstv.inference.manifest import Bundle, Manifest
+from vjstv.metrics.capacity import Resources, Workload, WorkloadScheduler
+from vjstv.metrics.telemetry import BrokerMetrics
 from vjstv.local_inference import InferencePolicy, LocalInferenceGateway, UnixTransport
 
 
@@ -54,9 +56,10 @@ class BrokerTests(unittest.TestCase):
         self.enabled = True
         self.approved = True
         self.admitted = True
+        self.metrics = BrokerMetrics()
         try:
             self.broker = Broker(self.socket, self.bundle, enabled=lambda: self.enabled,
-                                 approved=lambda _: self.approved)
+                                 approved=lambda _: self.approved, metrics=self.metrics)
         except PermissionError as exc:
             if exc.errno is not None:
                 self.skipTest("environment denied private Unix socket operations")
@@ -168,6 +171,30 @@ class BrokerTests(unittest.TestCase):
             self.assertTrue(disconnected.wait(0.7))
             self.assertEqual(results[0]["status"], "cancelled")
         self.assertEqual(self.router.infer(self.request())["status"], "completed")
+        self.assertEqual(self.metrics.snapshot()["outcomes"], {"cancelled": 1, "queue_saturated": 1, "completed": 1})
+
+    def test_metrics_keep_worker_counters_private_and_omit_payloads(self):
+        result = self.router.infer(self.request("sensitive-fixture-text"))
+        self.assertEqual(result["status"], "completed")
+        self.assertNotIn("worker_cpu_ms", result["metrics"])
+        telemetry = self.metrics.snapshot()
+        self.assertEqual(telemetry["outcomes"], {"completed": 1})
+        self.assertGreater(telemetry["metrics"]["worker_cpu_ms"]["max"], 0)
+        self.assertNotIn("sensitive-fixture-text", json.dumps(telemetry))
+
+    def test_schedule_budget_checks_before_worker_launch(self):
+        from decimal import Decimal
+
+        pool = Resources(1000, 256 * 1024**2, 0)
+        self.broker.scheduler = WorkloadScheduler(pool, {"text": Workload(pool, 256, Decimal("0.10"), "USD")},
+                                                   slots=1, budget="0.10", currency="USD")
+        self.assertEqual(self.router.infer(self.request())["status"], "completed")
+        with patch.object(self.broker.worker, "run", side_effect=AssertionError("budget cutoff failed")) as worker:
+            self.assertEqual(self.router.infer(self.request())["status"], "model_unavailable")
+            worker.assert_not_called()
+        schedule = self.broker.scheduler.snapshot()
+        self.assertEqual(schedule["admissions"], {"admitted":1,"budget_exhausted":1})
+        self.assertEqual(schedule["reserved_cost"], "0.10")
 
     def test_owner_withdrawal_stops_an_active_worker(self):
         entered = Event()
