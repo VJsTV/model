@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/commercial-reconciliation.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "currency",
+    "minor_unit_exponent",
+    "as_of",
+    "period_start",
+    "period_end",
+    "status",
+    "expected",
+    "actual",
+    "variance",
+    "balances_minor",
+    "ledger_conservation_minor",
+    "journal"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "currency": {
+      "enum": [
+        "AUD",
+        "CAD",
+        "CHF",
+        "EUR",
+        "GBP",
+        "JPY",
+        "USD",
+        "KRW",
+        "BHD",
+        "KWD",
+        "TND"
+      ]
+    },
+    "minor_unit_exponent": {
+      "enum": [
+        0,
+        2,
+        3
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "status": {
+      "enum": [
+        "reconciled",
+        "variance",
+        "unknown_expectations",
+        "unsettled_provider_balance"
+      ]
+    },
+    "expected": {
+      "$ref": "#/$defs/summary"
+    },
+    "actual": {
+      "$ref": "#/$defs/summary"
+    },
+    "variance": {
+      "$ref": "#/$defs/summary"
+    },
+    "balances_minor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer",
+        "provider_clearing",
+        "platform_cash",
+        "provider_fee",
+        "creator",
+        "rights",
+        "production",
+        "support"
+      ],
+      "properties": {
+        "customer": {
+          "type": "integer"
+        },
+        "provider_clearing": {
+          "type": "integer"
+        },
+        "platform_cash": {
+          "type": "integer"
+        },
+        "provider_fee": {
+          "type": "integer"
+        },
+        "creator": {
+          "type": "integer"
+        },
+        "rights": {
+          "type": "integer"
+        },
+        "production": {
+          "type": "integer"
+        },
+        "support": {
+          "type": "integer"
+        }
+      }
+    },
+    "ledger_conservation_minor": {
+      "const": 0
+    },
+    "journal": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "sequence",
+          "occurred_on",
+          "kind",
+          "order_id",
+          "amount_minor",
+          "from_account",
+          "to_account"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "occurred_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "kind": {
+            "enum": [
+              "capture",
+              "refund",
+              "chargeback",
+              "processor_fee",
+              "provider_payout",
+              "provider_funding",
+              "creator_payment",
+              "rights_payment",
+              "production_payment",
+              "support_payment"
+            ]
+          },
+          "order_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount_minor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "from_account": {
+            "enum": [
+              "customer",
+              "provider_clearing",
+              "platform_cash",
+              "provider_fee",
+              "creator",
+              "rights",
+              "production",
+              "support"
+            ]
+          },
+          "to_account": {
+            "enum": [
+              "customer",
+              "provider_clearing",
+              "platform_cash",
+              "provider_fee",
+              "creator",
+              "rights",
+              "production",
+              "support"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orders",
+        "capture",
+        "refund",
+        "chargeback",
+        "processor_fee",
+        "creator_payment",
+        "rights_payment",
+        "production_payment",
+        "support_payment",
+        "cash_contribution"
+      ],
+      "properties": {
+        "orders": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "capture": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "refund": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "chargeback": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "processor_fee": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "creator_payment": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "rights_payment": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "production_payment": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "support_payment": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cash_contribution": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
