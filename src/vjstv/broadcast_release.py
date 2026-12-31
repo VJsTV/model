@@ -167,10 +167,33 @@ class ReleaseGate:
     def _latest(self) -> sqlite3.Row | None:
         return self._db.execute("SELECT * FROM broadcast_release ORDER BY revision DESC LIMIT 1").fetchone()
 
+    def _stored_manifest(self, row: sqlite3.Row) -> ReleaseManifestV2 | None:
+        """Check storage identity before using data from the private release ledger."""
+        try:
+            payload = row["manifest"]
+            if not isinstance(payload, bytes) or sha256(payload).hexdigest() != row["manifest_digest"]:
+                return None
+            manifest = ReleaseManifestV2.parse(payload)
+            if (manifest.channel, manifest.host_group, manifest.revision, manifest.epoch) != (
+                self.channel, self.host_group, row["revision"], row["epoch"]
+            ) or row["state"] not in _CHECKPOINT_SUCCESSORS:
+                return None
+            return manifest
+        except (ValueError, KeyError, TypeError):
+            return None
+
+    @staticmethod
+    def _ledger_unavailable() -> GateDecision:
+        return GateDecision(False, "release_ledger_inconsistent", SecurityEvent.VERIFICATION_UNAVAILABLE)
+
     def checkpoint(self) -> ReleaseCheckpoint | None:
         """Return the latest phase for retention by the independent checkpoint authority."""
         row = self._latest()
-        return ReleaseCheckpoint(row["revision"], row["manifest_digest"], row["state"]) if row else None
+        if row is None:
+            return None
+        if self._stored_manifest(row) is None:
+            raise ContractError("release checkpoint cannot be issued from an invalid ledger")
+        return ReleaseCheckpoint(row["revision"], row["manifest_digest"], row["state"])
 
     def last_verified_revision(self) -> int | None:
         """Return historical verification, which may have since lost current approvals."""
@@ -183,7 +206,9 @@ class ReleaseGate:
         row = self._db.execute("SELECT * FROM broadcast_release WHERE revision=?", (revision,)).fetchone()
         if row is None:
             return None
-        manifest = ReleaseManifestV2.parse(row["manifest"])
+        manifest = self._stored_manifest(row)
+        if manifest is None:
+            return None
         return {"schema_version": "1", "channel": self.channel, "host_group": self.host_group,
                 "restore_revision": manifest.restore_revision, "rollback_from_revision": manifest.rollback_from_revision,
                 "expected_image_digest": manifest.image_digest, "expected_playlist_digest": manifest.playlist_digest,
@@ -233,6 +258,8 @@ class ReleaseGate:
         row = self._db.execute("SELECT * FROM broadcast_release WHERE revision=?", (checkpoint.revision,)).fetchone()
         if row is None or row["manifest_digest"] != checkpoint.manifest_digest:
             return GateDecision(False, "ledger_checkpoint_mismatch", SecurityEvent.REPLAY_BLOCKED)
+        if self._stored_manifest(row) is None:
+            return self._ledger_unavailable()
         if (row["state"] not in _CHECKPOINT_SUCCESSORS[checkpoint.state]
                 or (checkpoint.state == "activation_authorized" and row["activation_at"] is None)):
             return GateDecision(False, "ledger_behind_checkpoint", SecurityEvent.REPLAY_BLOCKED)
@@ -243,9 +270,11 @@ class ReleaseGate:
         if (latest is None or not needs_recovery or latest["revision"] != candidate.rollback_from_revision):
             return GateDecision(False, "rollback_requires_failed_or_invalidated_release", SecurityEvent.INVALID_RELEASE)
         for row in self._db.execute("""
-            SELECT manifest FROM broadcast_release WHERE state='verified' AND revision<? ORDER BY revision DESC
+            SELECT * FROM broadcast_release WHERE state='verified' AND revision<? ORDER BY revision DESC
         """, (latest["revision"],)):
-            previous = ReleaseManifestV2.parse(row["manifest"])
+            previous = self._stored_manifest(row)
+            if previous is None:
+                return self._ledger_unavailable()
             artifact = (previous.image_digest, previous.playlist_digest)
             if artifact in rules.approved_artifacts:
                 if (previous.revision == candidate.restore_revision
@@ -275,7 +304,9 @@ class ReleaseGate:
             if latest is not None:
                 if candidate.revision <= latest["revision"] or candidate.epoch < latest["epoch"]:
                     return GateDecision(False, "release_replay", SecurityEvent.REPLAY_BLOCKED)
-                previous = ReleaseManifestV2.parse(latest["manifest"])
+                previous = self._stored_manifest(latest)
+                if previous is None:
+                    return self._ledger_unavailable()
                 unfinished = latest["state"] in ("staged", "activation_authorized")
                 invalidated = self._approvals(previous, rules, machines, now) is not None
                 needs_recovery = (latest["state"] == "failed" or invalidated
@@ -313,7 +344,9 @@ class ReleaseGate:
             if (latest is None or latest["revision"] != revision or latest["state"] != "staged"
                     or latest["manifest_digest"] != manifest_digest or now < datetime.fromisoformat(latest["staged_at"])):
                 return GateDecision(False, "no_matching_staged_release", SecurityEvent.REPLAY_BLOCKED)
-            candidate = ReleaseManifestV2.parse(latest["manifest"])
+            candidate = self._stored_manifest(latest)
+            if candidate is None:
+                return self._ledger_unavailable()
             if candidate.restore_revision is not None and peer.principal == latest["staged_by"]:
                 return GateDecision(False, "independent_host_required", SecurityEvent.UNAUTHORIZED_OPERATION)
             decision = self._check(candidate, latest["signature"], rules, machines, now)
@@ -357,7 +390,9 @@ class ReleaseGate:
                 SELECT 1 FROM broadcast_release WHERE installation_id IN (?, ?) OR playback_id IN (?, ?)
             """, (installation.evidence_id, playback.evidence_id) * 2).fetchone():
                 return GateDecision(False, "evidence_replay", SecurityEvent.REPLAY_BLOCKED)
-            candidate = ReleaseManifestV2.parse(latest["manifest"])
+            candidate = self._stored_manifest(latest)
+            if candidate is None:
+                return self._ledger_unavailable()
             decision = self._check(candidate, latest["signature"], rules, machines, now)
             if decision is not None:
                 return decision
@@ -378,3 +413,46 @@ class ReleaseGate:
                   observer.principal, playback.started_at.isoformat(), playback.observed_at.isoformat(),
                   playback.frames_before, playback.frames_after, candidate.revision))
         return GateDecision(failure is None, failure or "deployment_verified", event)
+
+
+    def current_verification(
+        self, revision: int, manifest_digest: str, *, machines: MachinePolicy,
+        rules: ReleaseRules, now: datetime, observations_current,
+    ) -> GateDecision:
+        """Read a current, independently verified release without authorizing activation."""
+        _revision(revision)
+        require_digest(manifest_digest)
+        require_instant(now)
+        latest = self._latest()
+        checkpoint = self._check_checkpoint(latest, rules)
+        if checkpoint is not None:
+            return checkpoint
+        if (latest is None or latest["revision"] != revision or latest["manifest_digest"] != manifest_digest
+                or latest["state"] != "verified"):
+            return GateDecision(False, "release_not_currently_verified", SecurityEvent.VERIFICATION_UNAVAILABLE)
+        candidate = self._stored_manifest(latest)
+        if candidate is None:
+            return self._ledger_unavailable()
+        decision = self._check(candidate, latest["signature"], rules, machines, now)
+        if decision is not None:
+            return decision
+        if (latest["observed_image_digest"], latest["observed_playlist_digest"]) != (
+            candidate.image_digest, candidate.playlist_digest
+        ) or not latest["installation_id"] or not latest["playback_id"]:
+            return self._ledger_unavailable()
+        try:
+            approved = observations_current(
+                revision, manifest_digest, latest["installation_id"], latest["playback_id"], now
+            ) is True
+        except Exception:
+            approved = False
+        if not approved:
+            return GateDecision(False, "independent_evidence_not_current", SecurityEvent.VERIFICATION_UNAVAILABLE)
+        try:
+            observed = datetime.fromisoformat(latest["playback_observed_at"])
+            if (not timedelta(0) <= now - observed <= _MAX_OBSERVATION_AGE
+                    or latest["frames_after"] <= latest["frames_before"]):
+                return GateDecision(False, "playback_evidence_stale", SecurityEvent.PLAYBACK_UNAVAILABLE)
+        except (ValueError, TypeError):
+            return self._ledger_unavailable()
+        return GateDecision(True, "release_currently_verified")
