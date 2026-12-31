@@ -102,6 +102,11 @@ class ScenarioTests(unittest.TestCase):
     def test_sensitivity_comparison_preserves_inputs_and_rejects_mixed_currency(self):
         sweep = sensitivity(self.base, "price_minor", [Estimate(5000, "model"), Estimate(15000, "model"), None])
         self.assertEqual(sweep["baseline"]["contribution_minor"], 11350)
+        already_named = replace(self.base, scenario_id="sensitivity-1")
+        self.assertEqual(
+            sensitivity(already_named, "price_minor", [Estimate(5000, "model")])["baseline"]["scenario_id"],
+            already_named.scenario_id,
+        )
         self.assertEqual([row["contribution_delta_minor"] for row in sweep["comparisons"]], [-14500, 14500, None])
         self.assertEqual([row["scenario"]["break_even"]["orders"] for row in sweep["comparisons"]], [9, 2, None])
         for changes in ({"currency": "JPY"}, {"as_of": date(2026, 12, 31)},

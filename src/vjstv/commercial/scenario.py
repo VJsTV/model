@@ -410,8 +410,9 @@ def compare(baseline: Scenario, alternatives: Iterable[Scenario]) -> dict:
 def sensitivity(scenario: Scenario, parameter: str, values: Iterable[Estimate | None]) -> dict:
     if parameter not in INPUTS:
         raise ContractError("unknown sensitivity parameter")
+    prefix = "sweep" if scenario.scenario_id.startswith("sensitivity-") else "sensitivity"
     trials = (
-        replace(scenario, scenario_id=f"sensitivity-{number}",
+        replace(scenario, scenario_id=f"{prefix}-{number}",
                 inputs={**scenario.inputs, parameter: value})
         for number, value in enumerate(values, 1)
     )
