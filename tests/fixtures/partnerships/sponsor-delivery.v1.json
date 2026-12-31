@@ -1,0 +1,103 @@
+{
+  "schema_version": "1",
+  "obligation": {
+    "schema_version": "1",
+    "binding": {
+      "tenant": "synthetic-studio",
+      "campaign": "first-campaign",
+      "campaign_revision": 1,
+      "obligation": "broadcast",
+      "medium": "channel",
+      "outlet": "channel-1",
+      "territory": "FR",
+      "schedule_revision": "schedule-r2",
+      "placement": "opening",
+      "asset": "sponsored-creative"
+    },
+    "creative_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "window": {
+      "starts_at": "2027-02-01T21:00:00+00:00",
+      "ends_at": "2027-02-01T21:00:30+00:00"
+    },
+    "promised": 30,
+    "evidence": {
+      "evidence_id": "approved-claim",
+      "source_revision": "fixture-r1",
+      "locator": "fixture/delivery",
+      "classification": "PRIVATE",
+      "reviewed": true,
+      "schema_version": "1"
+    }
+  },
+  "cases": [
+    {
+      "id": "overlapping-probes",
+      "intervals": [
+        [
+          0,
+          20,
+          "progressing"
+        ],
+        [
+          10,
+          30,
+          "progressing"
+        ]
+      ],
+      "expected": {
+        "state": "delivered",
+        "verified_playable_seconds": "30",
+        "confirmed_missed": "0",
+        "unknown": "0"
+      }
+    },
+    {
+      "id": "frozen-output-then-gap",
+      "intervals": [
+        [
+          0,
+          20,
+          "frozen"
+        ]
+      ],
+      "expected": {
+        "state": "missed",
+        "verified_playable_seconds": "0",
+        "confirmed_missed": "20",
+        "unknown": "10"
+      }
+    },
+    {
+      "id": "unobserved",
+      "intervals": [],
+      "expected": {
+        "state": "unknown",
+        "verified_playable_seconds": "0",
+        "confirmed_missed": "0",
+        "unknown": "30"
+      }
+    },
+    {
+      "id": "contradictory-output",
+      "intervals": [
+        [
+          0,
+          20,
+          "progressing"
+        ],
+        [
+          10,
+          30,
+          "frozen"
+        ]
+      ],
+      "expected": {
+        "state": "disputed",
+        "verified_playable_seconds": "10",
+        "confirmed_missed": "10",
+        "unknown": "0",
+        "disputed": "10"
+      }
+    }
+  ]
+}
