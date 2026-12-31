@@ -49,6 +49,35 @@ def find_lead(fixture, policy, context, notice, actor):
         watch.close()
 
 
+def recheck_unrelated_opportunity(raw, artist):
+    """Use a separate current project mandate to check that the brand veto is narrowly scoped."""
+    fixture = CalendarFixture()
+    fixture.now += timedelta(days=30)
+    text = raw["notice"].replace("2027-01-16", "2027-02-20").replace("2027-01-18", "2027-02-25")
+    notice = Notice("fixture-feed", "unrelated-call", 1, fixture.now, "another-venue", "light-week",
+                    "projection-brief", "Open light festival", NoticeState.OPEN,
+                    Document(proof("unrelated-notice"), text))
+    fixture.project = notice.project_id
+    policy = AgencyPolicy(clock=lambda: fixture.now)
+    try:
+        policy.provision_project(fixture.tenant, fixture.project, "unrelated-r1")
+        policy.provision_member(fixture.tenant, fixture.project, "manager", Role.MANAGER)
+        policy.admit_verified_subject(fixture.tenant, artist, artist)
+        consent = AgencyScope(fixture.tenant, fixture.project, artist, Purpose.MATCHING, frozenset({Field.FIT}),
+                              fixture.now, fixture.now + timedelta(days=10))
+        policy.consent(artist, consent)
+        policy.delegate(artist, "manager", consent)
+        policy.provision_grant("manager", consent, Action.READ)
+
+        def context(actor, subject, action, fields):
+            return policy.issue_context(actor, fixture.tenant, fixture.project, subject, Purpose.MATCHING, fields,
+                                        fixture.now + timedelta(minutes=5), action=action)
+
+        return find_lead(fixture, policy, context, notice, artist)
+    finally:
+        policy.close()
+
+
 def run(raw, variant):
     fixture = CalendarFixture()
     notice = Notice("fixture-feed", "n1", 1, fixture.now, raw["organizer"], raw["edition"], "projection-brief",
@@ -211,6 +240,8 @@ def run(raw, variant):
         report = {"project_id": scope.project, "lead": lead, "shortlist": selection, "hold": hold.to_wire(),
                   "project_brief": brief.to_wire(), "client": draft, "project_approvals": approvals,
                   "proposal_digest": proposal.digest, "artist_id": people[0]}
+        if variant == "unavailable_model":
+            return report | {"stage": "withheld"}
         if variant == "changed_date":
             moved = extract(scope.project, (Document(proof("client-change"), raw["client_brief"].replace(
                 "2027-01-18", "2027-01-21")),))

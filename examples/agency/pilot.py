@@ -11,6 +11,7 @@ from vjstv.agency.agent_contracts import Access, Artifact, Budget, Fact, FactKey
 from vjstv.contracts import EvidenceRef, SourceRef, Visibility
 
 from . import pilot_campaign, pilot_project
+from .pilot_checks import check
 from .pinned_rehearsal import block_external_actions
 
 ROOT = Path(__file__).parent
@@ -75,15 +76,16 @@ def run(variant):
     project = pilot_project.run(fixture, variant)
     output = {"schema_version": "1", "variant": variant, "offline": True, "project_id": project["project_id"],
               "project_status": project["stage"], "external_actions": 0}
-    if project["stage"] == "withheld":
-        return output | {"reason": project["reason"], "review_record": project, "external_reports": None}
     if variant == "unavailable_model":
         cards = workflow_cards(project, None, model_required=True)
         if cards["manager"]["stop_reason"] != "model_unavailable" or "draft" in cards["manager"]:
             raise AssertionError("unavailable model produced a review draft")
         return output | {"reason": cards["manager"]["stop_reason"], "agent_views": cards, "external_reports": None}
+    if project["stage"] == "withheld":
+        return output | {"reason": project["reason"], "review_record": project, "external_reports": None}
     campaign = pilot_campaign.run(project, variant)
     cards = workflow_cards(project, campaign, model_required=False)
+    unrelated = pilot_project.recheck_unrelated_opportunity(fixture, project["artist_id"]) if variant == "revoked_consent" else None
     producer = None
     if "delivery" in campaign:
         allowed = {"medium", "state", "credited", "verified_playable_seconds", "verified_page_renders",
@@ -95,7 +97,7 @@ def run(variant):
         "reason": campaign.get("reason"),
         "agent_views": cards,
         "role_views": {
-            Role.TALENT: {"artist_id": project["artist_id"], "eligible_for_unrelated_work": project["lead"]["status"] == "active",
+            Role.TALENT: {"artist_id": project["artist_id"], "unrelated_opportunity_after_veto": unrelated,
                           "lead": project["lead"], "settlement": next(
                               row for row in project["settlement"]["artists"] if row["artist"] == project["artist_id"])},
             Role.MATCHING: project["shortlist"],
@@ -118,6 +120,7 @@ def main():
     args = parser.parse_args()
     sys.addaudithook(block_external_actions)
     results = [run(variant) for variant in (VARIANTS if args.variant == "all" else (args.variant,))]
+    check(results, ROOT / "pilot-expected.v1.json")
     print(json.dumps(results, indent=2, sort_keys=True))
 
 

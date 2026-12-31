@@ -1,0 +1,19 @@
+{
+  "schema_version": "1",
+  "variants": {
+    "baseline": {"project_status": "archived", "campaign_status": "reconciled_simulation", "playback_seconds": "30", "placement_state": "delivered"},
+    "changed_date": {"project_status": "withheld", "reason": "stale_approval"},
+    "revoked_consent": {"project_status": "archived", "campaign_status": "withheld", "reason": "consent_revoked", "unrelated_lead": "active"},
+    "unavailable_model": {"project_status": "withheld", "reason": "model_unavailable"},
+    "contradictory_evidence": {"project_status": "withheld", "reason": "contradictory_evidence"},
+    "partial_broadcast": {"project_status": "archived", "campaign_status": "reconciled_simulation", "playback_seconds": "15", "placement_state": "missed"}
+  },
+  "budget": {
+    "currency": "EUR",
+    "client_total_minor": 400000,
+    "artist_total_net_minor": 180000,
+    "project_contribution_minor": 180000,
+    "sponsor_fee_minor": 9000,
+    "sponsor_contribution_minor": 2900
+  }
+}
