@@ -49,11 +49,14 @@ class BrokerTextSimilarity:
     evidence_current: Callable[[EvidenceRef], bool]
     dimensions: int
     timeout_ms: int = 12000
+    minimum_cosine: float = 0.65
 
     def __post_init__(self):
         SemanticResult(self.model_digest, self.model_evidence, ())
         number(self.dimensions, 1, 4096)
         number(self.timeout_ms, 50, 60000)
+        if type(self.minimum_cosine) not in (int, float) or not 0 < self.minimum_cosine <= 1:
+            raise ContractError("invalid catalogue embedding threshold")
 
     def _embed(self, label, deadline):
         timeout = int((deadline - monotonic()) * 1000)
@@ -96,7 +99,7 @@ class BrokerTextSimilarity:
                 if vector is None:
                     return None
                 score = min(1.0, fsum(left * right for left, right in zip(anchor, vector, strict=True)))
-                if score > 0:
+                if score >= self.minimum_cosine:
                     scores.append((row.key, score))
             if (monotonic() >= deadline or self.query_allowed(query) is not True
                     or not current(self.model_evidence)

@@ -121,3 +121,15 @@ class IndustryDiscoveryTests(CatalogueTestCase):
         fixture.hidden.add(fixture.asset.evidence.evidence_id)
         self.assertFalse(hits("FI", **settings))
         self.assertFalse(hits("FI"))
+
+    def test_small_positive_cosine_does_not_create_a_discovery_hit(self):
+        proof = CatalogueFixture.evidence("approved-embedder")
+        digest = "sha256:" + "a" * 64
+        router = Mock()
+        router.infer.side_effect = lambda request: {
+            "status": "completed", "model_digest": digest,
+            "output": [1.0, 0.0] if request["prompt"] == "new practitioner" else [0.1, 0.995],
+        }
+        semantic = BrokerTextSimilarity(router, digest, proof, lambda _: True,
+                                       self.evidence_allowed, dimensions=2)
+        self.assertFalse(discover(query=Query("new practitioner"), semantic=semantic, **self.scope).hits)

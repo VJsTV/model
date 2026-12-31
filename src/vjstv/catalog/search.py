@@ -316,8 +316,13 @@ def discover(
             return _rank(view, query, as_of, semantic, access)
         return _rank(view, query, as_of)
 
-    return project_current(catalog, access, as_of, creative, rank,
-                           lambda: SearchResult("", query.mode, 0, 0, ()))
+    def unavailable():
+        return SearchResult("", query.mode, 0, 0, ())
+
+    result = project_current(catalog, access, as_of, creative, rank, unavailable)
+    if any(hit.semantic_model and not all(map(access.evidence, hit.evidence)) for hit in result.hits):
+        return project_current(catalog, access, as_of, creative, lambda view: _rank(view, query, as_of), unavailable)
+    return result
 
 
 def project_current(catalog, access, as_of, creative, project, unavailable):

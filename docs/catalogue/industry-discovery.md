@@ -39,7 +39,9 @@ configure a local broker with the `embedding` capability and
 `catalogue_discovery` purpose, then attach `BrokerTextSimilarity` using the
 approved model digest, vector dimensions, license evidence and both query and
 source admission checks. Only public, eligible node labels are sent to the
-broker. The ranker compares up to 24 labels per query. It ranks lexical
+broker. The ranker compares up to 24 labels per query and drops matches below
+the configurable cosine floor. The default is 0.65. Review that threshold
+against the exact model and the intended query mix. It ranks lexical
 candidates first for admission to that small set, then takes remaining
 candidates in stable ID order. A busy worker, unavailable model, drift, timeout
 or incompatible vector leaves the lexical and graph results available.
