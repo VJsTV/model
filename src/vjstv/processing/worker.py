@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from array import array
 from collections.abc import Callable
 from contextlib import contextmanager, ExitStack
 from dataclasses import dataclass
@@ -10,6 +11,7 @@ import os
 from pathlib import Path
 import selectors
 import signal
+import socket
 import stat
 import subprocess
 import sys
@@ -112,12 +114,27 @@ class Worker:
     ):
         limits = self.limits
         check_stop(stop)
-        # A buffered read can leave the descriptor ahead of the Python cursor.
-        source.seek(0, os.SEEK_END)
-        source.seek(0)
         with ExitStack() as cleanup:
             binary = cleanup.enter_context(pin.open())
             guard = cleanup.enter_context(self.tools.lockdown.open())
+            try:
+                # Reopen the same inode read-only with a fresh offset, even when probing a derivative.
+                media = os.open(f"/proc/self/fd/{source.fileno()}", os.O_RDONLY | os.O_NONBLOCK)
+            except OSError:
+                raise ProcessingError("invalid_job_descriptor") from None
+            cleanup.callback(os.close, media)
+            source_stat = os.fstat(media)
+            if not stat.S_ISREG(source_stat.st_mode):
+                raise ProcessingError("invalid_job_descriptor")
+            if output is not None:
+                target_stat = os.fstat(output.fileno())
+                if not stat.S_ISREG(target_stat.st_mode) or os.path.samestat(
+                    source_stat, target_stat
+                ):
+                    raise ProcessingError("invalid_job_descriptor")
+            sender, receiver = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+            cleanup.enter_context(sender)
+            cleanup.enter_context(receiver)
             ready_read, ready_write = os.pipe()
             cleanup.callback(os.close, ready_read)
             try:
@@ -129,26 +146,41 @@ class Worker:
                         str(binary),
                         str(guard),
                         str(ready_write),
+                        str(receiver.fileno()),
                         str(limits.cpu_seconds),
                         str(limits.memory_mib * 1024**2),
                         str(limits.output_bytes),
                         *args,
                     ),
-                    stdin=source,
-                    stdout=output if output is not None else subprocess.PIPE,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL if output is not None else subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     start_new_session=True,
-                    pass_fds=(binary, guard, ready_write),
+                    pass_fds=(binary, guard, ready_write, receiver.fileno()),
                     env={"LC_ALL": "C", "PATH": "/nonexistent"},
                 )
             except OSError:
                 raise ProcessingError("worker_unavailable") from None
             finally:
                 os.close(ready_write)
+                receiver.close()
+
+            def authorize_descriptors():
+                descriptors = array("i", [media])
+                if output is not None:
+                    descriptors.append(output.fileno())
+                check_stop(stop)
+                try:
+                    sender.sendmsg(
+                        [b"B" if output is not None else b"I"],
+                        [(socket.SOL_SOCKET, socket.SCM_RIGHTS, descriptors)],
+                    )
+                except OSError:
+                    raise ProcessingError("isolation_unconfirmed") from None
 
             with process:
                 try:
-                    return self._collect(process, ready_read, stop)
+                    return self._collect(process, ready_read, stop, authorize_descriptors)
                 finally:
                     if process.poll() is None:
                         try:
@@ -156,7 +188,7 @@ class Worker:
                         except ProcessLookupError:
                             pass
 
-    def _collect(self, process, ready_fd, stop):
+    def _collect(self, process, ready_fd, stop, authorize_descriptors):
         expires = monotonic() + self.limits.wall_seconds
         captured = bytearray()
         output_size = 0
@@ -177,8 +209,9 @@ class Worker:
                         selector.unregister(event.fileobj)
                     elif event.data == "readiness":
                         readiness.extend(chunk)
-                        if len(readiness) > 1:
+                        if readiness != b"R":
                             raise ProcessingError("isolation_unconfirmed")
+                        authorize_descriptors()
                     else:
                         output_size += len(chunk)
                         if output_size > self.limits.log_bytes:

@@ -218,3 +218,12 @@ class NativeWorkerTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ProcessingError, "worker_timeout"):
                 worker._run(pinned(binary), ("boundary", "wait"), source, None, lambda: None)
+
+    def test_failed_preload_receives_no_input_or_output_descriptor(self):
+        invalid = self.root / "invalid-guard.so"
+        invalid.write_text("synthetic invalid loader input")
+        worker = Worker(replace(self.tools, lockdown=pinned(invalid)))
+        with self.source.open("rb") as source, TemporaryFile(dir=self.root) as output:
+            with self.assertRaisesRegex(ProcessingError, "isolation_unconfirmed"):
+                worker._run(pinned(shutil.which("cat")), ("cat",), source, output, lambda: None)
+            self.assertEqual(output.read(), b"")
