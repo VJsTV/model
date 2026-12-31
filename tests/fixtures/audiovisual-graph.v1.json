@@ -1,0 +1,1946 @@
+{
+  "schema_version": "1",
+  "revision": "graph-fixture-v1",
+  "identity_snapshot_digest": "2c9ad902c5463ccc9551a00caab7fdb9bb289ccd9f07afacdf91bdbd9785228b",
+  "nodes": [
+    {
+      "key": {
+        "kind": "person",
+        "id": "artist-aurora-a"
+      },
+      "label": "Auróra Grid",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-artist-aurora-a",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-artist-aurora-a",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-artist-aurora-a",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "person",
+        "id": "artist-aurora-b"
+      },
+      "label": "Auróra Grid",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-artist-aurora-b",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-artist-aurora-b",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-artist-aurora-b",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "person",
+        "id": "artist-near"
+      },
+      "label": "Aurora Grids",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-artist-near",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-artist-near",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-artist-near",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "person",
+        "id": "artist-import"
+      },
+      "label": "Fold Pattern",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-artist-import",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-artist-import",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-artist-import",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "studio",
+        "id": "studio-a"
+      },
+      "label": "Studio Fixture A",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-studio-a",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-studio-a",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-studio-a",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "studio",
+        "id": "studio-b"
+      },
+      "label": "Studio Fixture B",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-studio-b",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-studio-b",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-studio-b",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "collective",
+        "id": "collective-a"
+      },
+      "label": "Auróra Grid",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-collective-a",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-collective-a",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-collective-a",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "team",
+        "id": "team-a"
+      },
+      "label": "Temporary Fixture Team",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-team-a",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-team-a",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-team-a",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "person",
+        "id": "private-artist"
+      },
+      "label": "Hidden Synthetic Person",
+      "visibility": "PRIVATE",
+      "proof": {
+        "claim_id": "node-private-artist",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-private-artist",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-private-artist",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "label": "Spectral Architecture",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-project-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-project-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-project-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "label": "Modular Horizon",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-work-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-work-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-work-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "label": "Horizon at Night Light",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-performance-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-performance-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-performance-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "recording",
+        "id": "recording-1"
+      },
+      "label": "Horizon archival camera",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-recording-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-recording-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-recording-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "media_edition",
+        "id": "edition-1"
+      },
+      "label": "Horizon edited screening",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-edition-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-edition-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-edition-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "festival",
+        "id": "festival-1"
+      },
+      "label": "Night Light Festival",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-festival-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-festival-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-festival-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "event_edition",
+        "id": "festival-2025"
+      },
+      "label": "Night Light 2025",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-festival-2025",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-festival-2025",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-festival-2025",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "venue",
+        "id": "venue-1"
+      },
+      "label": "Fixture Planetarium",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-venue-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-venue-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-venue-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "location",
+        "id": "city-1"
+      },
+      "label": "Fixture City",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-city-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-city-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-city-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "installation",
+        "id": "installation-1"
+      },
+      "label": "Responsive Lattice",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-installation-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-installation-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-installation-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "exhibition",
+        "id": "exhibition-1"
+      },
+      "label": "Lattice exhibition",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-exhibition-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-exhibition-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-exhibition-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "software",
+        "id": "tool-1"
+      },
+      "label": "SyntheticRealtime",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-tool-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-tool-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-tool-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "software",
+        "id": "tool-2"
+      },
+      "label": "Fixture Creative Coding",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-tool-2",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-tool-2",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-tool-2",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "technique",
+        "id": "mapping-1"
+      },
+      "label": "Projection mapping",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-mapping-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-mapping-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-mapping-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "technique",
+        "id": "tracking-1"
+      },
+      "label": "Audience tracking",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-tracking-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-tracking-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-tracking-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "system",
+        "id": "system-dome"
+      },
+      "label": "Fulldome display chain",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-system-dome",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-system-dome",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-system-dome",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "system",
+        "id": "system-led"
+      },
+      "label": "LED display wall",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-system-led",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-system-led",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-system-led",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "system",
+        "id": "system-laser"
+      },
+      "label": "Laser display system",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-system-laser",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-system-laser",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-system-laser",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "hardware",
+        "id": "server-1"
+      },
+      "label": "Fixture media server",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-server-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-server-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-server-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "hardware",
+        "id": "camera-1"
+      },
+      "label": "Fixture production camera",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-camera-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-camera-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-camera-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "hardware",
+        "id": "audio-1"
+      },
+      "label": "Multichannel audio system",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-audio-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-audio-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-audio-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "protocol",
+        "id": "control-1"
+      },
+      "label": "Synthetic lighting control",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-control-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-control-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-control-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "aesthetic",
+        "id": "aesthetic-1"
+      },
+      "label": "Geometric minimalism",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-aesthetic-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-aesthetic-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-aesthetic-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "format",
+        "id": "live-av"
+      },
+      "label": "Live audiovisual performance",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-live-av",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-live-av",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-live-av",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "fulldome"
+      },
+      "label": "Fulldome projection",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-fulldome",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-fulldome",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-fulldome",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "immersive"
+      },
+      "label": "Immersive environments",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-immersive",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-immersive",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-immersive",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "interactive"
+      },
+      "label": "Interactive installations",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-interactive",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-interactive",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-interactive",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "real-time"
+      },
+      "label": "Real-time graphics",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-real-time",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-real-time",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-real-time",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "large-scale"
+      },
+      "label": "Large-scale audiovisual productions",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-large-scale",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-large-scale",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-large-scale",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "asset",
+        "id": "asset-1"
+      },
+      "label": "Synthetic master reference",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-asset-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-asset-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-asset-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "loop_pack",
+        "id": "pack-1"
+      },
+      "label": "Fixture loop pack",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-pack-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-pack-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-pack-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "scene",
+        "id": "scene-1"
+      },
+      "label": "Horizon scene 1",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-scene-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-scene-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-scene-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "reference",
+        "id": "reference-1"
+      },
+      "label": "Synthetic catalogue reference",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-reference-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-reference-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-reference-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "client",
+        "id": "client-1"
+      },
+      "label": "Synthetic restricted commissioner",
+      "visibility": "RESTRICTED",
+      "proof": {
+        "claim_id": "node-client-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-client-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-client-1",
+          "classification": "RESTRICTED",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "software",
+        "id": "secret-tool"
+      },
+      "label": "Hidden synthetic search term",
+      "visibility": "PRIVATE",
+      "proof": {
+        "claim_id": "node-secret-tool",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-secret-tool",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-secret-tool",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      }
+    }
+  ],
+  "aliases": [
+    {
+      "key": {
+        "kind": "capability",
+        "id": "fulldome"
+      },
+      "text": "360 dome",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "dome-synonym",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:dome-synonym",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/dome-synonym",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "real-time"
+      },
+      "text": "live graphics",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "realtime-synonym",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:realtime-synonym",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/realtime-synonym",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "studio",
+        "id": "studio-a"
+      },
+      "text": "Fixture Studio Previous",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "former-studio-label",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:former-studio-label",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/former-studio-label",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "period": {
+        "until_date": "2025-01-01"
+      }
+    },
+    {
+      "key": {
+        "kind": "person",
+        "id": "artist-aurora-a"
+      },
+      "text": "オーロラ・グリッド",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "name-japanese",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:name-japanese",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/name-japanese",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "text": "first-show",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "expired-programme-slug",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:expired-programme-slug",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/expired-programme-slug",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "period": {
+        "until_date": "2025-01-01"
+      }
+    },
+    {
+      "key": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "text": "first-show",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "replacement-programme-slug",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:replacement-programme-slug",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/replacement-programme-slug",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "period": {
+        "from_date": "2025-01-01"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "part_of_project",
+      "target": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-part_of_project-project-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-part_of_project-project-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-part_of_project-project-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "performance_of",
+      "target": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-performance_of-work-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-performance_of-work-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-performance_of-work-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "recording",
+        "id": "recording-1"
+      },
+      "relation": "recording_of",
+      "target": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "recording-1-recording_of-performance-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:recording-1-recording_of-performance-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/recording-1-recording_of-performance-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "media_edition",
+        "id": "edition-1"
+      },
+      "relation": "media_edition_of",
+      "target": {
+        "kind": "recording",
+        "id": "recording-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "edition-1-media_edition_of-recording-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:edition-1-media_edition_of-recording-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/edition-1-media_edition_of-recording-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "asset",
+        "id": "asset-1"
+      },
+      "relation": "asset_of",
+      "target": {
+        "kind": "media_edition",
+        "id": "edition-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "asset-1-asset_of-edition-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:asset-1-asset_of-edition-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/asset-1-asset_of-edition-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "scene",
+        "id": "scene-1"
+      },
+      "relation": "scene_of",
+      "target": {
+        "kind": "recording",
+        "id": "recording-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "scene-1-scene_of-recording-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:scene-1-scene_of-recording-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/scene-1-scene_of-recording-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "part_of_pack",
+      "target": {
+        "kind": "loop_pack",
+        "id": "pack-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-part_of_pack-pack-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-part_of_pack-pack-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-part_of_pack-pack-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "references",
+      "target": {
+        "kind": "reference",
+        "id": "reference-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-references-reference-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-references-reference-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-references-reference-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "installation",
+        "id": "installation-1"
+      },
+      "relation": "part_of_project",
+      "target": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "installation-1-part_of_project-project-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:installation-1-part_of_project-project-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/installation-1-part_of_project-project-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "exhibition",
+        "id": "exhibition-1"
+      },
+      "relation": "part_of_project",
+      "target": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "exhibition-1-part_of_project-project-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:exhibition-1-part_of_project-project-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/exhibition-1-part_of_project-project-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "programmed_at",
+      "target": {
+        "kind": "event_edition",
+        "id": "festival-2025"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-programmed_at-festival-2025",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-programmed_at-festival-2025",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-programmed_at-festival-2025",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "installation",
+        "id": "installation-1"
+      },
+      "relation": "programmed_at",
+      "target": {
+        "kind": "event_edition",
+        "id": "festival-2025"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "installation-1-programmed_at-festival-2025",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:installation-1-programmed_at-festival-2025",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/installation-1-programmed_at-festival-2025",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "event_edition",
+        "id": "festival-2025"
+      },
+      "relation": "edition_of_festival",
+      "target": {
+        "kind": "festival",
+        "id": "festival-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "festival-2025-edition_of_festival-festival-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:festival-2025-edition_of_festival-festival-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/festival-2025-edition_of_festival-festival-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "event_edition",
+        "id": "festival-2025"
+      },
+      "relation": "held_at",
+      "target": {
+        "kind": "venue",
+        "id": "venue-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "festival-2025-held_at-venue-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:festival-2025-held_at-venue-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/festival-2025-held_at-venue-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "venue",
+        "id": "venue-1"
+      },
+      "relation": "located_in",
+      "target": {
+        "kind": "location",
+        "id": "city-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "venue-1-located_in-city-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:venue-1-located_in-city-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/venue-1-located_in-city-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "verified_use",
+      "target": {
+        "kind": "system",
+        "id": "system-dome"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-verified_use-system-dome",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-verified_use-system-dome",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-verified_use-system-dome",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "verified_use",
+      "target": {
+        "kind": "hardware",
+        "id": "server-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-verified_use-server-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-verified_use-server-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-verified_use-server-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "verified_use",
+      "target": {
+        "kind": "software",
+        "id": "tool-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-verified_use-tool-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-verified_use-tool-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-verified_use-tool-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "installation",
+        "id": "installation-1"
+      },
+      "relation": "verified_use",
+      "target": {
+        "kind": "software",
+        "id": "tool-2"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "installation-1-verified_use-tool-2",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:installation-1-verified_use-tool-2",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/installation-1-verified_use-tool-2",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "exhibition",
+        "id": "exhibition-1"
+      },
+      "relation": "reported_use",
+      "target": {
+        "kind": "system",
+        "id": "system-laser"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "exhibition-1-reported_use-system-laser",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:exhibition-1-reported_use-system-laser",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/exhibition-1-reported_use-system-laser",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "system",
+        "id": "system-led"
+      },
+      "relation": "compatible_with",
+      "target": {
+        "kind": "protocol",
+        "id": "control-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "system-led-compatible_with-control-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:system-led-compatible_with-control-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/system-led-compatible_with-control-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "verified_use",
+      "target": {
+        "kind": "hardware",
+        "id": "camera-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-verified_use-camera-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-verified_use-camera-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-verified_use-camera-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "reported_use",
+      "target": {
+        "kind": "hardware",
+        "id": "audio-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-reported_use-audio-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-reported_use-audio-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-reported_use-audio-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "technique",
+        "id": "mapping-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-demonstrates-mapping-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-demonstrates-mapping-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-demonstrates-mapping-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "installation",
+        "id": "installation-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "technique",
+        "id": "tracking-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "installation-1-demonstrates-tracking-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:installation-1-demonstrates-tracking-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/installation-1-demonstrates-tracking-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "has_aesthetic",
+      "target": {
+        "kind": "aesthetic",
+        "id": "aesthetic-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-has_aesthetic-aesthetic-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-has_aesthetic-aesthetic-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-has_aesthetic-aesthetic-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "has_format",
+      "target": {
+        "kind": "format",
+        "id": "live-av"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-has_format-live-av",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-has_format-live-av",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-has_format-live-av",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "capability",
+        "id": "fulldome"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-demonstrates-fulldome",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-demonstrates-fulldome",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-demonstrates-fulldome",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "capability",
+        "id": "real-time"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-demonstrates-real-time",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-demonstrates-real-time",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-demonstrates-real-time",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "capability",
+        "id": "interactive"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-demonstrates-interactive",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-demonstrates-interactive",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-demonstrates-interactive",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "capability",
+        "id": "large-scale"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-demonstrates-large-scale",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-demonstrates-large-scale",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-demonstrates-large-scale",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "capability",
+        "id": "fulldome"
+      },
+      "relation": "narrower_than",
+      "target": {
+        "kind": "capability",
+        "id": "immersive"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "fulldome-narrower_than-immersive",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:fulldome-narrower_than-immersive",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/fulldome-narrower_than-immersive",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "relation": "requires",
+      "target": {
+        "kind": "capability",
+        "id": "interactive"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "project-1-requires-interactive",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:project-1-requires-interactive",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/project-1-requires-interactive",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "relation": "commissioned_by",
+      "target": {
+        "kind": "client",
+        "id": "client-1"
+      },
+      "visibility": "RESTRICTED",
+      "proof": {
+        "claim_id": "project-1-commissioned_by-client-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:project-1-commissioned_by-client-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/project-1-commissioned_by-client-1",
+          "classification": "RESTRICTED",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "verified_use",
+      "target": {
+        "kind": "software",
+        "id": "secret-tool"
+      },
+      "visibility": "PRIVATE",
+      "proof": {
+        "claim_id": "work-1-verified_use-secret-tool",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-verified_use-secret-tool",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-verified_use-secret-tool",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "work",
+        "id": "work-1"
+      },
+      "relation": "requires",
+      "target": {
+        "kind": "system",
+        "id": "system-led"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "work-1-requires-system-led",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:work-1-requires-system-led",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/work-1-requires-system-led",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "version": "fixture-v2",
+      "specification": {
+        "metric": "frame_rate",
+        "value": 60,
+        "unit": "Hz"
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "technique",
+        "id": "tracking-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "performance-1-demonstrates-tracking-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-1-demonstrates-tracking-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-1-demonstrates-tracking-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      },
+      "occurred_on": "2025-06-07",
+      "period": {
+        "until_date": "2026-01-01"
+      }
+    },
+    {
+      "source": {
+        "kind": "performance",
+        "id": "performance-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "technique",
+        "id": "tracking-1"
+      },
+      "visibility": "PRIVATE",
+      "proof": {
+        "claim_id": "performance-tracking-dispute",
+        "state": "disputed",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:performance-tracking-dispute",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/performance-tracking-dispute",
+          "classification": "PRIVATE",
+          "reviewed": true
+        }
+      },
+      "occurred_on": "2025-06-07",
+      "period": {
+        "until_date": "2026-01-01"
+      }
+    }
+  ]
+}
