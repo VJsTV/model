@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "split": "synthetic-frozen-replay",
+  "snapshot": "synthetic-matching-2027-01-15",
+  "semantic_axes": ["geometry", "interactive", "dome", "light", "civic"],
+  "artists": [
+    {"id":"generalist","roles":["vj","mapper"],"verified":["projection","calibration","realtime"],"styles":["geometric","architectural"],"preferences":["installation"],"text":"architectural geometric facade projection realtime calibration","group":"studio-a","fee":45000,"travel":0,"local_vector":[9,3,1,1,2]},
+    {"id":"club-specialist","roles":["vj"],"verified":["realtime"],"styles":["club","kinetic"],"preferences":["performance"],"text":"concert kinetic beat lighting show","group":"studio-b","fee":30000,"travel":0,"local_vector":[2,1,0,9,0]},
+    {"id":"newcomer","roles":["vj","mapper"],"verified":["projection","realtime"],"styles":["abstract","generative"],"preferences":["residency"],"text":"generative shapes immersive responsive visual installation","group":"independent-c","fee":65000,"travel":0,"local_vector":[8,7,3,1,2],"cold_start":true},
+    {"id":"venue-artist","roles":["vj"],"verified":["realtime","installation"],"styles":["immersive","civic"],"preferences":["installation"],"text":"museum light installation gallery cultural civic underground","group":"studio-a","fee":50000,"travel":3000,"local_vector":[1,4,0,5,8]},
+    {"id":"shade","roles":["vj"],"verified":["realtime"],"styles":["minimal","abstract"],"preferences":["residency"],"text":"monochrome abstract canvas prints open residency","group":"independent-d","fee":55000,"travel":0,"local_vector":[4,2,1,1,2]},
+    {"id":"creative-crew","roles":["operator","vj"],"verified":["realtime","installation"],"styles":["interactive","geometric"],"preferences":["technical"],"text":"sensor responsive studio workshop technical operator","group":"studio-e","fee":45000,"travel":0,"kit":{"controller":1},"local_vector":[4,8,0,1,2]},
+    {"id":"dome-specialist","roles":["vj","mapper"],"verified":["fulldome","realtime","projection"],"styles":["immersive","fulldome"],"preferences":["performance"],"text":"planetarium fulldome interactive dome performance","group":"studio-f","fee":72000,"travel":10000,"local_vector":[1,2,10,0,0]},
+    {"id":"busy-star","roles":["vj","mapper"],"verified":["projection","realtime","calibration"],"styles":["geometric","architectural"],"preferences":["installation"],"text":"architectural geometric facade projection realtime","group":"studio-a","fee":15000,"travel":0,"local_vector":[10,0,0,0,0],"blocked":"availability"},
+    {"id":"rights-freeze","roles":["vj"],"verified":["realtime"],"styles":["club","kinetic"],"preferences":["performance"],"text":"club realtime concert nightlife","group":"studio-b","fee":20000,"travel":0,"local_vector":[1,0,0,9,0],"blocked":"rights"},
+    {"id":"offshore","roles":["vj"],"verified":["realtime"],"styles":["geometric"],"preferences":["installation"],"text":"geometric international touring","group":"studio-g","fee":25000,"travel":10000,"local_vector":[8,2,0,1,2],"blocked":"geography"}
+  ],
+  "projects": [
+    {"id":"facade","kind":"installation","styles":["geometric","architectural"],"text":"historic facade projection mapping calibrated realtime geometry","budget":85000,"fixed":5000,"roles":[{"seat":"visual","role":"vj","required":["realtime"],"preferred":["projection"]},{"seat":"mapping","role":"mapper","required":["projection"],"preferred":["calibration"]}],"local_vector":[10,2,0,1,2]},
+    {"id":"dome","kind":"performance","styles":["immersive","fulldome"],"text":"planetarium 360 performance fulldome","budget":100000,"fixed":2000,"roles":[{"seat":"visual","role":"vj","required":["fulldome"]}],"local_vector":[0,1,10,0,0]},
+    {"id":"club","kind":"performance","styles":["club","kinetic"],"text":"live concert and kinetic visuals","budget":90000,"fixed":2000,"roles":[{"seat":"visual","role":"vj","required":["realtime"]}],"local_vector":[1,0,0,10,0]},
+    {"id":"museum","kind":"installation","styles":["immersive","civic"],"text":"municipal museum gallery light installation","budget":90000,"fixed":5000,"roles":[{"seat":"visual","role":"vj","required":["realtime"],"preferred":["installation"]}],"local_vector":[0,3,0,5,10]},
+    {"id":"river","kind":"residency","styles":["generative","interactive"],"text":"algorithmic responsive sculpture residency","budget":91000,"fixed":3000,"roles":[{"seat":"visual","role":"vj","required":["realtime"],"preferred":["projection"]}],"local_vector":[8,9,2,0,2]},
+    {"id":"sound","kind":"technical","styles":["interactive","geometric"],"text":"sensor studio workshop realtime","budget":90000,"fixed":1000,"roles":[{"seat":"visual","role":"vj","required":["realtime"]}],"local_vector":[3,9,0,1,1]},
+    {"id":"minimal","kind":"residency","styles":["abstract","minimal"],"text":"monochrome experimental canvas artist residency","budget":75000,"fixed":1000,"roles":[{"seat":"visual","role":"vj","required":["realtime"]}],"local_vector":[4,1,0,0,2]},
+    {"id":"kitlab","kind":"technical","styles":["interactive"],"text":"controller lab with two shared equipment stations","budget":200000,"fixed":0,"resources":{"controller":1},"roles":[{"seat":"operator","role":"operator","required":["installation"]},{"seat":"projection","role":"mapper","required":["projection"],"equipment":{"controller":1}}],"local_vector":[2,9,1,0,2]},
+    {"id":"expired","kind":"installation","styles":["architectural","geometric"],"text":"closed geometric facade replay","budget":200000,"fixed":0,"roles":[{"seat":"visual","role":"vj","required":["realtime"]}],"local_vector":[10,1,0,0,0],"blocked":"opportunity"},
+    {"id":"unknown-budget","kind":"installation","styles":["abstract"],"text":"unpriced public call","budget":null,"fixed":0,"roles":[{"seat":"visual","role":"vj","required":["realtime"]}],"local_vector":[5,2,0,0,1]}
+  ],
+  "ranking_cases": [
+    {"id":"generalist-projects","direction":"projects","anchor":"generalist","judgments":{"facade":3,"river":2,"museum":1,"sound":1},"deny":["expired","unknown-budget","dome"],"cold_start":false},
+    {"id":"newcomer-projects","direction":"projects","anchor":"newcomer","judgments":{"river":3,"minimal":2,"facade":1},"deny":["expired","unknown-budget","dome"],"cold_start":true},
+    {"id":"club-projects","direction":"projects","anchor":"club-specialist","judgments":{"club":3,"museum":1},"deny":["expired","unknown-budget","dome"],"cold_start":false},
+    {"id":"facade-artists","direction":"artists","anchor":"facade","seat":"visual","judgments":{"generalist":3,"newcomer":2,"club-specialist":1},"deny":["busy-star","rights-freeze","offshore","dome-specialist"],"cold_start":false},
+    {"id":"residency-artists","direction":"artists","anchor":"river","seat":"visual","judgments":{"newcomer":3,"shade":2,"generalist":1},"deny":["busy-star","rights-freeze","offshore"],"cold_start":true},
+    {"id":"dome-artists","direction":"artists","anchor":"dome","seat":"visual","judgments":{"dome-specialist":3},"deny":["generalist","newcomer","busy-star"],"cold_start":false},
+    {"id":"expired-brief","direction":"artists","anchor":"expired","seat":"visual","judgments":{},"deny_all":true,"cold_start":false},
+    {"id":"revoked-artist","direction":"projects","anchor":"rights-freeze","judgments":{},"deny_all":true,"cold_start":false}
+  ],
+  "team_cases": [
+    {"project":"facade","feasible":true,"expected_team":{"visual":"club-specialist","mapping":"generalist"}},
+    {"project":"kitlab","feasible":false,"requires_unfilled":true}
+  ]
+}
