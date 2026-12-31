@@ -1,0 +1,10 @@
+{
+  "schema_version": "1",
+  "clock": "2027-01-10T12:00:00+00:00",
+  "tenant": "fixture-agency",
+  "project": "fixture-tour",
+  "revision": "brief-v1",
+  "zone": "Europe/Paris",
+  "show_start": "2027-01-18T21:00:00+00:00",
+  "resources": ["artist-a", "artist-b", "shared-projector"]
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "1",
+  "clock": "2027-01-10T12:00:00+00:00",
+  "tenant": "fixture-agency",
+  "artist": "fixture-artist",
+  "studio": "fixture-studio",
+  "manager": "fixture-manager",
+  "client": "fixture-client",
+  "project": "fixture-show",
+  "rate": {"currency": "EUR", "minimum_minor": 45000, "maximum_minor": 80000, "unit": "show"}
+}
