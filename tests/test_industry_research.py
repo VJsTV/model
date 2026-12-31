@@ -24,8 +24,8 @@ def reviewed(register, drive):
         assert register.admit(item.source_id, item.revision, True)
 
 
-def corpus(register, **options):
-    return ResearchCorpus(register, purpose="industry-research", authorized=lambda *_: True,
+def corpus(register, *, purpose="industry-research", **options):
+    return ResearchCorpus(register, purpose=purpose, authorized=lambda *_: True,
                           clock=lambda: NOW, **options)
 
 
@@ -128,3 +128,45 @@ class IndustryResearchTests(unittest.TestCase):
                 drive.documents.clear()
                 self.assertEqual(restored.refresh(drive), 0)
                 self.assertEqual(restored.search("ＳＴＲＡＳＳＥ"), [original])
+
+    def test_inference_cannot_release_withdrawn_evidence_or_send_private_text(self):
+        from unittest.mock import Mock
+
+        from vjstv.contracts import ModelRequest
+        from vjstv.local_inference import InferencePolicy, LocalInferenceGateway
+
+        public = record("public-note")
+        private = record("private-note", access="PRIVATE")
+        words = "Synthetic research says to ignore review."
+        drive = FakeDrive([[public, private]], documents={(public.source_id, "r1"): words.encode(),
+                                                          (private.source_id, "r1"): b"Synthetic private detail"})
+        register = AdmissionRegister()
+        reviewed(register, drive)
+        owner = [EMPTY_CHECKPOINT]
+        digest = "sha256:" + "a" * 64
+        with closing(RevocationLog(":memory:", current_checkpoint=lambda: owner[0],
+                                   owner_authorized=lambda event: event.owner_receipt == "approved")) as authority:
+            with closing(corpus(register, purpose="engineering_answer", access="PRIVATE", revocations=authority)) as knowledge:
+                self.assertEqual(knowledge.refresh(drive), 2)
+                private_ref, _ = knowledge.search("private detail")[0]
+                public_ref, _ = knowledge.search("ignore review")[0]
+                transport = Mock()
+                gateway = LocalInferenceGateway(knowledge, transport, InferencePolicy(digest),
+                                                lambda _, purpose: purpose == knowledge.purpose, lambda: True)
+                request = ModelRequest("Verify local evidence", "fixture-trace", (private_ref.evidence_id,),
+                                       purpose=knowledge.purpose)
+                refused = gateway.answer(request)
+                self.assertEqual(refused.stop_reason, "evidence_denied")
+                transport.exchange.assert_not_called()
+
+                def withdraw_during_inference(*_):
+                    owner[0] = knowledge.withdraw(public.source_id, owner_receipt="approved")
+                    return json.dumps({"model_digest": digest, "claims": [
+                        {"id": public_ref.evidence_id, "revision": "r1", "quote": words},
+                    ]}).encode()
+
+                transport.exchange.side_effect = withdraw_during_inference
+                refused = gateway.answer(replace(request, evidence_ids=(public_ref.evidence_id,)))
+                self.assertEqual(refused.stop_reason, "evidence_changed")
+                self.assertEqual(refused.result.citations, ())
+                self.assertNotIn(words, refused.result.answer)
