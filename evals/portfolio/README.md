@@ -91,7 +91,7 @@ Exact artifact revisions, licenses and performance require owner review.
 | Reasoning | Qwen3-4B-Thinking | DeepSeek-R1-Distill-Qwen-14B |
 | Single-image vision and OCR | Qwen3-VL-2B-Instruct on NVIDIA | Qwen3-VL-8B-Instruct |
 | Speech recognition | Whisper small on NVIDIA | Whisper large-v3 turbo. Parakeet TDT requires a transducer adapter |
-| Text embeddings | Qwen3-Embedding-0.6B on NVIDIA | Compare compatible encoders on retrieval holdouts |
+| Text embeddings | Qwen3-Embedding-0.6B with approved GGUF or PyTorch on NVIDIA | Compare compatible encoders on retrieval holdouts |
 | Audio embeddings | CLAP HTSAT unfused on NVIDIA | Compare compatible bundles on timed-audio ranking |
 | Pairwise reranking | BGE reranker base on NVIDIA | Qwen3 generative reranking needs a yes/no scoring adapter |
 
