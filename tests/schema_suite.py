@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from contract_cases import cases
+from vjstv.catalog.contracts import Snapshot
 from vjstv.cli import demo
 from vjstv.identity import IdentityAccess, IdentityIndex
 from vjstv.identity.contracts import IdentitySnapshot
@@ -41,8 +42,13 @@ class SchemaTests(unittest.TestCase):
         fixtures = Path(__file__).parent / "fixtures"
         identity = json.loads((fixtures / "creative-identities.v1.json").read_bytes())
         production = json.loads((fixtures / "creative-production.v1.json").read_bytes())
+        catalogue = json.loads((fixtures / "audiovisual-graph.v1.json").read_bytes())
         for kind, body in (("creative-identities", identity), ("production-credits", production)):
             Draft202012Validator(schemas[kind], registry=registry).validate(body)
+
+        graph_validator = Draft202012Validator(schemas["audiovisual-graph"], registry=registry)
+        graph_validator.validate(catalogue)
+        graph_validator.validate(Snapshot.parse(catalogue).to_wire())
 
         snapshot = IdentitySnapshot.parse(identity)
         journal = ReviewJournal(":memory:", snapshot, review_verified=lambda _: False,
