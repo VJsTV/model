@@ -230,6 +230,39 @@ class EngineeringHistoryTests(unittest.TestCase):
         self.assertEqual(self.memory.recall("website", "decision", self.now).records, (current,))
         self.assertEqual(self.memory.history("website", "decision", self.now)[1].status, "proposed")
 
+    def test_repair_hints_reuse_passed_history_across_reopen_and_revision(self):
+        base = self.record()
+        current = self.repair(base, "repair-reviewed", "expired heartbeat", "passed")
+        failed = self.repair(base, "repair-attempt", "issuer clock", "failed")
+        for record in (current, failed):
+            for receipt in (record.repair.before, record.repair.after):
+                self.trials[receipt.receipt_id] = receipt
+            self.append(record)
+        self.advance()
+        restored = self.open_memory(self.directory / "memory.sqlite", self.ledger)
+        self.addCleanup(restored.close)
+        self.assertFalse(restored.recall("website", "repair", self.now).records)
+        [hint] = restored.repair_hints("website", " STALE  status ", self.now, topic="playback").examples
+        self.assertEqual((hint.record, hint.status), (current, "past_source"))
+        self.assertFalse(restored.repair_hints("another-site", "stale status", self.now).examples)
+        self.assertFalse(restored.repair_hints("website", "stale status", current.valid_until).examples)
+        event = Revocation("receipt", current.repair.after.receipt_id, "repair-withdrawal")
+        self.owner_events.add(event)
+        self.publish(self.ledger.revoke(event))
+        self.assertFalse(restored.repair_hints("website", "stale status", self.now).examples)
+
+    def test_conflicting_repairs_are_ambiguous_at_their_reviewed_revision(self):
+        base = self.record()
+        first = self.repair(base, "repair-allow", "expired heartbeat", "passed")
+        second = self.repair(replace(base, statement="guard(request);"), "repair-guard", "expired heartbeat", "passed")
+        for record in (first, second):
+            for receipt in (record.repair.before, record.repair.after):
+                self.trials[receipt.receipt_id] = receipt
+            self.append(record)
+        hints = self.memory.repair_hints("website", first.repair.symptom, self.now)
+        self.assertEqual(hints.ambiguous_causes, ("expired heartbeat",))
+        self.assertEqual(hints.examples, ())
+
     def test_wire_round_trip_preserves_review_binding(self):
         original = self.repair(self.record(), "repair-success", "expired heartbeat", "passed")
         wire = json.loads(original.payload())

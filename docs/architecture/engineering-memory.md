@@ -49,3 +49,20 @@ synthetic corpus and restore cases. The tests cover outdated documentation, hist
 import, scope-specific contradiction, independent review, multiple causes, failed trial, expired consent,
 a renamed handler and a stale withdrawal journal. Run `make check`, `make check-schemas` and `make demo`
 for the repository-wide checks. [Repository source index](../evidence/repository/index.md)
+
+## Reusing reviewed repair history
+
+Use `repair_hints(scope, symptom, now, topic=...)` when a new diagnostic
+reports a known symptom. It matches normalized symptom text within the
+requested scope and returns independently reviewed, successful records.
+Current examples appear first. Past-source examples carry their archive
+status, original evidence pins and test receipts. Failed, superseded,
+expired, revoked and unreviewed examples are outside the results. Different
+causes can remain useful alternatives. Conflicting statements or expected
+behavior for the same topic, cause and revision produce ambiguity for that
+cause.
+
+Use a hint to choose what to inspect or test against current source. A historic
+patch needs a new, revision-bound proposal and regression receipt before
+review. The hint lookup applies the same live grants, reviewer verification
+and withdrawal checkpoint used by the archive. [Engineering memory issue #11](https://github.com/VJsTV/model/issues/11)
