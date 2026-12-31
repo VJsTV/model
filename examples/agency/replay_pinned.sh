@@ -32,7 +32,17 @@ archive 26f3751ce2b245f11e22ceda23aca454d67ba19f \
 archive a2e484530649ed03982a10fc64980aa3816524ad \
     src/vjstv/commercial tests/fixtures/commercial/unit-economics.v1.json
 
+case "${1:-}" in
+    "") module=examples.agency.pinned_rehearsal ;;
+    --pilot)
+        module=examples.agency.pilot
+        shift
+        archive 51f7e678926075acf6bd0913ce47fa70835b280e src/vjstv/agency/{projects,project_proposals,project_adapters}.py
+        ;;
+    *) printf '%s\n' 'usage: replay_pinned.sh [--pilot [pilot options]]' >&2; exit 2 ;;
+esac
+
 cd "$scratch"
 export PYTHONPATH="$scratch/src:$scratch/tests"
 exec_python="${PYTHON:-python3.12}"
-"$exec_python" -s -m examples.agency.pinned_rehearsal
+"$exec_python" -s -m "$module" "$@"

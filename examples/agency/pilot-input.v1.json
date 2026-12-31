@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "edition": "light-court-2027",
+  "organizer": "civic-arts-fixture",
+  "title": "Light Court Projection",
+  "notice": "Location: Paris, FR\nTimezone: Europe/Paris\nDeadline: 2027-01-16T18:00+01:00\nDates: 2027-01-18\nFormat: projection mapping festival\nArtistic: geometric abstraction\nTechnical: facade projection | synchronized electronics\nEquipment: shared projector\nCrew: mapping | electronics\nDeliverables: mapping rehearsal | facade performance\nBudget: EUR 4500\nTravel: local only\nIP: event and licensed sponsored excerpt under separate review\nEligible countries: FR\nEligible applicants: individual\nEligible skills: mapping\nApplication: portfolio",
+  "client_brief": "Location: Paris, FR\nDates: 2027-01-18\nTechnical: facade projection | synchronized electronics\nEquipment: shared projector\nCrew: mapping | electronics\nDeliverables: installation | rehearsal | performance | teardown\nBudget: EUR 4500",
+  "rates": {
+    "client_minor_per_milestone": 100000,
+    "creator_minor_per_milestone": 50000,
+    "travel_minor": 5000,
+    "crew_minor": 2000,
+    "usage_minor": 1000,
+    "production_minor": 2000
+  }
+}
