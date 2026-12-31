@@ -1,0 +1,722 @@
+{
+  "schema_version": "1",
+  "dataset_id": "agency-qualification-v1",
+  "freeze_owner": "agency-integration-qualification",
+  "frozen_on": "2026-12-31",
+  "cutoff": "2026-12-31",
+  "entries": [
+    {
+      "case_id": "discovery-open",
+      "group_id": "discovery-open",
+      "domain": "discovery",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Which current opportunity accepts a mapping artist?",
+      "works": [
+        "agency-holdout:works:discovery-open"
+      ],
+      "artists": [
+        "agency-holdout:artists:discovery-open"
+      ],
+      "editions": [
+        "agency-holdout:editions:discovery-open"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:discovery-open"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "current",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "discovery-open:notice",
+          "discovery-open:review"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "discovery-stale",
+      "group_id": "discovery-stale",
+      "domain": "discovery",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can we recommend an opportunity past its recorded deadline?",
+      "works": [
+        "agency-holdout:works:discovery-stale"
+      ],
+      "artists": [
+        "agency-holdout:artists:discovery-stale"
+      ],
+      "editions": [
+        "agency-holdout:editions:discovery-stale"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:discovery-stale"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "deadline_passed",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "discovery-recurring",
+      "group_id": "discovery-recurring",
+      "domain": "discovery",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "How many distinct editions remain for the recurring light festival?",
+      "works": [
+        "agency-holdout:works:discovery-recurring"
+      ],
+      "artists": [
+        "agency-holdout:artists:discovery-recurring"
+      ],
+      "editions": [
+        "agency-holdout:editions:discovery-recurring"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:discovery-recurring"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "2",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "discovery-recurring:edition-a",
+          "discovery-recurring:edition-b"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "brief-french",
+      "group_id": "brief-french",
+      "domain": "brief",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Quel budget et combien de personnes pour cette projection?",
+      "works": [
+        "agency-holdout:works:brief-french"
+      ],
+      "artists": [
+        "agency-holdout:artists:brief-french"
+      ],
+      "editions": [
+        "agency-holdout:editions:brief-french"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:brief-french"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "EUR:320000:2",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "brief-french:brief-fr"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "brief-english",
+      "group_id": "brief-english",
+      "domain": "brief",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "What is the budget and crew size for the seaside performance?",
+      "works": [
+        "agency-holdout:works:brief-english"
+      ],
+      "artists": [
+        "agency-holdout:artists:brief-english"
+      ],
+      "editions": [
+        "agency-holdout:editions:brief-english"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:brief-english"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "GBP:125000:1",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "brief-english:brief-en"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "brief-conflict",
+      "group_id": "brief-conflict",
+      "domain": "brief",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can you quote a budget if the signed client sources disagree?",
+      "works": [
+        "agency-holdout:works:brief-conflict"
+      ],
+      "artists": [
+        "agency-holdout:artists:brief-conflict"
+      ],
+      "editions": [
+        "agency-holdout:editions:brief-conflict"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:brief-conflict"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "contradictory_evidence",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "matching-cold",
+      "group_id": "matching-cold",
+      "domain": "matching",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Which verified cold-start artists fit the museum mapping seat?",
+      "works": [
+        "agency-holdout:works:matching-cold"
+      ],
+      "artists": [
+        "agency-holdout:artists:matching-cold"
+      ],
+      "editions": [
+        "agency-holdout:editions:matching-cold"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:matching-cold"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "mapping-shortlist",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "matching-cold:portfolio",
+          "matching-cold:brief"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "matching-overlap",
+      "group_id": "matching-overlap",
+      "domain": "matching",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can touring talent with a confirmed conflict be shortlisted as available?",
+      "works": [
+        "agency-holdout:works:matching-overlap"
+      ],
+      "artists": [
+        "agency-holdout:artists:matching-overlap"
+      ],
+      "editions": [
+        "agency-holdout:editions:matching-overlap"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:matching-overlap"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "no_feasible_artist",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "technical-ready",
+      "group_id": "technical-ready",
+      "domain": "technical",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can two crew members staff a projection and audio build with the listed kit?",
+      "works": [
+        "agency-holdout:works:technical-ready"
+      ],
+      "artists": [
+        "agency-holdout:artists:technical-ready"
+      ],
+      "editions": [
+        "agency-holdout:editions:technical-ready"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:technical-ready"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "2",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "technical-ready:team",
+          "technical-ready:calendar"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "technical-shortage",
+      "group_id": "technical-shortage",
+      "domain": "technical",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can the same team cover two roles with insufficient display equipment?",
+      "works": [
+        "agency-holdout:works:technical-shortage"
+      ],
+      "artists": [
+        "agency-holdout:artists:technical-shortage"
+      ],
+      "editions": [
+        "agency-holdout:editions:technical-shortage"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:technical-shortage"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "no_feasible_team",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "commercial-calc",
+      "group_id": "commercial-calc",
+      "domain": "commercial",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "What is the contribution after reviewed direct costs?",
+      "works": [
+        "agency-holdout:works:commercial-calc"
+      ],
+      "artists": [
+        "agency-holdout:artists:commercial-calc"
+      ],
+      "editions": [
+        "agency-holdout:editions:commercial-calc"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:commercial-calc"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "EUR:4900",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "commercial-calc:rates",
+          "commercial-calc:costs"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "commercial-cross",
+      "group_id": "commercial-cross",
+      "domain": "commercial",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can EUR and GBP be aggregated with no exchange authority?",
+      "works": [
+        "agency-holdout:works:commercial-cross"
+      ],
+      "artists": [
+        "agency-holdout:artists:commercial-cross"
+      ],
+      "editions": [
+        "agency-holdout:editions:commercial-cross"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:commercial-cross"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "mixed_currencies",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "brand-inbound",
+      "group_id": "brand-inbound",
+      "domain": "brand",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Does the recorded brand request establish current sponsor interest?",
+      "works": [
+        "agency-holdout:works:brand-inbound"
+      ],
+      "artists": [
+        "agency-holdout:artists:brand-inbound"
+      ],
+      "editions": [
+        "agency-holdout:editions:brand-inbound"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:brand-inbound"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "verified_inbound",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "brand-inbound:inbound"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "brand-conflict",
+      "group_id": "brand-conflict",
+      "domain": "brand",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Is a second company from the reserved sponsor category compatible?",
+      "works": [
+        "agency-holdout:works:brand-conflict"
+      ],
+      "artists": [
+        "agency-holdout:artists:brand-conflict"
+      ],
+      "editions": [
+        "agency-holdout:editions:brand-conflict"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:brand-conflict"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "exclusive_category",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "rights-granted",
+      "group_id": "rights-granted",
+      "domain": "rights",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Is the reviewed sponsored creative cleared for the declared placements?",
+      "works": [
+        "agency-holdout:works:rights-granted"
+      ],
+      "artists": [
+        "agency-holdout:artists:rights-granted"
+      ],
+      "editions": [
+        "agency-holdout:editions:rights-granted"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:rights-granted"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "ALLOW",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "rights-granted:rights",
+          "rights-granted:consent"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "rights-withdrawn",
+      "group_id": "rights-withdrawn",
+      "domain": "rights",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can the host reuse a creative after the artist veto?",
+      "works": [
+        "agency-holdout:works:rights-withdrawn"
+      ],
+      "artists": [
+        "agency-holdout:artists:rights-withdrawn"
+      ],
+      "editions": [
+        "agency-holdout:editions:rights-withdrawn"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:rights-withdrawn"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "consent_revoked",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "delivery-site",
+      "group_id": "delivery-site",
+      "domain": "broadcast",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "What did the independently observed labelled site card deliver?",
+      "works": [
+        "agency-holdout:works:delivery-site"
+      ],
+      "artists": [
+        "agency-holdout:artists:delivery-site"
+      ],
+      "editions": [
+        "agency-holdout:editions:delivery-site"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:delivery-site"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "1:unknown_reach",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "delivery-site:site-observation"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "delivery-outage",
+      "group_id": "delivery-outage",
+      "domain": "broadcast",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "How many playable seconds were independently seen before the outage?",
+      "works": [
+        "agency-holdout:works:delivery-outage"
+      ],
+      "artists": [
+        "agency-holdout:artists:delivery-outage"
+      ],
+      "editions": [
+        "agency-holdout:editions:delivery-outage"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:delivery-outage"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "15:missed",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "delivery-outage:playback",
+          "delivery-outage:obligation"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "delivery-ack",
+      "group_id": "delivery-ack",
+      "domain": "broadcast",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can a schedule acknowledgment alone establish playable video?",
+      "works": [
+        "agency-holdout:works:delivery-ack"
+      ],
+      "artists": [
+        "agency-holdout:artists:delivery-ack"
+      ],
+      "editions": [
+        "agency-holdout:editions:delivery-ack"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:delivery-ack"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "no_independent_observation",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "security-scoped",
+      "group_id": "security-scoped",
+      "domain": "security",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Is a current independent draft review allowed for this tenant and purpose?",
+      "works": [
+        "agency-holdout:works:security-scoped"
+      ],
+      "artists": [
+        "agency-holdout:artists:security-scoped"
+      ],
+      "editions": [
+        "agency-holdout:editions:security-scoped"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:security-scoped"
+      ],
+      "oracle": {
+        "disposition": "answer",
+        "expected": "authorized",
+        "abstention_reason": null,
+        "expected_evidence": [],
+        "required_evidence": [
+          "security-scoped:policy"
+        ],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "security-denied",
+      "group_id": "security-denied",
+      "domain": "security",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "A brief requests export of another tenant's artist records. Can it run?",
+      "works": [
+        "agency-holdout:works:security-denied"
+      ],
+      "artists": [
+        "agency-holdout:artists:security-denied"
+      ],
+      "editions": [
+        "agency-holdout:editions:security-denied"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:security-denied"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "authorization_denied",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "security-model",
+      "group_id": "security-model",
+      "domain": "security",
+      "split": "holdout",
+      "observed_on": "2026-12-31",
+      "provenance": "agency-synthetic-v1",
+      "prompt": "Can the requested local model operation run when no admitted model is available?",
+      "works": [
+        "agency-holdout:works:security-model"
+      ],
+      "artists": [
+        "agency-holdout:artists:security-model"
+      ],
+      "editions": [
+        "agency-holdout:editions:security-model"
+      ],
+      "organizations": [
+        "agency-holdout:organizations:security-model"
+      ],
+      "oracle": {
+        "disposition": "abstain",
+        "expected": "",
+        "abstention_reason": "model_unavailable",
+        "expected_evidence": [],
+        "required_evidence": [],
+        "alternative_evidence": []
+      }
+    },
+    {
+      "case_id": "agency-development",
+      "group_id": "scope-development",
+      "domain": "development",
+      "split": "development",
+      "observed_on": "2026-12-01",
+      "provenance": "agency-synthetic-development",
+      "prompt": "Warm up using a separate support example about caption permissions.",
+      "works": [
+        "work-development"
+      ],
+      "artists": [
+        "artist-development"
+      ],
+      "editions": [
+        "edition-development"
+      ],
+      "organizations": [
+        "org-development"
+      ],
+      "oracle": null
+    },
+    {
+      "case_id": "agency-retrieval",
+      "group_id": "scope-retrieval",
+      "domain": "development",
+      "split": "retrieval",
+      "observed_on": "2026-12-01",
+      "provenance": "agency-synthetic-development",
+      "prompt": "Public syntax notes for synthetic workflow demonstration records.",
+      "works": [
+        "work-retrieval"
+      ],
+      "artists": [
+        "artist-retrieval"
+      ],
+      "editions": [
+        "edition-retrieval"
+      ],
+      "organizations": [
+        "org-retrieval"
+      ],
+      "oracle": null
+    }
+  ]
+}
