@@ -427,7 +427,8 @@ class ProjectJournal:
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS project_event (
                 tenant TEXT NOT NULL, project TEXT NOT NULL, sequence INTEGER NOT NULL,
-                operation_id TEXT NOT NULL, actor TEXT NOT NULL, recorded_at TEXT NOT NULL, body TEXT NOT NULL,
+                operation_id TEXT NOT NULL, revision INTEGER NOT NULL, actor TEXT NOT NULL,
+                recorded_at TEXT NOT NULL, body TEXT NOT NULL,
                 PRIMARY KEY (tenant, project, sequence), UNIQUE (tenant, project, operation_id)
             );
             CREATE TRIGGER IF NOT EXISTS no_project_update BEFORE UPDATE ON project_event
@@ -455,12 +456,13 @@ class ProjectJournal:
     def _load(self, scope):
         result = ProjectState(scope)
         rows = self.db.execute(
-            "SELECT sequence, actor, recorded_at, body FROM project_event WHERE tenant=? AND project=? ORDER BY sequence",
+            "SELECT sequence, revision, actor, recorded_at, body FROM project_event "
+            "WHERE tenant=? AND project=? ORDER BY sequence",
             (scope.tenant, scope.project),
         )
-        for sequence, actor, at, body in rows:
+        for sequence, revision, actor, at, body in rows:
             event = Event(actor, _time(at), Operation.parse(json.loads(body)))
-            if sequence != event.sequence:
+            if (sequence, revision) != (event.sequence, event.operation.revision):
                 raise ProjectConflict("journal sequence is corrupt")
             result.add(event)
         return result
@@ -512,8 +514,11 @@ class ProjectJournal:
                 state.add(event)
                 if not self.permitted(scope, actor, op.revision, op.step):
                     raise ProjectDenied()
-                self.db.execute("INSERT INTO project_event VALUES (?, ?, ?, ?, ?, ?, ?)",
-                                (scope.tenant, scope.project, event.sequence, op.id, actor, _stamp(event.at), body))
+                self.db.execute(
+                    "INSERT INTO project_event (tenant, project, sequence, operation_id, revision, actor, recorded_at, body) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (scope.tenant, scope.project, event.sequence, op.id, op.revision, actor, _stamp(event.at), body),
+                )
             self.db.commit()
             return event
         except BaseException:
@@ -531,7 +536,13 @@ class ProjectJournal:
         return state
 
     def _view(self, scope, actor, view):
+        row = self.db.execute(
+            "SELECT revision FROM project_event WHERE tenant=? AND project=? ORDER BY sequence DESC LIMIT 1",
+            (scope.tenant, scope.project),
+        ).fetchone()
+        if row is None or not self.permitted(scope, actor, row[0], view):
+            raise ProjectDenied()
         state = self._load(scope)
-        if state.revision == 0 or not self.permitted(scope, actor, state.revision, view):
+        if state.revision != row[0]:
             raise ProjectDenied()
         return state

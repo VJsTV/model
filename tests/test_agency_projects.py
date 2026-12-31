@@ -144,8 +144,15 @@ class ProjectJournalTests(unittest.TestCase):
         self.assertEqual(f.journal.read(SCOPE, "manager").stage, Stage.ACCEPTED)
         with self.assertRaises(ProjectDenied):
             f.journal.read(Scope("other-tenant", SCOPE.project), "manager")
-        with self.assertRaises(ProjectDenied):
-            f.journal.read(SCOPE, "client")
+        read_queries = []
+        f.journal.db.set_trace_callback(read_queries.append)
+        try:
+            with self.assertRaises(ProjectDenied):
+                f.journal.read(SCOPE, "client")
+        finally:
+            f.journal.db.set_trace_callback(None)
+        self.assertTrue(read_queries)
+        self.assertTrue(all("body" not in query for query in read_queries))
         f.withdrawn.add("brief")
         with self.assertRaises(ProjectDenied):
             f.journal.read(SCOPE, "manager")
