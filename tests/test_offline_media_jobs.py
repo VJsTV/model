@@ -213,6 +213,21 @@ class MediaJobTests(JobFixture):
         self.assertIsNone(self.pipeline.receipt(status.id))
         self.assertFalse(list(self.queue.directory.glob("quarantine-*")))
 
+    def test_source_revision_and_metadata_changes_are_fresh_jobs(self):
+        original = self.pipeline.submit(self.request)
+        self.assertEqual(self.pipeline.run_next().state, State.READY)
+        source_revision = replace(REF, source_revision="v2")
+        updated = replace(self.request, asset=replace(self.request.asset, evidence=source_revision))
+        self.assertNotEqual(updated.id, original.id)
+        self.assertEqual(self.pipeline.submit(updated).state, State.QUEUED)
+        self.assertEqual(self.pipeline.run_next().state, State.READY)
+        self.assertEqual(self.pipeline.receipt(updated.id)["source_evidence"],
+                         {"evidence_id": REF.evidence_id, "source_revision": "v2"})
+        declared = replace(updated, asset=replace(updated.asset, format=MediaFormat(duration_ms=9_000)))
+        self.assertNotEqual(declared.id, updated.id)
+        self.pipeline.submit(declared)
+        self.assertEqual(self.pipeline.run_next().reason, "metadata_conflict")
+
     def test_explicit_cancellation_invalidates_the_worker_lease(self):
         self.pipeline.submit(self.request)
         self.worker.before_verify = lambda: self.queue.cancel(self.request.id)

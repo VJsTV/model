@@ -49,3 +49,8 @@ make check-schemas
 ```
 
 [Worker setup](worker.md) · [Issue #25](https://github.com/VJsTV/model/issues/25)
+
+The job identity also pins the complete source declaration. A correction to
+the source evidence revision or declared metadata enters quarantine as a new
+job, even if the media bytes and transformation recipe match a previous
+result. New receipts include the exact admitted source evidence revision.
