@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-context.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tenant_id",
+    "actor_id",
+    "subject_id",
+    "project_id",
+    "policy_revision",
+    "context_id",
+    "purpose",
+    "field_scope",
+    "expires_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/id"
+    },
+    "actor_id": {
+      "$ref": "#/$defs/id"
+    },
+    "subject_id": {
+      "$ref": "#/$defs/id"
+    },
+    "project_id": {
+      "$ref": "#/$defs/id"
+    },
+    "policy_revision": {
+      "$ref": "#/$defs/id"
+    },
+    "context_id": {
+      "$ref": "#/$defs/id"
+    },
+    "purpose": {
+      "enum": [
+        "talent",
+        "matching",
+        "partnership",
+        "privacy"
+      ]
+    },
+    "field_scope": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "portfolio",
+          "fit",
+          "availability",
+          "fees",
+          "preferences",
+          "contact",
+          "brief"
+        ]
+      }
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    }
+  }
+}
