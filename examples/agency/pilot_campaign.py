@@ -76,7 +76,7 @@ def observe(option, approved, inventory, buyer, sponsor, creatives, partial):
     return report.to_wire()
 
 
-def run(project, variant):
+def run(project, variant, execute_project):
     sponsor = BrandFixture()
     buyer = Scope(BRAND_SCOPE.tenant, BRAND_SCOPE.principal)
     reviewer = Scope(BRAND_SCOPE.tenant, "independent-package-reviewer")
@@ -137,10 +137,13 @@ def run(project, variant):
             try:
                 packages.client_draft(buyer, option, held_bundle=held["bundle_id"])
             except InventoryConflict:
-                return output | {"status": "withheld", "reason": "consent_revoked",
-                                 "after_veto": [sponsor.evaluate(creative).to_wire() for creative in creatives.values()]}
+                return execute_project(), output | {
+                    "status": "withheld", "reason": "consent_revoked",
+                    "after_veto": [sponsor.evaluate(creative).to_wire() for creative in creatives.values()],
+                }
             raise AssertionError("an artist veto retained the approved package")
+        completed_project = execute_project()
         result = observe(option, approved, bank, buyer, sponsor, creatives, variant == "partial_broadcast")
-        return output | {"status": "reconciled_simulation", "delivery": result}
+        return completed_project, output | {"status": "reconciled_simulation", "delivery": result}
     finally:
         bank.close()

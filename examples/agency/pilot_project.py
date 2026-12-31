@@ -78,7 +78,7 @@ def recheck_unrelated_opportunity(raw, artist):
         policy.close()
 
 
-def run(raw, variant):
+def run(raw, variant, campaign_for):
     fixture = CalendarFixture()
     notice = Notice("fixture-feed", "n1", 1, fixture.now, raw["organizer"], raw["edition"], "projection-brief",
                     raw["title"], NoticeState.OPEN, Document(proof("notice"), raw["notice"]))
@@ -263,26 +263,30 @@ def run(raw, variant):
                 return report | {"stage": "withheld", "reason": "stale_approval", "new_brief": moved.to_wire()}
             raise AssertionError("date change retained approval")
 
-        started = service.start_production(scope, "manager", "start", 1, sequence, proposal.digest, proof("start"))
-        sequence = started.sequence
-        for milestone in journal_plan.milestones:
-            fixture.now = milestone.due_at
-            record(milestone.owner, Step.DELIVER, target=milestone.id)
-            record("client", Step.ACCEPT, target=milestone.id)
-        record("client", Step.FINAL_ACCEPT)
-        settlement = service.settlement(scope, "manager", fixture.now.date())
-        reconciliation = service.record_reconciliation(scope, "manager", "settlement", 1, sequence,
-                                                        fixture.now.date(), proof("settlement"))
-        sequence = reconciliation.sequence
-        record("manager", Step.ARCHIVE)
-        financial = commercial_scenarios(proposal, proposal.valued_on, fixture.show.date(), rights_cleared=True)[0]
-        if financial["contribution_minor"] != settlement["totals"][0]["contribution_minor"]:
-            raise AssertionError("settlement and financial simulator disagree")
-        accepted = journal.read(scope, "manager")
-        return report | {"stage": accepted.stage.value, "settlement": settlement, "financial": financial,
-                         "report_client": draft | {"status": "accepted_simulation",
-                                                   "accepted_deliverables": settlement["accepted_milestones"]},
-                         "reconciliation": reconciliation.to_wire()}
+        def execute_project():
+            nonlocal sequence
+            started = service.start_production(scope, "manager", "start", 1, sequence, proposal.digest, proof("start"))
+            sequence = started.sequence
+            for milestone in journal_plan.milestones:
+                fixture.now = milestone.due_at
+                record(milestone.owner, Step.DELIVER, target=milestone.id)
+                record("client", Step.ACCEPT, target=milestone.id)
+            record("client", Step.FINAL_ACCEPT)
+            settlement = service.settlement(scope, "manager", fixture.now.date())
+            reconciliation = service.record_reconciliation(scope, "manager", "settlement", 1, sequence,
+                                                            fixture.now.date(), proof("settlement"))
+            sequence = reconciliation.sequence
+            record("manager", Step.ARCHIVE)
+            financial = commercial_scenarios(proposal, proposal.valued_on, fixture.show.date(), rights_cleared=True)[0]
+            if financial["contribution_minor"] != settlement["totals"][0]["contribution_minor"]:
+                raise AssertionError("settlement and financial simulator disagree")
+            accepted = journal.read(scope, "manager")
+            return report | {"stage": accepted.stage.value, "settlement": settlement, "financial": financial,
+                             "report_client": draft | {"status": "accepted_simulation",
+                                                       "accepted_deliverables": settlement["accepted_milestones"]},
+                             "reconciliation": reconciliation.to_wire()}
+
+        return campaign_for(report, variant, execute_project)
     finally:
         journal.close()
         ledger.close()

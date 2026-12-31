@@ -73,7 +73,17 @@ def run(variant):
     fixture = json.loads((ROOT / "pilot-input.v1.json").read_bytes())
     if fixture["schema_version"] != "1":
         raise ValueError("unsupported pilot fixture")
-    project = pilot_project.run(fixture, variant)
+    manager_card = None
+
+    def prepare_campaign(project, scenario, execute_project):
+        nonlocal manager_card
+        manager_card = workflow_cards(project, None, model_required=False)["manager"]
+        if manager_card["status"] != "queued_for_review":
+            raise AssertionError("no cited project recommendation")
+        return pilot_campaign.run(project, scenario, execute_project)
+
+    lifecycle = pilot_project.run(fixture, variant, prepare_campaign)
+    project, campaign = lifecycle if isinstance(lifecycle, tuple) else (lifecycle, None)
     output = {"schema_version": "1", "variant": variant, "offline": True, "project_id": project["project_id"],
               "project_status": project["stage"], "external_actions": 0}
     if variant == "unavailable_model":
@@ -83,8 +93,9 @@ def run(variant):
         return output | {"reason": cards["manager"]["stop_reason"], "agent_views": cards, "external_reports": None}
     if project["stage"] == "withheld":
         return output | {"reason": project["reason"], "review_record": project, "external_reports": None}
-    campaign = pilot_campaign.run(project, variant)
     cards = workflow_cards(project, campaign, model_required=False)
+    if cards["manager"]["draft"]["proposal_digest"] != manager_card["draft"]["proposal_digest"]:
+        raise AssertionError("recommendation drifted between pilot preparation and reporting")
     unrelated = pilot_project.recheck_unrelated_opportunity(fixture, project["artist_id"]) if variant == "revoked_consent" else None
     producer = None
     if "delivery" in campaign:
