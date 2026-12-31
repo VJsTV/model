@@ -84,6 +84,71 @@ class PlanningTests(unittest.TestCase):
             plan(source, Recipe.PROXY, Limits(duration_ms=1000))
 
 
+def native_fixture(root):
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    cc = shutil.which("cc")
+    if not (ffmpeg and ffprobe and cc):
+        raise RuntimeError("native test needs FFmpeg, FFprobe, and cc")
+    shim = root / "guard.so"
+    native = Path(__file__).parents[1] / "src/vjstv/processing/native_lockdown.c"
+    subprocess.run(
+        [
+            cc,
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-fPIC",
+            "-shared",
+            "-o",
+            str(shim),
+            str(native),
+            "-ldl",
+        ],
+        check=True,
+        timeout=30,
+        capture_output=True,
+    )
+    tools = Toolchain(
+        pinned(ffmpeg), pinned(ffprobe), pinned(shim), "fixture-ffmpeg", "fixture-ffprobe"
+    )
+    source = root / "input.mp4"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=128x72:rate=25",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=48000:cl=stereo",
+            "-t",
+            "1",
+            "-threads",
+            "1",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-vf",
+            "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+            "-c:a",
+            "aac",
+            str(source),
+        ],
+        check=True,
+        timeout=30,
+        capture_output=True,
+    )
+    return tools, source
+
+
 @unittest.skipUnless(
     os.environ.get("VJSTV_TEST_MEDIA_RUNTIME") == "1", "opt-in Linux FFmpeg integration"
 )
@@ -93,67 +158,7 @@ class NativeWorkerTests(unittest.TestCase):
         directory = TemporaryDirectory()
         cls.addClassCleanup(directory.cleanup)
         cls.root = Path(directory.name)
-        ffmpeg = shutil.which("ffmpeg")
-        ffprobe = shutil.which("ffprobe")
-        cc = shutil.which("cc")
-        if not (ffmpeg and ffprobe and cc):
-            raise RuntimeError("native test needs FFmpeg, FFprobe, and cc")
-        shim = cls.root / "guard.so"
-        native = Path(__file__).parents[1] / "src/vjstv/processing/native_lockdown.c"
-        subprocess.run(
-            [
-                cc,
-                "-std=c11",
-                "-O2",
-                "-Wall",
-                "-Wextra",
-                "-Werror",
-                "-fPIC",
-                "-shared",
-                "-o",
-                str(shim),
-                str(native),
-                "-ldl",
-            ],
-            check=True,
-            timeout=30,
-            capture_output=True,
-        )
-        cls.tools = Toolchain(
-            pinned(ffmpeg), pinned(ffprobe), pinned(shim), "fixture-ffmpeg", "fixture-ffprobe"
-        )
-        cls.source = cls.root / "input.mp4"
-        subprocess.run(
-            [
-                ffmpeg,
-                "-v",
-                "error",
-                "-f",
-                "lavfi",
-                "-i",
-                "testsrc2=size=128x72:rate=25",
-                "-f",
-                "lavfi",
-                "-i",
-                "anullsrc=r=48000:cl=stereo",
-                "-t",
-                "1",
-                "-threads",
-                "1",
-                "-c:v",
-                "libx264",
-                "-pix_fmt",
-                "yuv420p",
-                "-vf",
-                "setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
-                "-c:a",
-                "aac",
-                str(cls.source),
-            ],
-            check=True,
-            timeout=30,
-            capture_output=True,
-        )
+        cls.tools, cls.source = native_fixture(cls.root)
 
     def test_reproducible_preview_and_poster_and_immutable_source(self):
         processor = Processor(Worker(self.tools))
