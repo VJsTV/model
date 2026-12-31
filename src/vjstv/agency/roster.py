@@ -268,7 +268,7 @@ class ProfileReceipt:
 
 
 class ProfileRegister:
-    """Trusted owner writer for local profile corrections and durable-source tombstones.
+    """Trusted owner writer for local profile corrections and revision tombstones.
 
     This in-memory implementation is for offline use. The host can inject its
     current private projection through the same read interface.
@@ -278,16 +278,21 @@ class ProfileRegister:
         self._profiles = {}
         self._heads = {}
         self._history = set()
+        self._withdrawn_consents = set()
         self._lock = RLock()
 
     def _change(self, key, revision, expected, profile):
         with self._lock:
             if self._heads.get(key) != expected or (*key, revision) in self._history:
                 raise ContractError("stale or replayed talent profile revision")
+            if profile is not None and (*key, profile.opt_in.evidence_id, profile.opt_in.source_revision) in self._withdrawn_consents:
+                raise ContractError("withdrawn consent requires a new reviewed authorization")
             self._heads[key] = revision
             self._history.add((*key, revision))
             if profile is None:
-                self._profiles.pop(key, None)
+                previous = self._profiles.pop(key, None)
+                if previous is not None:
+                    self._withdrawn_consents.add((*key, previous.opt_in.evidence_id, previous.opt_in.source_revision))
             else:
                 self._profiles[key] = profile
             return ProfileReceipt(*key, revision, "withdrawn" if profile is None else "published_private")

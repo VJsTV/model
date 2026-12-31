@@ -124,6 +124,8 @@ class RosterTests(unittest.TestCase):
         self.assertIsNone(self.view())
         with self.assertRaises(ContractError):
             self.register.record(self.profile, expected="artist-r3")
+        with self.assertRaises(ContractError):
+            self.register.record(replace(self.profile, revision="artist-r4"), expected="artist-r3")
 
     def test_credit_withdrawal_and_unresolved_identity_are_rechecked(self):
         self.hidden.add("artist-credit")
