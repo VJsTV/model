@@ -1,0 +1,353 @@
+{
+  "schema_version": "1",
+  "tasks": [
+    {
+      "intent": "review_talent",
+      "actor": "synthetic-operator-1",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-review_talent",
+        "trace_id": "trace-1",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-review_talent",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "review talent",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_talent_summary": [
+          {
+            "key": "eligible_artists",
+            "value": 2
+          }
+        ]
+      },
+      "review": false
+    },
+    {
+      "intent": "find_projects",
+      "actor": "synthetic-operator-2",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-find_projects",
+        "trace_id": "trace-2",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-find_projects",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "find projects",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_talent_summary": [
+          {
+            "key": "eligible_artists",
+            "value": 2
+          }
+        ],
+        "find_reviewed_leads": [
+          {
+            "key": "lead_count",
+            "value": 1
+          },
+          {
+            "key": "lead_id",
+            "value": "public-projection-call"
+          }
+        ]
+      },
+      "review": true
+    },
+    {
+      "intent": "staff_brief",
+      "actor": "synthetic-operator-3",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-staff_brief",
+        "trace_id": "trace-3",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-staff_brief",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "staff brief",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_qualified_brief": [
+          {
+            "key": "required_seats",
+            "value": 2
+          }
+        ],
+        "rank_feasible_teams": [
+          {
+            "key": "filled_seats",
+            "value": 2
+          }
+        ],
+        "read_team_availability": [
+          {
+            "key": "calendar",
+            "value": "available"
+          }
+        ]
+      },
+      "review": true
+    },
+    {
+      "intent": "review_brands",
+      "actor": "synthetic-operator-4",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-review_brands",
+        "trace_id": "trace-4",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-review_brands",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "review brands",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "rank_brand_prospects": [
+          {
+            "key": "prospect_count",
+            "value": 2
+          },
+          {
+            "key": "advertiser_intent",
+            "value": "verified_inbound"
+          }
+        ]
+      },
+      "review": false
+    },
+    {
+      "intent": "compare_packages",
+      "actor": "synthetic-operator-5",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-compare_packages",
+        "trace_id": "trace-5",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-compare_packages",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "compare packages",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_campaign_clearance": [
+          {
+            "key": "creative_clearance",
+            "value": "ALLOW"
+          }
+        ],
+        "compare_review_drafts": [
+          {
+            "key": "package_option_count",
+            "value": 3
+          },
+          {
+            "key": "fee_minor",
+            "value": 9000
+          },
+          {
+            "key": "currency",
+            "value": "EUR"
+          }
+        ]
+      },
+      "review": true
+    },
+    {
+      "intent": "review_delivery",
+      "actor": "synthetic-operator-6",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-review_delivery",
+        "trace_id": "trace-6",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-review_delivery",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "review delivery",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_observed_delivery": [
+          {
+            "key": "verified_playable_micros",
+            "value": 25000000
+          },
+          {
+            "key": "verified_page_renders",
+            "value": 1
+          },
+          {
+            "key": "delivery_status",
+            "value": "missed"
+          }
+        ]
+      },
+      "review": false
+    },
+    {
+      "intent": "review_programming",
+      "actor": "synthetic-operator-7",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-review_programming",
+        "trace_id": "trace-7",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-review_programming",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "review programming",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_editorial_draft": [
+          {
+            "key": "programmed_seconds",
+            "value": 7200
+          }
+        ]
+      },
+      "review": false
+    },
+    {
+      "intent": "compare_economics",
+      "actor": "synthetic-operator-8",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-compare_economics",
+        "trace_id": "trace-8",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-compare_economics",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "compare economics",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_cost_scenarios": [
+          {
+            "key": "contribution_minor",
+            "value": 2900
+          },
+          {
+            "key": "currency",
+            "value": "EUR"
+          }
+        ]
+      },
+      "review": false
+    },
+    {
+      "intent": "review_engineering",
+      "actor": "synthetic-operator-9",
+      "request": {
+        "schema_version": "1",
+        "task_id": "fixture-review_engineering",
+        "trace_id": "trace-9",
+        "scope": {
+          "tenant": "fixture-tenant",
+          "resource": "fixture-review_engineering",
+          "revision": "fixture-r1",
+          "policy_revision": "policy-fixture-v1"
+        },
+        "instruction": "inspect repository",
+        "mode": "reviewed_rules",
+        "budget": {
+          "calls": 12,
+          "model_tokens": 512,
+          "wall_ms": 600000,
+          "step_ms": 20000
+        }
+      },
+      "tool_facts": {
+        "read_pinned_engineering_evidence": [
+          {
+            "key": "source_id",
+            "value": "source-pinned"
+          },
+          {
+            "key": "first_line",
+            "value": 5
+          },
+          {
+            "key": "last_line",
+            "value": 8
+          }
+        ]
+      },
+      "review": false
+    }
+  ]
+}

@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/local-agent.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/response"
+    },
+    {
+      "$ref": "#/$defs/clarification"
+    },
+    {
+      "$ref": "#/$defs/approval"
+    },
+    {
+      "$ref": "#/$defs/stopped"
+    }
+  ],
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tenant",
+        "resource",
+        "revision",
+        "policy_revision"
+      ],
+      "properties": {
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "resource": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "policy_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calls",
+        "model_tokens",
+        "wall_ms",
+        "step_ms"
+      ],
+      "properties": {
+        "calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "model_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2048
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 900000
+        },
+        "step_ms": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 60000
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "enum": [
+            "eligible_artists",
+            "lead_count",
+            "lead_id",
+            "required_seats",
+            "filled_seats",
+            "calendar",
+            "prospect_count",
+            "advertiser_intent",
+            "creative_clearance",
+            "package_option_count",
+            "fee_minor",
+            "currency",
+            "verified_playable_micros",
+            "verified_page_renders",
+            "delivery_status",
+            "programmed_seconds",
+            "contribution_minor",
+            "source_id",
+            "first_line",
+            "last_line"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "integer",
+              "minimum": -10000000000000,
+              "maximum": 10000000000000
+            }
+          ]
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact",
+        "sources"
+      ],
+      "properties": {
+        "fact": {
+          "$ref": "#/$defs/fact"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "trace_id",
+        "scope",
+        "instruction",
+        "mode",
+        "budget"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "mode": {
+          "enum": [
+            "reviewed_rules",
+            "local_model"
+          ]
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "trace_id",
+        "intent",
+        "role",
+        "scope",
+        "owner",
+        "due_at",
+        "reason",
+        "correction_path",
+        "next_action",
+        "findings",
+        "plan_version",
+        "proposal_digest"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "intent": {
+          "enum": [
+            "review_talent",
+            "find_projects",
+            "staff_brief",
+            "review_brands",
+            "compare_packages",
+            "review_delivery",
+            "review_programming",
+            "compare_economics",
+            "review_engineering"
+          ]
+        },
+        "role": {
+          "enum": [
+            "talent_manager",
+            "project_discovery",
+            "creative_team_matching",
+            "brand_partnerships",
+            "sponsorship_planning",
+            "broadcasting_intelligence",
+            "commercial_analyst",
+            "engineering_assistant"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "owner": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "due_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "const": "review_evidence_and_scope"
+        },
+        "correction_path": {
+          "const": "return_and_submit_revised_request"
+        },
+        "next_action": {
+          "enum": [
+            "verify_evidence",
+            "compare_options",
+            "review_draft"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "plan_version": {
+          "const": "local-workflows-v1"
+        },
+        "proposal_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "task_id",
+        "scope",
+        "reviewer",
+        "proposal_digest",
+        "decided_at",
+        "expires_at",
+        "choice",
+        "reference"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "reviewer": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "proposal_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "choice": {
+          "enum": [
+            "approve_draft",
+            "request_correction"
+          ]
+        },
+        "reference": {
+          "$ref": "evidence-ref.schema.json",
+          "properties": {
+            "reviewed": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "task_id",
+        "scope",
+        "reviewer",
+        "proposal_digest",
+        "decided_at",
+        "expires_at",
+        "choice",
+        "reference"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "reviewer": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "proposal_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "choice": {
+          "enum": [
+            "approve_draft",
+            "request_correction"
+          ]
+        },
+        "reference": {
+          "$ref": "common.schema.json#/$defs/sourceRef"
+        }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "trace_id",
+        "intent",
+        "role",
+        "policy_revision",
+        "plan_version",
+        "status",
+        "stop_reason",
+        "step",
+        "calls_used",
+        "model_tokens_reserved",
+        "plan"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "intent": {
+          "enum": [
+            "review_talent",
+            "find_projects",
+            "staff_brief",
+            "review_brands",
+            "compare_packages",
+            "review_delivery",
+            "review_programming",
+            "compare_economics",
+            "review_engineering"
+          ]
+        },
+        "role": {
+          "enum": [
+            "talent_manager",
+            "project_discovery",
+            "creative_team_matching",
+            "brand_partnerships",
+            "sponsorship_planning",
+            "broadcasting_intelligence",
+            "commercial_analyst",
+            "engineering_assistant"
+          ]
+        },
+        "policy_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "plan_version": {
+          "const": "local-workflows-v1"
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "running",
+            "paused",
+            "queued_for_review",
+            "reviewed_draft",
+            "correction_requested",
+            "cancelled",
+            "stopped"
+          ]
+        },
+        "stop_reason": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "calls_used": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "model_tokens_reserved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2048
+        },
+        "plan": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "read_talent_summary",
+              "find_reviewed_leads",
+              "read_qualified_brief",
+              "rank_feasible_teams",
+              "read_team_availability",
+              "rank_brand_prospects",
+              "read_campaign_clearance",
+              "compare_review_drafts",
+              "read_observed_delivery",
+              "read_editorial_draft",
+              "read_cost_scenarios",
+              "read_pinned_engineering_evidence",
+              "local_model_review",
+              "human_review_queue"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 5
+        },
+        "draft": {
+          "$ref": "#/$defs/draft"
+        },
+        "approval": {
+          "$ref": "#/$defs/receipt"
+        }
+      }
+    },
+    "clarification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "trace_id",
+        "status",
+        "question"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "status": {
+          "const": "clarify"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "stopped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "task_id",
+        "trace_id",
+        "status",
+        "stop_reason"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "task_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "trace_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "status": {
+          "const": "stopped"
+        },
+        "stop_reason": {
+          "const": "permission_changed"
+        }
+      }
+    }
+  }
+}
