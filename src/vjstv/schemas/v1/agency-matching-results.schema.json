@@ -101,7 +101,8 @@
       "required": [
         "code",
         "decision",
-        "citations"
+        "citations",
+        "rule_revision"
       ],
       "properties": {
         "code": {
@@ -121,6 +122,9 @@
             "$ref": "#/$defs/citation"
           },
           "minItems": 1
+        },
+        "rule_revision": {
+          "const": "agency-eligibility-v1"
         }
       }
     },

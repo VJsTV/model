@@ -305,7 +305,8 @@ class Trace:
     evidence: tuple[EvidenceRef, ...]
 
     def to_wire(self):
-        return {"code": self.code, "decision": self.decision.value, "citations": citations(self.evidence)}
+        return {"code": self.code, "decision": self.decision.value, "rule_revision": "agency-eligibility-v1",
+                "citations": citations(self.evidence)}
 
 
 @dataclass(frozen=True, slots=True)
