@@ -17,7 +17,7 @@ CAPABILITIES = frozenset({"coding", "reasoning", "text", "vision", "speech", "em
 LANGUAGE = frozenset({"coding", "reasoning", "text"})
 ENGINES = {
     "fixture": ({"cpu"}, CAPABILITIES, set()),
-    "llama.cpp": ({"cpu", "apple_silicon", "nvidia"}, LANGUAGE, {"llama-cpp-python"}),
+    "llama.cpp": ({"cpu", "apple_silicon", "nvidia"}, LANGUAGE | {"embedding"}, {"llama-cpp-python"}),
     "mlx": ({"apple_silicon"}, LANGUAGE, {"mlx", "mlx-lm"}),
     "pytorch": ({"nvidia"}, CAPABILITIES, {"torch", "transformers", "numpy", "Pillow"}),
     "vllm": ({"nvidia"}, LANGUAGE | {"vision"}, {"vllm", "torch", "transformers", "Pillow"}),

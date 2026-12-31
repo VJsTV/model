@@ -9,6 +9,7 @@ Use only reviewed public inputs and retain media grants at the caller.
 | `audio_embedding` | PyTorch on NVIDIA | 48 kHz mono PCM16 WAV, at most 96,000 samples and 192 KiB including the WAV header | A normalized CLAP projection vector |
 | `rerank` | PyTorch on NVIDIA | A JSON string in `prompt` containing exactly `query` and `document` | One finite raw relevance logit |
 | `embedding` | PyTorch on NVIDIA | Text in `prompt` | A normalized final-token embedding from the pinned encoder |
+| `embedding` | llama.cpp on CPU, Apple Silicon or NVIDIA | Text in `prompt` | A normalized pooled vector from the pinned GGUF encoder |
 
 For reranking, pass one pair per request and set `output_tokens` to 1. Sort scores
 from the same manifest and query in descending order. Use the existing retrieval
@@ -22,7 +23,8 @@ include unused text weights. Missing or incompatible audio projection weights
 fail the request. Pin the extractor configuration in the bundle. Audio vectors
 are restricted derivatives. Before indexing, bind each vector to its source
 revision, timed segment, authorization and exact embedding space. The text
-embedding role and CLAP audio projection are separate spaces.
+embedding role and CLAP audio projection are separate spaces. Pin text vectors
+to the exact backend, artifact and pooling behavior before reuse.
 
 MLX, vLLM and PyTorch text generation use the pinned tokenizer's chat template
 when present. The context check counts the rendered input. llama.cpp applies a

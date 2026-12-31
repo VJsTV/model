@@ -65,11 +65,19 @@ def llama_cpp(path, manifest, job, start):
     from llama_cpp import Llama
 
     limits = manifest.limits
+    embedding = job["capability"] == "embedding"
+    mode = {"embedding": True} if embedding else {}
     engine = _load(Llama, model_path=str(path), n_ctx=limits.context_tokens,
                    n_threads=limits.cpu_threads, n_threads_batch=limits.cpu_threads,
                    n_batch=limits.prefill_tokens or min(128, limits.context_tokens), n_gpu_layers=limits.gpu_layers,
-                   verbose=False)
+                   verbose=False, **mode)
     loaded = monotonic()
+    if embedding:
+        prompt = engine.tokenize(job["prompt"].encode("utf-8"))
+        budget(len(prompt), job, manifest)
+        vector, consumed = engine.embed(job["prompt"], normalize=True, truncate=False, return_count=True)
+        budget(consumed, job, manifest)
+        return vector, consumed, 0, loaded - start, None, None
     prompt = engine.tokenize(job["prompt"].encode(), add_bos=True, special=False)
     budget(len(prompt), job, manifest)
     tokens = []

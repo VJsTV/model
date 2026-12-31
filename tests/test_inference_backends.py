@@ -170,3 +170,18 @@ class AdapterContractTests(unittest.TestCase):
         modules.AutoModelForSequenceClassification.from_pretrained.assert_called_with(
             str(self.path), output_loading_info=True, use_safetensors=True, torch_dtype="auto",
             local_files_only=True, trust_remote_code=False)
+
+    def test_llama_embeddings_enforce_context_before_native_dispatch(self):
+        native = Mock()
+        native.tokenize.return_value = [1, 2]
+        native.embed.return_value = ([0.6, 0.8], 2)
+        factory = Mock(return_value=native)
+        job = {**self.job, "capability": "embedding"}
+        with patch.dict(sys.modules, {"llama_cpp": SimpleNamespace(Llama=factory)}):
+            self.assertEqual(llama_cpp(self.path, self.model, job, monotonic())[:3], ([0.6, 0.8], 2, 0))
+            native.tokenize.return_value = [1] * 126
+            with self.assertRaisesRegex(BackendStop, "context_budget"):
+                llama_cpp(self.path, self.model, job, monotonic())
+        self.assertTrue(factory.call_args.kwargs["embedding"])
+        native.embed.assert_called_once_with(job["prompt"], normalize=True, truncate=False, return_count=True)
+        native.generate.assert_not_called()
