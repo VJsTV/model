@@ -1,0 +1,627 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/brand-prospect.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/catalogue"
+    },
+    {
+      "$ref": "#/$defs/campaign"
+    },
+    {
+      "$ref": "#/$defs/prospects"
+    },
+    {
+      "$ref": "#/$defs/programme"
+    }
+  ],
+  "$defs": {
+    "publicEvidence": {
+      "$ref": "evidence-ref.schema.json",
+      "properties": {
+        "classification": {
+          "const": "PUBLIC"
+        },
+        "reviewed": {
+          "const": true
+        }
+      }
+    },
+    "reviewedEvidence": {
+      "$ref": "evidence-ref.schema.json",
+      "properties": {
+        "reviewed": {
+          "const": true
+        }
+      }
+    },
+    "fit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "objective",
+        "format",
+        "territory",
+        "audience",
+        "programming"
+      ],
+      "properties": {
+        "objective": {
+          "enum": [
+            "awareness",
+            "event_underwriting",
+            "commissioned_visuals"
+          ]
+        },
+        "format": {
+          "enum": [
+            "channel_underwriting",
+            "sponsored_project",
+            "sponsored_performance",
+            "platform_card",
+            "commissioned_installation"
+          ]
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "audience": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "programming": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starts_at",
+        "ends_at"
+      ],
+      "properties": {
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ends_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "kind": {
+          "enum": [
+            "company",
+            "agency"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/publicEvidence"
+          },
+          "maxItems": 64,
+          "minItems": 1
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "company_id",
+        "name",
+        "category",
+        "revision",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "company_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/publicEvidence"
+          },
+          "maxItems": 64,
+          "minItems": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "brand_id",
+        "observed_on",
+        "historical_sponsorship",
+        "fit",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "observed_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "historical_sponsorship": {
+          "type": "boolean"
+        },
+        "fit": {
+          "$ref": "#/$defs/fit"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/publicEvidence"
+          },
+          "maxItems": 64,
+          "minItems": 1
+        }
+      }
+    },
+    "mandate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agency_id",
+        "brand_id",
+        "campaign_id",
+        "campaign_revision",
+        "window",
+        "evidence",
+        "campaign_digest"
+      ],
+      "properties": {
+        "agency_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reviewedEvidence"
+          },
+          "maxItems": 64,
+          "minItems": 1
+        },
+        "campaign_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "campaign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant",
+        "id",
+        "revision",
+        "brand_id",
+        "requester_org",
+        "received_at",
+        "respond_by",
+        "window",
+        "fit",
+        "currency",
+        "budget_minor",
+        "exclusivity_categories",
+        "creative_restrictions",
+        "required_approvers",
+        "intake"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "requester_org": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "received_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "respond_by": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "window": {
+          "$ref": "#/$defs/window"
+        },
+        "fit": {
+          "$ref": "#/$defs/fit"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "not": {
+                "enum": [
+                  "XXX",
+                  "XTS"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "budget_minor": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
+        "exclusivity_categories": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "creative_restrictions": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "required_approvers": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "intake": {
+          "$ref": "#/$defs/reviewedEvidence",
+          "properties": {
+            "classification": {
+              "enum": [
+                "PRIVATE",
+                "RESTRICTED"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "catalogue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant",
+        "companies",
+        "brands",
+        "observations",
+        "campaigns",
+        "mandates"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "companies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/company"
+          },
+          "maxItems": 10000
+        },
+        "brands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/brand"
+          },
+          "maxItems": 10000
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          },
+          "maxItems": 10000
+        },
+        "campaigns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/campaign"
+          },
+          "maxItems": 10000
+        },
+        "mandates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mandate"
+          },
+          "maxItems": 10000
+        }
+      }
+    },
+    "prospects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "method",
+        "as_of",
+        "prospects"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "organization_prospects"
+        },
+        "method": {
+          "const": "partnership-fit-v1"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "prospects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "company_id",
+              "company_name",
+              "parent_companies",
+              "brand_id",
+              "brand_name",
+              "category",
+              "score",
+              "signals",
+              "confidence",
+              "intent",
+              "relevant_sponsorship_history",
+              "next_human_action",
+              "citations"
+            ],
+            "properties": {
+              "company_id": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "company_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "parent_companies": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/opaqueId"
+                },
+                "maxItems": 32
+              },
+              "brand_id": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "brand_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "category": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "signals": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/opaqueId"
+                },
+                "maxItems": 32
+              },
+              "confidence": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "intent": {
+                "enum": [
+                  "speculative_fit",
+                  "verified_inbound",
+                  "stale_request",
+                  "request_requires_review",
+                  "unverified_agency_mandate"
+                ]
+              },
+              "relevant_sponsorship_history": {
+                "type": "boolean"
+              },
+              "next_human_action": {
+                "enum": [
+                  "review_inbound_brief",
+                  "review_request_freshness",
+                  "review_public_fit",
+                  "verify_agency_mandate",
+                  "verify_intake"
+                ]
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/sourceRef"
+                },
+                "minItems": 1
+              }
+            }
+          },
+          "maxItems": 50
+        }
+      }
+    },
+    "programme": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "suggestions"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "kind": {
+          "const": "sponsored_programme_concepts"
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "programme_id",
+              "programme_revision",
+              "score",
+              "signals",
+              "citations",
+              "status"
+            ],
+            "properties": {
+              "programme_id": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "programme_revision": {
+                "$ref": "common.schema.json#/$defs/opaqueId"
+              },
+              "score": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "signals": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/opaqueId"
+                },
+                "maxItems": 32
+              },
+              "citations": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/sourceRef"
+                },
+                "minItems": 1
+              },
+              "status": {
+                "const": "sponsored_concept_for_clearance"
+              }
+            }
+          },
+          "maxItems": 20
+        }
+      }
+    }
+  }
+}

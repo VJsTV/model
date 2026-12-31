@@ -1,0 +1,816 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/brand-clearance.schema.json",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/creative"
+    },
+    {
+      "$ref": "#/$defs/snapshot"
+    },
+    {
+      "$ref": "#/$defs/clearance"
+    },
+    {
+      "$ref": "#/$defs/linked"
+    },
+    {
+      "$ref": "#/$defs/draft"
+    },
+    {
+      "$ref": "#/$defs/blocked"
+    },
+    {
+      "$ref": "#/$defs/unavailable"
+    }
+  ],
+  "$defs": {
+    "disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "placement",
+        "brand_id",
+        "locale",
+        "text_digest"
+      ],
+      "properties": {
+        "label": {
+          "enum": [
+            "sponsored",
+            "paid_partnership",
+            "funded_by"
+          ]
+        },
+        "placement": {
+          "enum": [
+            "broadcast",
+            "platform",
+            "venue"
+          ]
+        },
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Z]{2})?$"
+        },
+        "text_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "creative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant",
+        "campaign_id",
+        "campaign_revision",
+        "campaign_digest",
+        "brand_id",
+        "brand_revision",
+        "programme",
+        "programme_revision",
+        "programme_evidence",
+        "format",
+        "edition",
+        "rendition",
+        "media_revision",
+        "asset_digest",
+        "music_digests",
+        "artists",
+        "likeness",
+        "logo_digest",
+        "copy_digest",
+        "surface",
+        "channel",
+        "territory",
+        "window",
+        "use",
+        "agreement_revision",
+        "tags",
+        "disclosure",
+        "venue",
+        "edited"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "campaign_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999
+        },
+        "campaign_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "brand_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "programme": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "programme_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "programme_evidence": {
+          "$ref": "brand-prospect.schema.json#/$defs/publicEvidence"
+        },
+        "format": {
+          "enum": [
+            "channel_underwriting",
+            "sponsored_project",
+            "sponsored_performance",
+            "platform_card",
+            "commissioned_installation"
+          ]
+        },
+        "edition": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "rendition": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "media_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "asset_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "music_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "maxItems": 32
+        },
+        "artists": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32,
+          "minItems": 1
+        },
+        "likeness": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "logo_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "copy_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "surface": {
+          "enum": [
+            "broadcast",
+            "platform",
+            "venue"
+          ]
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "window": {
+          "$ref": "brand-prospect.schema.json#/$defs/window"
+        },
+        "use": {
+          "enum": [
+            "underwriting",
+            "paid_placement",
+            "endorsement",
+            "edited_excerpt",
+            "replay"
+          ]
+        },
+        "agreement_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "disclosure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/disclosure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "venue": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edited": {
+          "type": "boolean"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "creative_digest",
+        "kind",
+        "subject",
+        "reviewer",
+        "decision",
+        "approved_at",
+        "expires_at",
+        "evidence"
+      ],
+      "properties": {
+        "creative_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "asset",
+            "inventory",
+            "editorial",
+            "rights",
+            "venue",
+            "artist_association",
+            "likeness",
+            "campaign_approver"
+          ]
+        },
+        "subject": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "reviewer": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "decision": {
+          "enum": [
+            "ALLOW",
+            "DENY",
+            "REVIEW"
+          ]
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "brand-prospect.schema.json#/$defs/reviewedEvidence"
+          },
+          "maxItems": 64,
+          "minItems": 1
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brand_id",
+        "category",
+        "channel",
+        "territory",
+        "window",
+        "exclusive",
+        "adjacent_minutes",
+        "competing_brands",
+        "evidence"
+      ],
+      "properties": {
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "category": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "channel": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "territory": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "window": {
+          "$ref": "brand-prospect.schema.json#/$defs/window"
+        },
+        "exclusive": {
+          "type": "boolean"
+        },
+        "adjacent_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440
+        },
+        "competing_brands": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/opaqueId"
+          },
+          "maxItems": 32
+        },
+        "evidence": {
+          "$ref": "brand-prospect.schema.json#/$defs/reviewedEvidence"
+        }
+      }
+    },
+    "veto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artist",
+        "effective_at",
+        "evidence",
+        "brand_id",
+        "campaign_id",
+        "category"
+      ],
+      "properties": {
+        "artist": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "$ref": "brand-prospect.schema.json#/$defs/reviewedEvidence"
+        },
+        "brand_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "campaign_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/opaqueId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "tenant",
+        "generation",
+        "approvals",
+        "placements",
+        "vetoes"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "tenant": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/approval"
+          },
+          "maxItems": 10000
+        },
+        "placements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/placement"
+          },
+          "maxItems": 10000
+        },
+        "vetoes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/veto"
+          },
+          "maxItems": 10000
+        }
+      }
+    },
+    "clearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "result",
+        "code",
+        "creative_digest",
+        "expires_at",
+        "policy_head",
+        "rights_head",
+        "next_human_action",
+        "citations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "result": {
+          "enum": [
+            "ALLOW",
+            "DENY",
+            "REVIEW"
+          ]
+        },
+        "code": {
+          "enum": [
+            "cleared_for_draft",
+            "clearance_unavailable",
+            "campaign_requires_review",
+            "creative_outside_campaign_scope",
+            "appropriate_disclosure_required",
+            "artist_clearance_unavailable",
+            "competing_sponsor_exclusivity",
+            "adjacent_brand_review_required",
+            "current_independent_approval_required",
+            "creative_review_declined",
+            "creative_rights_unavailable",
+            "music_lineage_requires_review",
+            "clearance_window_incomplete"
+          ]
+        },
+        "creative_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy_head": {
+          "anyOf": [
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rights_head": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "next_human_action": {
+          "enum": [
+            "add_and_reapprove_sponsorship_disclosure",
+            "obtain_current_independent_review",
+            "recheck_current_clearance_authority",
+            "review_alternate_sponsor_or_slot",
+            "review_creative_against_campaign_scope",
+            "review_creative_permissions",
+            "review_scope_and_expiry",
+            "review_sponsor_adjacency",
+            "review_unbranded_alternative",
+            "submit_draft_for_human_review",
+            "verify_current_campaign_and_mandate",
+            "verify_music_lineage"
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "result": {
+            "const": "ALLOW"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "code": {
+            "const": "cleared_for_draft"
+          },
+          "creative_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "policy_head": {
+            "type": "array"
+          },
+          "rights_head": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "citations": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "code": {
+            "not": {
+              "const": "cleared_for_draft"
+            }
+          },
+          "expires_at": {
+            "type": "null"
+          },
+          "policy_head": {
+            "type": "null"
+          },
+          "rights_head": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "linked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "id",
+        "kind",
+        "creative",
+        "receipt"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "kind": {
+          "enum": [
+            "proposal",
+            "staged_item"
+          ]
+        },
+        "creative": {
+          "$ref": "#/$defs/creative"
+        },
+        "receipt": {
+          "$ref": "#/$defs/clearance",
+          "properties": {
+            "result": {
+              "const": "ALLOW"
+            }
+          }
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "kind",
+        "id",
+        "brand_id",
+        "brand_name",
+        "programme",
+        "programme_revision",
+        "objective",
+        "format",
+        "use",
+        "disclosure_label",
+        "window",
+        "expires_at",
+        "citations"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "status": {
+          "const": "draft_for_human_review"
+        },
+        "kind": {
+          "enum": [
+            "proposal",
+            "staged_item"
+          ]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "brand_id": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "brand_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "programme": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "programme_revision": {
+          "$ref": "common.schema.json#/$defs/opaqueId"
+        },
+        "objective": {
+          "enum": [
+            "awareness",
+            "event_underwriting",
+            "commissioned_visuals"
+          ]
+        },
+        "format": {
+          "enum": [
+            "channel_underwriting",
+            "sponsored_project",
+            "sponsored_performance",
+            "platform_card",
+            "commissioned_installation"
+          ]
+        },
+        "use": {
+          "enum": [
+            "underwriting",
+            "paid_placement",
+            "endorsement",
+            "edited_excerpt",
+            "replay"
+          ]
+        },
+        "disclosure_label": {
+          "enum": [
+            "sponsored",
+            "paid_partnership",
+            "funded_by"
+          ]
+        },
+        "window": {
+          "$ref": "brand-prospect.schema.json#/$defs/window"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/sourceRef"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "blocked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "next_human_action"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "status": {
+          "const": "blocked"
+        },
+        "next_human_action": {
+          "enum": [
+            "add_and_reapprove_sponsorship_disclosure",
+            "obtain_current_independent_review",
+            "recheck_current_clearance_authority",
+            "review_alternate_sponsor_or_slot",
+            "review_creative_against_campaign_scope",
+            "review_creative_permissions",
+            "review_scope_and_expiry",
+            "review_sponsor_adjacency",
+            "review_unbranded_alternative",
+            "verify_current_campaign_and_mandate",
+            "verify_music_lineage"
+          ]
+        }
+      }
+    },
+    "unavailable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "status": {
+          "const": "unavailable"
+        }
+      }
+    }
+  }
+}
