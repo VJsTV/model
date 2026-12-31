@@ -19,6 +19,7 @@ PATH = re.compile(r"[A-Za-z0-9._/-]{1,320}")
 LANGUAGES = {
     ".py": "python", ".rb": "ruby", ".js": "javascript", ".mjs": "javascript",
     ".cjs": "javascript", ".yaml": "yaml", ".yml": "yaml", ".json": "json",
+    ".rs": "rust", ".css": "css", ".toml": "toml", ".jsonc": "jsonc",
     ".liquid": "liquid", ".html": "liquid", ".md": "documentation", ".txt": "documentation",
 }
 _EXCLUDED = {
@@ -44,14 +45,16 @@ def source_language(path: str) -> str | None:
     if any(part in {"", ".", ".."} for part in parts):
         raise ValueError("invalid repository path")
     lower = [part.lower() for part in parts]
+    suffix = PurePosixPath(path).suffix.lower()
+    checked = lower[1:] if lower[0] == "assets" and suffix in {".css", ".js", ".mjs"} else lower
     if any(part in _EXCLUDED or (part.startswith(".") and part != ".github")
-           for part in lower):
+           for part in checked) and path != ".replit":
         return None
     if _SENSITIVE_NAME.search(lower[-1]) or lower[-1].endswith((".min.js", ".bundle.js")):
         return None
     if path in {"CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"}:
         return "owners"
-    return LANGUAGES.get(PurePosixPath(path).suffix.lower())
+    return {"Gemfile": "ruby", ".replit": "toml"}.get(path) or LANGUAGES.get(suffix)
 
 
 @dataclass(frozen=True, slots=True)
