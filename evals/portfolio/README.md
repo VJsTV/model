@@ -106,3 +106,13 @@ under [#28](https://github.com/VJsTV/model/issues/28),
 [#29](https://github.com/VJsTV/model/issues/29),
 [#30](https://github.com/VJsTV/model/issues/30) and
 [#31](https://github.com/VJsTV/model/issues/31).
+
+## Current acceptance status
+
+| Issues | Exercised here | Outstanding evidence |
+| --- | --- | --- |
+| #2, #12 | Clean locked Python install, cited offline demo, local socket controls, cancellation, timeout, resource and output failure cases | Native driver and package combinations require workstation runs |
+| #13 | Reproducible per-role smoke cases and held-out candidate comparison | Owner-reviewed weights, independent quality measurements and hardware comparisons |
+| #15, #43 | Existing independent evaluation and promotion controls, plus a content-free native report | Independent sign-off and rollback rehearsal on any selected neural candidate |
+| #16 | Worker memory and timing, context and token counters, separate capacity and cost tooling | Measured target-hardware energy and capacity under concurrent native workloads |
+| #28–#31 | Short speech and vision input contracts and audio, text and pairwise retrieval fixtures | Multilingual speech accuracy, annotated real-world visual benchmarks, cross-modal embedding evaluation and time-coded retrieval qualification |

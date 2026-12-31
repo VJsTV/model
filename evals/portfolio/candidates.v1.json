@@ -96,6 +96,7 @@
       "role": "embedding",
       "upstream": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
       "paths": [
+        "llama.cpp/GGUF",
         "PyTorch/NVIDIA"
       ],
       "state": "unqualified",

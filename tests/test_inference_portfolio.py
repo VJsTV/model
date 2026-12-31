@@ -3,8 +3,10 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
-from evals.portfolio.benchmark import parse_cases
+from evals.portfolio.benchmark import evaluate, parse_cases, socket_client
 from evals.portfolio.compare import compare
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,3 +76,22 @@ class PortfolioTests(unittest.TestCase):
         self.assertEqual(chosen["model_digest"], "sha256:" + "b" * 64)
         self.assertEqual(chosen["state"], "candidate_for_independent_review")
         self.assertEqual(sum(row["state"] == "unqualified" for row in shortlist["candidates"]), 7)
+
+
+    def test_unavailable_or_mismatched_broker_yields_no_native_measurements(self):
+        manifest = SimpleNamespace(digest="sha256:" + "a" * 64, capabilities=("text",),
+                                   limits=SimpleNamespace(context_tokens=4096, output_tokens=128,
+                                                          timeout_ms=1000, prefill_tokens=None, kv_cache_bits=None),
+                                   engine="llama.cpp", target="cpu", files=(), quantization="gguf", model_id="test")
+        socket = Path("/private/nonexistent.sock")
+        with patch("evals.portfolio.benchmark.health", side_effect=FileNotFoundError):
+            self.assertEqual(socket_client(manifest, socket), ("broker_unavailable", None))
+        with patch("evals.portfolio.benchmark.health", return_value={"status": "preflight_passed",
+                                                                   "model_digest": "sha256:" + "b" * 64}):
+            readiness, client = socket_client(manifest, socket)
+        self.assertEqual(readiness, "broker_digest_mismatch")
+        measurements = evaluate([{"id": "test", "capability": "text", "output_tokens": 40}], [],
+                                manifest, client, 2, 4096)
+        self.assertEqual(measurements["state"], "not_executed")
+        self.assertEqual(measurements["attempts"], 0)
+        self.assertEqual(measurements["cases"][0]["reason"], "broker_preflight_failed")
