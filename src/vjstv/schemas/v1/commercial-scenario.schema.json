@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/commercial-scenario.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "offer",
+    "recognition",
+    "delivery",
+    "currency",
+    "as_of",
+    "period_start",
+    "period_end",
+    "unit",
+    "rights",
+    "sponsor_conflict",
+    "sources",
+    "inputs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "offer": {
+      "enum": [
+        "booking_representation",
+        "commissioned_av",
+        "sponsored_broadcast",
+        "brand_festival_partnership",
+        "promoted_project_event",
+        "licensed_digital_asset",
+        "premium_subscription",
+        "corporate_production",
+        "education_services"
+      ]
+    },
+    "recognition": {
+      "enum": [
+        "principal",
+        "agent"
+      ]
+    },
+    "delivery": {
+      "enum": [
+        "planned",
+        "complete",
+        "partial",
+        "cancelled"
+      ]
+    },
+    "currency": {
+      "enum": [
+        "AUD",
+        "CAD",
+        "CHF",
+        "EUR",
+        "GBP",
+        "JPY",
+        "USD",
+        "KRW",
+        "BHD",
+        "KWD",
+        "TND"
+      ]
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "rights": {
+      "enum": [
+        "unknown",
+        "cleared_for_scenario",
+        "revoked"
+      ]
+    },
+    "sponsor_conflict": {
+      "enum": [
+        "not_applicable",
+        "reviewed_clear",
+        "open"
+      ]
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "reference",
+          "revision",
+          "effective_on"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "synthetic",
+              "assumption",
+              "reviewed"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "effective_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cancellation_fee_bps",
+        "chargeback_bps",
+        "chargeback_fee_minor",
+        "commission_bps",
+        "conversion_bps",
+        "creator_fixed_minor",
+        "creator_net_receipts_bps",
+        "creator_per_full_delivery_minor",
+        "creator_per_order_minor",
+        "delivery_bps",
+        "opportunities",
+        "payment_fee_bps",
+        "payment_fee_per_order_minor",
+        "price_minor",
+        "production_fixed_minor",
+        "production_net_receipts_bps",
+        "production_per_full_delivery_minor",
+        "production_per_order_minor",
+        "refund_bps",
+        "rights_fixed_minor",
+        "rights_net_receipts_bps",
+        "rights_per_full_delivery_minor",
+        "rights_per_order_minor",
+        "support_fixed_minor",
+        "support_net_receipts_bps",
+        "support_per_full_delivery_minor",
+        "support_per_order_minor",
+        "work_incurred_bps"
+      ],
+      "properties": {
+        "cancellation_fee_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "chargeback_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "chargeback_fee_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "commission_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "conversion_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "creator_fixed_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "creator_net_receipts_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "creator_per_full_delivery_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "creator_per_order_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "delivery_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "opportunities": {
+          "$ref": "#/$defs/volume"
+        },
+        "payment_fee_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "payment_fee_per_order_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "price_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "production_fixed_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "production_net_receipts_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "production_per_full_delivery_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "production_per_order_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "refund_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "rights_fixed_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "rights_net_receipts_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "rights_per_full_delivery_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "rights_per_order_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "support_fixed_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "support_net_receipts_bps": {
+          "$ref": "#/$defs/basisPoints"
+        },
+        "support_per_full_delivery_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "support_per_order_minor": {
+          "$ref": "#/$defs/minorUnits"
+        },
+        "work_incurred_bps": {
+          "$ref": "#/$defs/basisPoints"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "basisPoints": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "value"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          }
+        }
+      ]
+    },
+    "volume": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "value"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          }
+        }
+      ]
+    },
+    "minorUnits": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "value"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            }
+          }
+        }
+      ]
+    }
+  }
+}
