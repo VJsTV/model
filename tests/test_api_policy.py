@@ -120,3 +120,23 @@ class ApiPolicyTests(unittest.TestCase):
                          "invalid_body")
         self.assertEqual(gate().authorize(post("/api/checkout/create-session", {"product_id": "pack", "amount_minor": 1},
                                                ORIGIN), NOW).code, "invalid_body")
+
+    def test_receipt_revoked_during_quota_or_moderation_cannot_enter_queue(self):
+        for phase in ("quota", "moderation"):
+            with self.subTest(phase=phase):
+                current = True
+
+                def quota(*_):
+                    nonlocal current
+                    if phase == "quota":
+                        current = False
+                    return True
+
+                def moderate(*_):
+                    nonlocal current
+                    current = False
+                    return Moderation.CLEAR
+
+                request = post("/api/submit", {"submission_id": "s1", "statement": "Synthetic review"}, ORIGIN)
+                result = gate(quota=quota, moderate=moderate, proof_current=lambda _: current).authorize(request, NOW)
+                self.assertEqual((result.status, result.code, result.admission), (401, "authentication_denied", None))

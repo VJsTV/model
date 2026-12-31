@@ -193,7 +193,7 @@ class RightsEngine:
         return tuple(sorted({RightsCitation(ref.evidence_id, ref.source_revision) for ref in refs}))
 
     def _evaluate_holder(self, holder: Rightsholder, snapshot: RightsPolicy, use: RightsUse,
-                         now: datetime) -> tuple[RightsFinding, datetime | None]:
+                         now: datetime, cite) -> tuple[RightsFinding, datetime | None]:
         withdrawal = dispute = replacement = None
         receipts: set[RightsCitation] = set()
         upcoming = []
@@ -209,14 +209,14 @@ class RightsEngine:
                 hold = withdrawal if event.action is ConsentAction.REINSTATE else dispute
                 if (hold is not None and event.clears_sequence == hold.sequence
                         and _verified(self._verify_consent_review, event)
-                        and (pins := self._citations(event.evidence, use)) is not None):
+                        and (pins := cite(event.evidence)) is not None):
                     receipts.update(pins)
                     if event.action is ConsentAction.REINSTATE:
                         withdrawal, replacement = None, event
                     else:
                         dispute = None
         if withdrawal is not None:
-            citations = self._citations(withdrawal.evidence, use) or ()
+            citations = cite(withdrawal.evidence) or ()
             return RightsFinding(holder, Decision.DENY, RightsReason.WITHDRAWN, citations), None
 
         scoped = [term for term in snapshot.terms if term.holder == holder and term.scope == use.scope]
@@ -224,23 +224,23 @@ class RightsEngine:
         current = [term for term in territorial if term.starts_at <= now < term.expires_at]
         denied = [term for term in current if term.decision is Decision.DENY]
         if denied:
-            pins = {pin for term in denied for pin in (self._citations(term.evidence, use) or ())}
+            pins = {pin for term in denied for pin in (cite(term.evidence) or ())}
             return RightsFinding(holder, Decision.DENY, RightsReason.EXPLICIT_DENIAL, tuple(sorted(pins))), None
         if dispute is not None:
-            citations = self._citations(dispute.evidence, use) or ()
+            citations = cite(dispute.evidence) or ()
             return RightsFinding(holder, Decision.REVIEW, RightsReason.DISPUTED, citations), None
         if not scoped:
             return RightsFinding(holder, Decision.DENY, RightsReason.UNLICENSED_SCOPE), None
         if not territorial:
             return RightsFinding(holder, Decision.DENY, RightsReason.TERRITORY_EXCLUDED), None
         if not current:
-            pins = {pin for term in territorial for pin in (self._citations(term.evidence, use) or ())}
+            pins = {pin for term in territorial for pin in (cite(term.evidence) or ())}
             return RightsFinding(holder, Decision.DENY, RightsReason.OUTSIDE_USAGE_WINDOW, tuple(sorted(pins))), None
         if any(term.agreement_id in snapshot.conflicting_agreements for term in current):
-            pins = {pin for term in current for pin in (self._citations(term.evidence, use) or ())}
+            pins = {pin for term in current for pin in (cite(term.evidence) or ())}
             return RightsFinding(holder, Decision.REVIEW, RightsReason.AGREEMENT_CONFLICT, tuple(sorted(pins))), None
         for term in current:
-            pins = self._citations(term.evidence, use)
+            pins = cite(term.evidence)
             if pins is None:
                 return RightsFinding(holder, Decision.REVIEW, RightsReason.EVIDENCE_UNAVAILABLE), None
             receipts.update(pins)
@@ -275,17 +275,31 @@ class RightsEngine:
         profile = next((item for item in snapshot.renditions if item.key == use.scope.rendition), None)
         if profile is None:
             return RightsDecision(Decision.REVIEW, RightsReason.RENDITION_UNVERIFIED)
-        pins = self._citations(profile.evidence, use)
+        checked: set[EvidenceRef] = set()
+
+        def cite(refs):
+            pins = self._citations(refs, use)
+            if pins is not None:
+                checked.update(refs)
+            return pins
+
+        pins = cite(profile.evidence)
         if pins is None:
             return RightsDecision(Decision.REVIEW, RightsReason.EVIDENCE_UNAVAILABLE)
-        evaluated = [self._evaluate_holder(holder, snapshot, use, now) for holder in sorted(profile.holders)]
+        evaluated = [self._evaluate_holder(holder, snapshot, use, now, cite) for holder in sorted(profile.holders)]
         findings = tuple(finding for finding, _ in evaluated)
         citations = tuple(sorted(set(pins) | {pin for finding in findings for pin in finding.citations}))
-        for outcome in (Decision.DENY, Decision.REVIEW):
-            if (blocking := next((item for item in findings if item.result is outcome), None)) is not None:
-                return RightsDecision(outcome, blocking.code, findings, citations)
+        ordered = sorted(checked, key=lambda source: (source.evidence_id, source.source_revision, source.locator))
+        current = all(_verified(self._admit_evidence, ref, use) for ref in ordered)
         if (error := self._authority_error(snapshot)) is not None:
             return error
+        for outcome in (Decision.DENY, Decision.REVIEW):
+            if (blocking := next((item for item in findings if item.result is outcome), None)) is not None:
+                if not current:
+                    return RightsDecision(outcome, blocking.code)
+                return RightsDecision(outcome, blocking.code, findings, citations)
+        if not current:
+            return RightsDecision(Decision.REVIEW, RightsReason.EVIDENCE_UNAVAILABLE)
         expires_at = min(expiry for _, expiry in evaluated if expiry is not None)
         return RightsDecision(Decision.ALLOW, RightsReason.ALLOWED, findings, citations,
                               RightsAuthorization(use, snapshot.head, expires_at))

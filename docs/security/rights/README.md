@@ -65,3 +65,9 @@ PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_rights_policy.py
 make check
 make demo
 ```
+
+Rights decisions recheck the evidence they used and the independent policy
+head before returning. If evidence changes as the engine evaluates another
+layer, a previously allowable use requires review. An explicit denial
+remains binding and withdrawn citations are withheld. A stored
+authorization must still pass the live revalidation boundary.

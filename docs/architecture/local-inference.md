@@ -94,3 +94,10 @@ Replace the example digest with the owner's approved bundle digest. `vjstv runti
 checks host compatibility and socket presence. `build_local_gateway` takes an explicit evidence admission function
 and kill switch. The default routing policy requires `engineering_answer`. Use version 2 for reviewed portfolio
 measurements and explicit typed capabilities.
+
+The extractive gateway rechecks the full evidence bundle immediately before
+dispatch, while waiting on its Unix transport and before releasing the
+answer. A revoked or replaced source stops the local request and clears
+the citation set. Test transports with a synchronous exchange still receive
+the same pre-dispatch and response-release checks. The gateway admits
+reviewed public evidence only.
