@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/timed-scenes-report.schema.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "frames_sha256",
+    "method",
+    "frame_measures",
+    "shots",
+    "chapters",
+    "suggestions",
+    "sampling_gaps",
+    "max_sample_gap_ms"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "source": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/timed-audio-report.schema.json#/$defs/source"
+    },
+    "frames_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "method": {
+      "enum": [
+        "histogram",
+        "adaptive"
+      ]
+    },
+    "frame_measures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/frame"
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "span",
+          "keyframe",
+          "start_reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "span": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+          },
+          "keyframe": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/frame"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_reason": {
+            "enum": [
+              "source_start",
+              "sampling_gap",
+              "sampled_cut"
+            ]
+          }
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "span",
+          "label",
+          "supporting_shots",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "span": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+          },
+          "label": {
+            "type": "string"
+          },
+          "supporting_shots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "status": {
+            "const": "suggested"
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "frame",
+          "model",
+          "draft",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "$ref": "#/$defs/frame"
+          },
+          "model": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/timed-audio-report.schema.json#/$defs/model"
+          },
+          "draft": {
+            "type": "object",
+            "required": [
+              "tag",
+              "visible_text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "tag": {
+                "enum": [
+                  "geometric_shapes",
+                  "visible_text",
+                  "figure_like_shapes",
+                  "unclassified"
+                ]
+              },
+              "visible_text": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "status": {
+            "const": "suggested"
+          }
+        }
+      }
+    },
+    "sampling_gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+      }
+    },
+    "max_sample_gap_ms": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$defs": {
+    "frame": {
+      "type": "object",
+      "required": [
+        "span",
+        "frame_sha256",
+        "rgb_mean",
+        "brightness",
+        "pixel_change",
+        "palette_change",
+        "flash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "span": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+        },
+        "frame_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rgb_mean": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pixel_change": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "palette_change": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "flash": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
