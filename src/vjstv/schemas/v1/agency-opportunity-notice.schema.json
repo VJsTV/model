@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-opportunity-notice.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_id",
+    "record_id",
+    "organizer_id",
+    "edition_id",
+    "brief_id",
+    "sequence",
+    "observed_at",
+    "title",
+    "body",
+    "status",
+    "category_hint",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "organizer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "edition_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "brief_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48000
+    },
+    "status": {
+      "enum": [
+        "open",
+        "closed",
+        "cancelled",
+        "disputed",
+        "withdrawn"
+      ]
+    },
+    "category_hint": {
+      "anyOf": [
+        {
+          "enum": [
+            "festival",
+            "open_call_residency",
+            "projection_immersive",
+            "cultural_institution",
+            "corporate_brand",
+            "concert_touring",
+            "public_tender_technical",
+            "direct_client"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+    }
+  }
+}
