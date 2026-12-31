@@ -121,7 +121,14 @@ def _signature(vector):
     return sum(1 << index for index, value in enumerate(vector.values[:16]) if value >= 0)
 
 
-def neighbors(query: Vector, eligible: tuple[Artifact, ...], *, limit=10, candidate_budget=None):
+def neighbors(
+    query: Vector,
+    eligible: tuple[Artifact, ...],
+    *,
+    limit=10,
+    candidate_budget=None,
+    group_sources=False,
+):
     """Compare one pinned space. Cheap sign buckets are an optional measured control."""
     if not isinstance(query, Vector) or type(limit) is not int or not 1 <= limit <= 100:
         raise ContractError("invalid vector query")
@@ -135,8 +142,18 @@ def neighbors(query: Vector, eligible: tuple[Artifact, ...], *, limit=10, candid
         comparable = sorted(
             comparable, key=lambda row: ((_signature(row.vector) ^ signature).bit_count(), row.id)
         )[:candidate_budget]
-    scores = (Neighbor(row, query.cosine(row.vector)) for row in comparable)
-    return tuple(sorted(scores, key=lambda row: (-row.cosine, row.artifact.id))[:limit])
+    scores = sorted(
+        (Neighbor(row, query.cosine(row.vector)) for row in comparable),
+        key=lambda row: (-row.cosine, row.artifact.id),
+    )
+    if not group_sources:
+        return tuple(scores[:limit])
+    grouped = {}
+    for row in scores:
+        grouped.setdefault(row.artifact.source, row)
+        if len(grouped) == limit:
+            break
+    return tuple(grouped.values())
 
 
 class VectorIndex:
@@ -262,6 +279,10 @@ class VectorIndex:
             snapshot.generation == self.generation
             and snapshot.tombstones == self.revocations.snapshot()
         )
+
+    def guard(self):
+        """Pin generation and withdrawal state for queries that need no vectors."""
+        return Snapshot(self.generation, self.revocations.snapshot(), ())
 
     def eligible(self, access: Access, *, public=True):
         if not isinstance(access, Access) or type(public) is not bool:
