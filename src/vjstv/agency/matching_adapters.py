@@ -42,8 +42,9 @@ def artist_from_card(tenant, card, read_evidence, *, group, proof, styles=(), pr
         for ref in row["citations"]:
             roles.append(Feature(row["role_id"], Basis.VERIFIED, pin(ref)))
     for row in portfolio.get("capabilities", ()):
+        basis = Basis.DECLARED if row["basis"] == "self_declared" else Basis(row["basis"])
         for ref in row["citations"]:
-            skills.append(Feature(row["id"], Basis(row["basis"]), pin(ref)))
+            skills.append(Feature(row["id"], basis, pin(ref)))
     return Artist(Pin(tenant, card["subject_id"], card["profile_revision"], proof), group,
                   tuple(dict.fromkeys(roles)), tuple(dict.fromkeys(skills)), styles, preferences, description)
 
