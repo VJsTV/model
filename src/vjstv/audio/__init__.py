@@ -151,7 +151,7 @@ class BrokerSpeech:
                 "op": "infer",
                 "classification": "PUBLIC",
                 "trace_id": trace,
-                "model_digest": self.pin.manifest_sha256,
+                "model_digest": self.pin.broker_digest,
                 "purpose": source.rights.scope.purpose,
                 "capability": "speech",
                 "prompt": "Transcribe the admitted speech window in its original language.",
