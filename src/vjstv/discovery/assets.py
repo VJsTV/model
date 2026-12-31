@@ -224,7 +224,7 @@ class Pack:
         # The existing commerce simulator treats this value as an immutable SKU.
         assets = sorted((a.asset_id, a.revision, a.edition_id, a.download.rendition_id,
                          a.download.revision, a.download.digest, a.download.bytes) for a in self.assets)
-        record = (self.pack_id, self.slug, self.revision, self.license_revision, self.agreement_revision,
+        record = (self.pack_id, self.slug, self.revision, self.license_revision,
                   self.price_minor, self.currency, assets)
         return "pack:" + sha256(json.dumps(record, separators=(",", ":")).encode()).hexdigest()
 

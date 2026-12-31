@@ -128,6 +128,7 @@ class DigitalAssetTests(unittest.TestCase):
         with self.assertRaises(AccessDenied):
             self.catalogue.authorize(f.request(Use.DOWNLOAD))
         f.result = replace(f.result, license_revision=f.pack.license_revision)
+        self.assertEqual(f.pack.product_id, replace(f.pack, agreement_revision="policy-r2").product_id)
         f.select((replace(f.pack, revision="pack-r2"),))
         with self.assertRaises(AccessDenied):
             self.catalogue.authorize(f.request(Use.DOWNLOAD))
