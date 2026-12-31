@@ -30,7 +30,10 @@
           "review",
           "deadline_state",
           "confidence",
-          "fit"
+          "fit",
+          "organizer_id",
+          "edition_id",
+          "brief_id"
         ],
         "properties": {
           "schema_version": {
@@ -129,6 +132,18 @@
                 "minItems": 1
               }
             }
+          },
+          "organizer_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "edition_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "brief_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
           }
         }
       },
