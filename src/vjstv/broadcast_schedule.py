@@ -300,10 +300,26 @@ class ProgrammeRights:
         )
 
 
+def _restore_programme(programme: Programme | None, target: Playlist):
+    if programme is None:
+        return None
+    start, end = max(programme.starts_at, target.issued_at), min(programme.ends_at, target.expires_at)
+    if start >= end:
+        return None
+    rights = replace(programme.asset.rights, agreement_revision=target.grant_revision)
+    return replace(programme, starts_at=start, ends_at=end, asset=replace(programme.asset, rights=rights))
+
+
 @dataclass(frozen=True, slots=True)
 class AcceptedPlaylist:
     playlist: Playlist
     manifest_sha256: str
+    artifact_sha256: str | None = None
+
+    def __post_init__(self):
+        if self.artifact_sha256 is None:
+            object.__setattr__(self, "artifact_sha256", self.playlist.digest)
+        require_digest(self.artifact_sha256)
 
 
 class PlaylistBook:
@@ -316,8 +332,13 @@ class PlaylistBook:
         self.db = sqlite3.connect(path)
         self.db.execute("""CREATE TABLE IF NOT EXISTS broadcast_playlists (
             channel TEXT NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL, playlist_sha256 TEXT NOT NULL,
-            manifest_sha256 TEXT NOT NULL,
+            manifest_sha256 TEXT NOT NULL, artifact_sha256 TEXT,
             PRIMARY KEY(channel, revision))""")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            columns = {row[1] for row in self.db.execute("PRAGMA table_info(broadcast_playlists)")}
+            if "artifact_sha256" not in columns:
+                self.db.execute("ALTER TABLE broadcast_playlists ADD COLUMN artifact_sha256 TEXT")
 
     def close(self):
         self.db.close()
@@ -326,17 +347,39 @@ class PlaylistBook:
         if channel not in self.channels:
             raise ContractError("unconfigured channel")
         row = self.db.execute(
-            "SELECT revision,payload,playlist_sha256,manifest_sha256 FROM broadcast_playlists "
+            "SELECT revision,payload,playlist_sha256,manifest_sha256,artifact_sha256 FROM broadcast_playlists "
             "WHERE channel=? ORDER BY revision DESC LIMIT 1",
             (channel,),
         ).fetchone()
+        return self._accepted(channel, row)
+
+    @staticmethod
+    def _accepted(channel, row):
         if row is None:
             return None
         playlist = Playlist.parse(json.loads(row[1]))
         require_digest(row[3])
         if playlist.channel != channel or playlist.revision != row[0] or playlist.digest != row[2]:
             raise ContractError("stored playlist differs from its accepted identity")
-        return AcceptedPlaylist(playlist, row[3])
+        return AcceptedPlaylist(playlist, row[3], row[4])
+
+    def _validate_rollback(self, playlist, manifest, current_revision):
+        row = self.db.execute(
+            "SELECT revision,payload,playlist_sha256,manifest_sha256,artifact_sha256 FROM broadcast_playlists "
+            "WHERE channel=? AND revision=?", (playlist.channel, manifest.restore_revision)
+        ).fetchone()
+        previous = self._accepted(playlist.channel, row)
+        if (previous is None or manifest.rollback_from_revision != current_revision
+                or previous.artifact_sha256 != manifest.playlist_digest):
+            raise ContractError("rollback does not bind an accepted historical playlist artifact")
+        remaining = tuple(
+            clipped for programme in previous.playlist.programmes
+            if (clipped := _restore_programme(programme, playlist)) is not None
+        )
+        expected = tuple(sorted(remaining, key=lambda row: (row.starts_at, row.priority, row.id)))
+        if (playlist.programmes != expected
+                or playlist.fallback != _restore_programme(previous.playlist.fallback, playlist)):
+            raise ContractError("rollback must restore the remaining historical programme")
 
     def stage(
         self,
@@ -360,7 +403,7 @@ class PlaylistBook:
             or playlist.channel != manifest.channel
             or playlist.revision != manifest.revision
             or playlist.grant_revision != manifest.grant_revision
-            or playlist.digest != manifest.playlist_digest
+            or (manifest.restore_revision is None and playlist.digest != manifest.playlist_digest)
             or playlist.expires_at != utc(manifest.expires_at)
             or playlist.issued_at != utc(manifest.issued_at)
             or not playlist.issued_at <= now < playlist.expires_at
@@ -372,7 +415,9 @@ class PlaylistBook:
             approved = False
         if not approved or not signature_valid(manifest, signature, verifier):
             raise PermissionError("playlist approval required")
-        accepted = AcceptedPlaylist(playlist, sha256(manifest.bytes_to_sign()).hexdigest())
+        accepted = AcceptedPlaylist(
+            playlist, sha256(manifest.bytes_to_sign()).hexdigest(), manifest.playlist_digest
+        )
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             current = self.head(playlist.channel)
@@ -381,15 +426,7 @@ class PlaylistBook:
             if not replay and revision != expected_revision:
                 raise ContractError("playlist compare-and-swap failed")
             if not replay and manifest.rollback_from_revision is not None:
-                if (
-                    manifest.rollback_from_revision != revision
-                    or self.db.execute(
-                        "SELECT 1 FROM broadcast_playlists WHERE channel=? AND revision=?",
-                        (playlist.channel, manifest.restore_revision),
-                    ).fetchone()
-                    is None
-                ):
-                    raise ContractError("rollback does not reference an accepted channel history")
+                self._validate_rollback(playlist, manifest, revision)
             if any(
                 not rights.permits(
                     row.asset, playlist.channel, max(now, row.starts_at), row.ends_at
@@ -403,13 +440,14 @@ class PlaylistBook:
             if replay:
                 return current
             self.db.execute(
-                "INSERT INTO broadcast_playlists VALUES (?,?,?,?,?)",
+                "INSERT INTO broadcast_playlists VALUES (?,?,?,?,?,?)",
                 (
                     playlist.channel,
                     playlist.revision,
                     json.dumps(playlist.to_wire(), sort_keys=True),
                     playlist.digest,
                     accepted.manifest_sha256,
+                    accepted.artifact_sha256,
                 ),
             )
         return accepted

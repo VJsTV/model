@@ -220,3 +220,95 @@ class PlaylistTests(PlaylistFixture):
             self.stage(playlist)
         self.assertEqual(self.book.head("ch1"), accepted)
         self.assertIsNone(self.book.head("ch2"))
+
+    def test_signed_rollback_keeps_the_immutable_artifact_and_rechecks_restored_programme(self):
+        initial = self.playlists["ch1"]
+        self.stage(initial)
+        second = replace(initial, revision=2, programmes=(initial.programmes[0],))
+        self.stage(second, expected=1)
+        third = replace(initial, revision=3)
+        manifest = replace(self.manifest(third), playlist_digest=initial.digest,
+                           rollback_from_revision=2, restore_revision=1)
+        changed = replace(third, programmes=(initial.programmes[0],))
+        with self.assertRaisesRegex(ContractError, "remaining historical programme"):
+            self.stage(changed, expected=2, manifest=manifest)
+        with self.assertRaisesRegex(ContractError, "historical playlist artifact"):
+            self.stage(third, expected=2, manifest=replace(manifest, playlist_digest=third.digest))
+        accepted = self.stage(third, expected=2, manifest=manifest)
+        self.assertEqual(accepted.artifact_sha256, initial.digest)
+        self.assertNotEqual(accepted.playlist.digest, initial.digest)
+        self.assertEqual(accepted.playlist.revision, 3)
+        self.assertEqual(self.book.head("ch1"), accepted)
+        self.revoke("ch1", "event", NOW)
+        with self.assertRaises(PermissionError):
+            self.stage(third, expected=2, manifest=manifest)
+
+    def test_release_gate_and_playlist_book_agree_on_the_rollback_artifact(self):
+        from hashlib import sha256
+
+        from vjstv.broadcast_release import InstallationEvidence, PlaybackEvidence, ReleaseGate, ReleaseRules
+        from vjstv.broadcast_security import (
+            Action, AuthenticatedPeer, CredentialInventory, CredentialKind, CredentialMetadata,
+            CredentialState, MachinePolicy, MachineScope, Zone,
+        )
+
+        first = self.playlists["ch1"]
+        second = replace(first, revision=2, programmes=(first.programmes[0],))
+        third = replace(first, revision=3)
+        releases = (self.manifest(first), self.manifest(second),
+                    replace(self.manifest(third), playlist_digest=first.digest,
+                            rollback_from_revision=2, restore_revision=1))
+
+        class FixtureVerification:
+            def verify(self, message, signature, signer_id):
+                return signer_id == "fixture-signer" and signature == sha256(message).digest()
+
+        verifier = FixtureVerification()
+        gate = ReleaseGate(":memory:", channel="ch1", host_group="fixture-host-group", verifier=verifier)
+        self.addCleanup(gate.close)
+        roles = {
+            "fixture-signer": (Zone.RELEASE_APPROVAL, ()),
+            "fixture-host": (Zone.HOST_SUPERVISOR, (Action.STAGE_RELEASE, Action.AUTHORIZE_ACTIVATION)),
+            "fixture-owner": (Zone.OWNER_CONSOLE, (Action.STAGE_ROLLBACK,)),
+            "fixture-install": (Zone.INSTALLATION_OBSERVER, (Action.ATTEST_INSTALLATION,)),
+            "fixture-view": (Zone.PLAYBACK_OBSERVER, (Action.ATTEST_PLAYBACK,)),
+        }
+        machines = MachinePolicy(CredentialInventory(
+            CredentialMetadata(name, name, "fixture-owner", zone,
+                               CredentialKind.MACHINE if actions else CredentialKind.RELEASE_SIGNING,
+                               CredentialState.ACTIVE, NOW - timedelta(seconds=1), NOW + timedelta(hours=1))
+            for name, (zone, actions) in roles.items()
+        ), [MachineScope(name, action, "ch1") for name, (_, actions) in roles.items() for action in actions])
+        rules = ReleaseRules("ch1", "fixture-host-group", 1, "fixture-signer", "grant-r1",
+                             frozenset((row.image_digest, row.playlist_digest) for row in releases),
+                             NOW + timedelta(hours=1))
+
+        def at(seconds):
+            return NOW + timedelta(seconds=seconds)
+
+        def peer(name):
+            return AuthenticatedPeer(name, name, Zone.RELEASE_GATE, at(-1), at(60))
+
+        for index, (playlist, release) in enumerate(zip((first, second, third), releases, strict=True)):
+            begin = 5 * index
+            seconds = at(begin)
+            signature = sha256(release.bytes_to_sign()).digest()
+            digest = signature.hex()
+            stager = peer("fixture-owner" if index == 2 else "fixture-host")
+            self.assertTrue(gate.stage(release, signature, peer=stager, machines=machines,
+                                       rules=rules, now=seconds).allowed)
+            accepted = self.book.stage(playlist, release, signature, expected_revision=index, now=seconds,
+                                       rights=self.rights, verifier=verifier, approval_allowed=lambda *_: True)
+            self.assertEqual(accepted.artifact_sha256, release.playlist_digest)
+            self.assertTrue(gate.authorize_activation(playlist.revision, digest, peer=peer("fixture-host"),
+                                                       machines=machines, rules=rules, now=seconds).allowed)
+            install = InstallationEvidence(f"fixture-install-{index}", playlist.revision, digest,
+                                           release.image_digest, accepted.artifact_sha256, at(begin + 1))
+            playback = PlaybackEvidence(f"fixture-view-{index}", playlist.revision, digest,
+                                        at(begin + 2), at(begin + 3), 5, 5 if index == 1 else 8)
+            decision = gate.verify_deployment(install, playback, installer=peer("fixture-install"),
+                                              observer=peer("fixture-view"), machines=machines, rules=rules,
+                                              now=at(begin + 3))
+            self.assertEqual(decision.allowed, index != 1)
+        self.assertEqual(gate.last_verified_revision(), 3)
+        self.assertEqual(self.book.head("ch1").playlist.revision, 3)

@@ -32,3 +32,11 @@ An exact retry after an interrupted response returns the existing desired
 revision when the manifest and playlist both match the current head. Signature,
 current approval and remaining programme rights still apply. A conflicting
 manifest or stale revision cannot overwrite the channel.
+
+A signed rollback pins the last approved immutable playlist artifact selected
+by the release gate. The schedule ledger separately validates a new
+higher-revision wrapper containing the same remaining programme, asset
+bindings, territories and fallback, clipped to the newly signed time window.
+The new grant revision must authorize the remaining programming. The new
+wrapper digest fences pending operations while the signed artifact digest
+retains the independent deployment identity.

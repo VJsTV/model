@@ -153,7 +153,8 @@ class RecoveryTests(PlaylistFixture):
         later = NOW + timedelta(seconds=2)
         self.assertEqual(restarted.status("ch1", later).observation, Observation.UNKNOWN)
         rollback = replace(self.playlists["ch1"], revision=3)
-        manifest = replace(self.manifest(rollback), rollback_from_revision=2, restore_revision=1)
+        manifest = replace(self.manifest(rollback), playlist_digest=self.playlists["ch1"].digest,
+                           rollback_from_revision=2, restore_revision=1)
         from test_broadcast_schedule import SyntheticVerifier
 
         reopen.stage(
