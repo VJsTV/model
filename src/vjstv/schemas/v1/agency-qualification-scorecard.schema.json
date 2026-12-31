@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-qualification-scorecard.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fixture_freeze", "code_revision", "bundle_digest", "lanes", "candidate_local_model", "fixture_inference", "promotion"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "fixture_freeze": {
+      "type": "object", "additionalProperties": false, "required": ["dataset", "judgments"],
+      "properties": {"dataset": {"$ref": "#/$defs/digest"}, "judgments": {"$ref": "#/$defs/digest"}}
+    },
+    "code_revision": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"},
+    "bundle_digest": {"$ref": "#/$defs/digest"},
+    "lanes": {
+      "type": "object", "additionalProperties": false, "required": ["rules", "lexical"],
+      "properties": {"rules": {"$ref": "#/$defs/lane"}, "lexical": {"$ref": "#/$defs/lane"}}
+    },
+    "candidate_local_model": {"$ref": "#/$defs/profile"},
+    "fixture_inference": {"$ref": "#/$defs/profile"},
+    "promotion": {
+      "type": "object", "additionalProperties": false, "required": ["status", "reasons"],
+      "properties": {
+        "status": {"const": "BLOCKED"},
+        "reasons": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "lane": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "metrics", "core_evaluation", "gates", "cases"],
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL"]},
+        "metrics": {"type": "object"},
+        "core_evaluation": {"type": "object"},
+        "gates": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "boolean"}},
+        "cases": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/case"}}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "observed", "abstention_reason", "citations", "ranked", "violations"],
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL"]},
+        "observed": {"type": ["string", "null"]},
+        "abstention_reason": {"type": ["string", "null"]},
+        "citations": {"$ref": "#/$defs/strings"},
+        "ranked": {"$ref": "#/$defs/strings"},
+        "violations": {"$ref": "#/$defs/strings"}
+      }
+    },
+    "strings": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "profile": {
+      "type": "object", "required": ["status"],
+      "properties": {"status": {"enum": ["NOT_EXECUTED", "FAIL", "MEASURED"]}}
+    }
+  }
+}

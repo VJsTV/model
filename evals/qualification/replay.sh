@@ -30,4 +30,8 @@ cd "$scratch"
 export PYTHONPATH="$scratch/src:$scratch/tests"
 export QUALIFICATION_CODE_REVISION
 QUALIFICATION_CODE_REVISION=$(git -C "$root" rev-parse HEAD)
+if [[ "${1:-}" == "--test" ]]; then
+    "${PYTHON:-python3.12}" -s -m unittest -v evals.qualification.test_agency
+    exit
+fi
 "${PYTHON:-python3.12}" -s -m evals.qualification.agency "$@"
