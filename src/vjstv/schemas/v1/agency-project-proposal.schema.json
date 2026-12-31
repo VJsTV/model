@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/agency-project-proposal.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "scope", "revision", "brief_revision", "shortlist_digest", "availability_digest",
+               "valued_on", "fees", "cancellation", "evidence", "client_evidence"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "scope": {
+      "type": "object", "additionalProperties": false, "required": ["tenant", "project"],
+      "properties": {
+        "tenant": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "project": {"$ref": "common.schema.json#/$defs/opaqueId"}
+      }
+    },
+    "revision": {"type": "integer", "minimum": 1, "maximum": 999999},
+    "brief_revision": {"$ref": "common.schema.json#/$defs/opaqueId"},
+    "shortlist_digest": {"$ref": "#/$defs/digest"},
+    "availability_digest": {"$ref": "#/$defs/digest"},
+    "valued_on": {"type": "string", "format": "date"},
+    "fees": {
+      "type": "array", "maxItems": 64,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["milestone_id", "client_label", "fee"],
+        "properties": {
+          "milestone_id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+          "client_label": {"$ref": "#/$defs/deliverable"},
+          "fee": {"$ref": "#/$defs/fee"}
+        }
+      }
+    },
+    "cancellation": {"type": ["array", "null"], "maxItems": 16, "items": {"$ref": "#/$defs/fee"}},
+    "evidence": {"$ref": "agency-project-event.schema.json#/$defs/reviewed_evidence"},
+    "client_evidence": {"$ref": "agency-project-event.schema.json#/$defs/reviewed_evidence"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "amount": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000000000},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}$", "not": {"enum": ["XXX", "XTS"]}},
+    "deliverable": {"enum": ["rehearsal", "installation", "performance", "teardown",
+                             "media_delivery", "technical_handover"]},
+    "fee": {
+      "type": "object", "additionalProperties": false,
+      "required": ["currency", "client_charge", "crew", "travel", "usage", "contingency", "artists"],
+      "properties": {
+        "currency": {"$ref": "#/$defs/currency"},
+        "client_charge": {"$ref": "#/$defs/amount"},
+        "crew": {"$ref": "#/$defs/amount"},
+        "travel": {"$ref": "#/$defs/amount"},
+        "usage": {"$ref": "#/$defs/amount"},
+        "contingency": {"$ref": "#/$defs/amount"},
+        "artists": {
+          "type": "array", "maxItems": 16,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["artist", "gross", "commission_bps"],
+            "properties": {
+              "artist": {"$ref": "common.schema.json#/$defs/opaqueId"},
+              "gross": {"$ref": "#/$defs/amount"},
+              "commission_bps": {"type": ["integer", "null"], "minimum": 0, "maximum": 10000}
+            }
+          }
+        }
+      }
+    }
+  }
+}
