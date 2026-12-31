@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass, replace
-from datetime import date
+from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
 from math import ceil, isfinite
@@ -194,16 +194,58 @@ class Report:
     latency_samples: int
     latency_p50_ms: float | None
     latency_p95_ms: float | None
+    run_id: str | None = None
+    observed_at: datetime | None = None
+
+    def __post_init__(self):
+        if self.run_id is not None or self.observed_at is not None:
+            opaque_id(self.run_id, "evaluation run ID")
+            if not isinstance(self.observed_at, datetime) or self.observed_at.utcoffset() is None:
+                raise ContractError("timezone-aware evaluation time required")
 
     def to_wire(self):
-        return {"schema_version": "1", **asdict(self), "domains": {name: asdict(value) for name, value in self.domains}}
+        raw = {"schema_version": "1", **asdict(self), "domains": {name: asdict(value) for name, value in self.domains}}
+        if self.observed_at is None:
+            del raw["run_id"], raw["observed_at"]
+        else:
+            raw["observed_at"] = self.observed_at.astimezone(timezone.utc).isoformat()
+        return raw
+
+    @classmethod
+    def parse(cls, raw):
+        expected = set(cls.__dataclass_fields__) - {"run_id", "observed_at"}
+        if not isinstance(raw, dict) or set(raw) - {"run_id", "observed_at"} != expected | {"schema_version"}:
+            raise ContractError("invalid evaluation report fields")
+        require_version(raw["schema_version"])
+        values = {key: value for key, value in raw.items() if key != "schema_version"}
+        for key in ("dataset_digest", "holdout_digest", "bundle_digest"):
+            require_digest(values[key])
+        opaque_id(values["runner_id"], "evaluation runner")
+        if not isinstance(values["domains"], dict):
+            raise ContractError("invalid report domains")
+
+        def counts(raw_score):
+            fields(raw_score, " ".join(Score.__dataclass_fields__))
+            if any(type(value) is not int or value < 0 for value in raw_score.values()):
+                raise ContractError("invalid evaluation counts")
+            return Score(**raw_score)
+
+        values["score"] = counts(values["score"])
+        values["domains"] = tuple(sorted((opaque_id(key, "evaluation domain"), counts(value))
+                                         for key, value in values["domains"].items()))
+        if "observed_at" in values:
+            if not isinstance(values["observed_at"], str):
+                raise ContractError("evaluation timestamp required")
+            values["observed_at"] = datetime.fromisoformat(values["observed_at"])
+        return cls(**values)
 
     @property
     def digest(self):
         return digest_object(self.to_wire())
 
 
-def evaluate(dataset: Dataset, observations: tuple[Observation, ...], *, bundle_digest: str, runner_id: str) -> Report:
+def evaluate(dataset: Dataset, observations: tuple[Observation, ...], *, bundle_digest: str, runner_id: str,
+             run_id: str | None = None, observed_at: datetime | None = None) -> Report:
     """Score only the frozen holdout and retain aggregates outside the runner."""
     require_digest(bundle_digest)
     opaque_id(runner_id, "evaluation runner")
@@ -225,4 +267,4 @@ def evaluate(dataset: Dataset, observations: tuple[Observation, ...], *, bundle_
     timings = sorted(item.latency_ms for item in observations if item.latency_ms is not None)
     return Report(dataset.artifact_digest, dataset.holdout_digest, bundle_digest, runner_id, score(tuple(cases), predictions),
                   tuple(splits), len(timings), timings[ceil(len(timings) * .5) - 1] if timings else None,
-                  timings[ceil(len(timings) * .95) - 1] if timings else None)
+                  timings[ceil(len(timings) * .95) - 1] if timings else None, run_id, observed_at)
