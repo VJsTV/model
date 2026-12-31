@@ -53,3 +53,26 @@ model or predict user engagement or live play starts. The optional
 integration rehearsal separately verifies actual graph, commerce and
 timed retrieval contracts using those branches' fixtures.
 [Benchmark judgments](../../evals/discovery/relevance.v1.json) · [Results schema](../../src/vjstv/schemas/v1/asset-discovery-results.schema.json) · [Issue #40](https://github.com/VJsTV/model/issues/40)
+
+### Rehearse the optional integrations
+
+The branch handoff was exercised against commerce `c1b6942`, catalogue
+graph `519ab77` and timed retrieval `2c49d5e`. These refs are
+independently reviewed. The default package and test suite have no import
+dependency on them. To rerun against locally fetched upstream revisions,
+create a disposable source overlay and run the integration module there.
+
+```sh
+integration_dir=$(mktemp -d)
+git archive HEAD | tar -x -C "$integration_dir"
+for ref in 519ab77 2c49d5e c1b6942; do
+  git diff --name-only --diff-filter=AM -z origin/main..."$ref" -- src/vjstv evals tests |
+    xargs -0 -r git archive "$ref" | tar -x -C "$integration_dir"
+done
+(cd "$integration_dir" && PYTHONPATH=src:tests python3.12 -m evals.discovery.integration_check)
+```
+
+The overlay verifies paid callback replay and refund withdrawal, creator
+and technique citations from the public graph, and removal of a relevant
+preview-bound clip after the vector index receives a tombstone.
+[Graph retrieval #101](https://github.com/VJsTV/model/pull/101) · [Timed retrieval #109](https://github.com/VJsTV/model/pull/109) · [Commerce #82](https://github.com/VJsTV/model/pull/82)
