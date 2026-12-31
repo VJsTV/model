@@ -1,0 +1,106 @@
+{
+  "schema_version": "1",
+  "channel": "ch1",
+  "revision": 1,
+  "grant_revision": "grant-r1",
+  "issued_at": "2026-12-31T23:50:00+00:00",
+  "expires_at": "2027-01-01T00:15:00+00:00",
+  "programmes": [
+    {
+      "id": "base",
+      "asset": {
+        "id": "ch1-base",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rights": {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "fixture-studio",
+            "edition_id": "ch1-base-edition",
+            "rendition_id": "base-rendition",
+            "rendition_revision": "broadcast-r1",
+            "route": "/offline/broadcast/ch1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "grant-r1"
+        }
+      },
+      "starts_at": "2026-12-31T23:50:00+00:00",
+      "ends_at": "2027-01-01T00:05:00+00:00",
+      "priority": 0
+    },
+    {
+      "id": "event",
+      "asset": {
+        "id": "ch1-event",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "rights": {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "fixture-studio",
+            "edition_id": "ch1-event-edition",
+            "rendition_id": "event-rendition",
+            "rendition_revision": "broadcast-r1",
+            "route": "/offline/broadcast/ch1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "grant-r1"
+        }
+      },
+      "starts_at": "2026-12-31T23:55:00+00:00",
+      "ends_at": "2026-12-31T23:59:00+00:00",
+      "priority": 10
+    },
+    {
+      "id": "emergency",
+      "asset": {
+        "id": "ch1-emergency",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "rights": {
+          "schema_version": "1",
+          "scope": {
+            "licensee_id": "fixture-studio",
+            "edition_id": "ch1-emergency-edition",
+            "rendition_id": "emergency-rendition",
+            "rendition_revision": "broadcast-r1",
+            "route": "/offline/broadcast/ch1",
+            "action": "broadcast",
+            "purpose": "broadcast_schedule"
+          },
+          "territory": "US",
+          "agreement_revision": "grant-r1"
+        }
+      },
+      "starts_at": "2026-12-31T23:56:00+00:00",
+      "ends_at": "2026-12-31T23:57:00+00:00",
+      "priority": 20
+    }
+  ],
+  "fallback": {
+    "id": "fallback",
+    "asset": {
+      "id": "ch1-fallback",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "rights": {
+        "schema_version": "1",
+        "scope": {
+          "licensee_id": "fixture-studio",
+          "edition_id": "ch1-fallback-edition",
+          "rendition_id": "fallback-rendition",
+          "rendition_revision": "broadcast-r1",
+          "route": "/offline/broadcast/ch1",
+          "action": "broadcast",
+          "purpose": "broadcast_schedule"
+        },
+        "territory": "US",
+        "agreement_revision": "grant-r1"
+      }
+    },
+    "starts_at": "2026-12-31T23:50:00+00:00",
+    "ends_at": "2027-01-01T00:00:00+00:00",
+    "priority": 0
+  }
+}

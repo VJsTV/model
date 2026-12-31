@@ -38,6 +38,10 @@ class SchemaTests(unittest.TestCase):
         for trace in json.loads(json.dumps(demo(include_trace=True)))["traces"]:
             Draft202012Validator(schemas["trace"], registry=registry).validate(trace)
 
+        playlist = Path(__file__).with_name("fixtures") / "broadcast-playlist-wire.v1.json"
+        Draft202012Validator(schemas["broadcast-playlist"], registry=registry).validate(
+            json.loads(playlist.read_bytes())
+        )
         fixtures = Path(__file__).parent / "fixtures"
         identity = json.loads((fixtures / "creative-identities.v1.json").read_bytes())
         production = json.loads((fixtures / "creative-production.v1.json").read_bytes())
