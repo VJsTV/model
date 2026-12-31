@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/timed-clip-results.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "vector_generation",
+    "hits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "vector_generation": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hits": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "clip_id",
+          "edition_id",
+          "segment",
+          "label",
+          "score",
+          "reasons",
+          "seek"
+        ],
+        "properties": {
+          "clip_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "edition_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "segment": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1024
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reasons": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "channel",
+                "span",
+                "evidence",
+                "score",
+                "model_sha256",
+                "scope"
+              ],
+              "properties": {
+                "channel": {
+                  "enum": [
+                    "lexical",
+                    "catalogue",
+                    "facet",
+                    "exact",
+                    "text",
+                    "image",
+                    "video",
+                    "audio"
+                  ]
+                },
+                "span": {
+                  "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
+                },
+                "evidence": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+                  }
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "model_sha256": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "scope": {
+                  "enum": [
+                    "timed_clip",
+                    "production_context"
+                  ]
+                }
+              }
+            }
+          },
+          "seek": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reference_id",
+                  "at_ms"
+                ],
+                "properties": {
+                  "reference_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "at_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
