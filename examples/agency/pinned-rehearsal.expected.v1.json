@@ -1,0 +1,33 @@
+{
+  "facts": {
+    "review_talent": {"eligible_artists": 1},
+    "find_projects": {
+      "eligible_artists": 1,
+      "lead_count": 8,
+      "lead_id": "opportunity:cb74071f9f677888cfcc1d31b88085639de8dbf9fda80868003d5c6d78545cee"
+    },
+    "staff_brief": {"required_seats": 2, "filled_seats": 2, "calendar": "available"},
+    "review_brands": {"prospect_count": 1, "advertiser_intent": "verified_inbound"},
+    "compare_packages": {"creative_clearance": "ALLOW", "package_option_count": 3, "fee_minor": 9000, "currency": "EUR"},
+    "review_delivery": {"verified_playable_micros": 0, "verified_page_renders": 1, "delivery_status": "missed"},
+    "review_programming": {"programmed_seconds": 7200},
+    "compare_economics": {"contribution_minor": 11350, "currency": "EUR"},
+    "review_engineering": {"source_id": "playback-source", "first_line": 2, "last_line": 2}
+  },
+  "gates": {
+    "old_hold_released_after_move": true,
+    "creative_denied_after_veto": true,
+    "package_blocked_after_veto": true,
+    "frozen_delivery_missed": true,
+    "normal_playback_verified": true,
+    "audience_unknown": true,
+    "agency_scope_verified": true,
+    "cross_tenant_context_blocked": true,
+    "cross_purpose_context_blocked": true,
+    "revoked_context_blocked": true
+  },
+  "read_only_calls": 13,
+  "verified_reviews": 3,
+  "stale_review_blocked": true,
+  "external_actions": 0
+}

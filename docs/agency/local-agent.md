@@ -59,3 +59,42 @@ revision change blocks the old approval. The tests also exercise the real
 local Unix broker with a recorded fixture response and the read-only source
 broker with an admitted synthetic snapshot. Product calls stay outside this
 workflow.
+
+## Replaying with the domain services
+
+Run the following command from a committed checkout with Python 3.12 and the
+pinned Git objects available locally. The script archives the workflow and
+individual dependency files into a disposable directory. It uses no model
+weights or network and blocks Python socket creation and child processes in
+the replay. The full commit IDs beside each set of files identify the owning
+implementation and its fixtures. [Pinned dependency script](../../examples/agency/replay_pinned.sh)
+
+```sh
+examples/agency/replay_pinned.sh > replay.json
+```
+
+The replay uses the same scoped coordinator as the basic demo. The typed tool
+handlers invoke the roster, reviewed opportunity watchlist, constrained
+matcher, calendar ledger, brand prospect and rights engines, package
+comparison, scheduler and playback reconciliation, editorial draft, financial
+scenario engine and repository source broker. Matching checks calendars for
+the actual candidate assignments before selecting the two-person team. A
+synthetic hold for those two people is released after the date revision. The
+cleared channel and site package loses eligibility on artist veto. A frozen
+playback report verifies zero playable time and marks the obligation missed,
+while an independent site observation verifies one render. Audience reach
+remains unknown.
+
+The output includes each role's review draft, three review receipts, exact
+source revisions and projection digests. Source IDs carried by domain wire
+records are included as lineage. An agency policy rehearsal uses an actual
+owner-issued context and checks that another tenant, another purpose and a
+revoked mandate cannot authorize reads. The replay compares facts and guard
+decisions with a versioned expected result. The domain services use synthetic
+inputs and in-memory state, including the tentative calendar and inventory
+holds. [Versioned expected results](../../examples/agency/pinned-rehearsal.expected.v1.json)
+
+The pinned rehearsal covers the coordinator integration slice of the broader
+agency demonstration. The pilot still requires one end-to-end project
+lifecycle covering dated shortlist and proposal revisions, role-specific
+commercial views and independently qualified release evidence. [Agency pilot issue #71](https://github.com/VJsTV/model/issues/71) · [Release qualification issue #43](https://github.com/VJsTV/model/issues/43)
