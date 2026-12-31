@@ -206,6 +206,8 @@ class FixtureEncoder:
 class BrokerTextEncoder:
     """Use the existing public-only text embedding capability over a local socket."""
 
+    public_only = True
+
     def __init__(self, router: Router, space: Space):
         if not isinstance(router, Router) or Modality.TEXT not in space.modalities:
             raise ContractError("text encoder requires an approved local text route")
@@ -303,7 +305,7 @@ def encode(
         access.require_model(encoder.space.pin, source)
 
     check()
-    if isinstance(encoder, BrokerTextEncoder) and not public_source(source):
+    if getattr(encoder, "public_only", False) and not public_source(source):
         raise PermissionError("restricted content cannot use the public broker route")
     vector = encoder.embed(sample, cancelled=cancelled)
     check()

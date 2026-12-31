@@ -43,6 +43,12 @@
           "segment": {
             "$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"
           },
+          "matched_span": {
+            "anyOf": [
+              {"$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"},
+              {"type": "null"}
+            ]
+          },
           "label": {
             "anyOf": [
               {

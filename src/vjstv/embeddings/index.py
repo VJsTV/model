@@ -296,7 +296,7 @@ class VectorIndex:
                 if dependencies(item) & tombstones or (public and not public_source(item.source)):
                     continue
                 try:
-                    access.require(item.source, item.input_sha256)
+                    access.require(item.source, item.input_sha256, RightsAction.EDIT)
                     access.require_model(item.vector.space.pin, item.source)
                 except PermissionError:
                     continue
@@ -311,7 +311,7 @@ class VectorIndex:
         hits = neighbors(query, snapshot.records, limit=limit, candidate_budget=candidate_budget)
         for hit in hits:
             item = hit.artifact
-            access.require(item.source, item.input_sha256)
+            access.require(item.source, item.input_sha256, RightsAction.EDIT)
             access.require_model(item.vector.space.pin, item.source)
         if not self.current(snapshot):
             raise PermissionError("vector authorization changed during ranking")

@@ -255,6 +255,8 @@ class Authority:
         try:
             if claim.field is Field.CAPTION:
                 self.media.require(clip.source, clip.binding_sha256, RightsAction.TRANSCRIBE)
+            if claim.field is Field.OBSERVATION and (claim.facet or "").startswith(("visual/", "audio/")):
+                self.media.require(clip.source, clip.binding_sha256, RightsAction.EDIT)
             if claim.model is not None:
                 if (Dependency.MODEL, claim.model.manifest_sha256) in tombstones or (
                     Dependency.EVIDENCE,
@@ -292,6 +294,7 @@ class Hit:
     score: float
     reasons: tuple[Reason, ...]
     seek: SeekPoint | None
+    matched_span: Segment | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -333,9 +336,8 @@ def _lexical(claims, terms):
     return lexical, graph
 
 
-def _seek(clip, authority, tombstones):
+def _seek(clip, authority, tombstones, span):
     seek = clip.seek
-    span = clip.source.segment
     if (
         seek is None
         or seek.reference.state is not MediaState.ACTIVE
@@ -529,9 +531,14 @@ def search(
         for item in used[key]:
             if dependencies(item) & snapshot.tombstones:
                 raise PermissionError("vector evidence has been withdrawn")
-            authority.media.require(item.source, item.input_sha256)
+            authority.media.require(item.source, item.input_sha256, RightsAction.EDIT)
             authority.media.require_model(item.vector.space.pin, item.source)
         title = next((row.text for row in claims[key] if row.field is Field.TITLE), None)
+        evidence_reasons = tuple(reasons[key].values())
+        timed = [reason for reason in evidence_reasons if reason.scope == "timed_clip"]
+        matched = min(timed, key=lambda reason: (reason.span.end_ms - reason.span.start_ms,
+                                                 -reason.score, reason.span.start_ms), default=None)
+        span = matched.span if matched is not None else clip.source.segment
         results.append(
             Hit(
                 key,
@@ -539,8 +546,9 @@ def search(
                 clip.source.segment,
                 title,
                 round(local_rerank(key), 8),
-                tuple(reasons[key].values()),
-                _seek(clip, authority, snapshot.tombstones),
+                evidence_reasons,
+                _seek(clip, authority, snapshot.tombstones, span),
+                matched.span if matched is not None else None,
             )
         )
     if not index.current(snapshot):

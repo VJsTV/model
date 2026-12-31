@@ -73,3 +73,24 @@ learned rerankers require approved artifacts, compatible local adapters and
 independent qualification before use.
 
 [Query schema](../../src/vjstv/schemas/v1/timed-clip-query.schema.json) · [Result schema](../../src/vjstv/schemas/v1/timed-clip-results.schema.json) · [Issue #31](https://github.com/VJsTV/model/issues/31) · [Catalogue PR](https://github.com/VJsTV/model/pull/101)
+
+## Analysis-to-search handoff
+
+A reviewed analysis report can supply `reviewed_observations` with its exact
+report digest and independent review evidence. Measured patterns, significant
+audio events and observed sample movement become facet and lexical claims on
+their supported intervals. Vision-language suggestions stay outside this path.
+Results retain the full clip span and a separate matched span. Where an
+independently authorized edition clock exists, the seek point uses the
+matched interval. Production context still needs an exact reviewed
+`ProductionBinding` for the clip source, production kind and production ID.
+
+`VisualDescriptor` offers a versioned CPU baseline for approved images and
+video excerpts. It uses color distributions and changes over ordered samples.
+Its vector space is deliberately separate from neural model spaces. The
+optional `BrokerAudioEncoder` requires the approved local CLAP capability
+from #147. It uses at most two seconds of admitted mono PCM, resampled from
+16 kHz to the pinned 48 kHz recipe. Resampling does not recover discarded
+high frequencies. The adapter does not treat an audio vector as a text
+embedding. Recheck derivative permissions when reading or returning cached
+vectors, and retain the independent revocation ledger across restores.

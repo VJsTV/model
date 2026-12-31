@@ -10,7 +10,7 @@ from vjstv.contracts import Decision
 from vjstv.embeddings.index import Dependency
 from vjstv.media import PlaybackReference
 from vjstv.retrieval import Mode, Query, Seek, search, similar_to
-from vjstv.retrieval.bridges import catalogue_claims
+from vjstv.retrieval.bridges import ProductionBinding, catalogue_claims
 from vjstv.rights import RightsAction
 from vjstv.rights_policy import RightsDecision, RightsReason
 
@@ -203,7 +203,10 @@ class CatalogueBridgeTests(SearchFixture):
             lambda _: True, lambda _: True, lambda _: True, lambda _: True, lambda _: True
         )
         view = catalog.read(gates, as_of=date(2026, 1, 1))
-        claims = catalogue_claims(view, clip)
+        binding = ProductionBinding(clip.source, clip.production_kind, clip.production_id, ref)
+        self.assertFalse(catalogue_claims(view, clip))
+        self.assertFalse(catalogue_claims(view, clip, replace(binding, production_id="unrelated")))
+        claims = catalogue_claims(view, clip, binding)
         self.assertEqual(
             [(claim.facet, claim.span.start_ms) for claim in claims], [("technique/mapping", 8000)]
         )
@@ -212,7 +215,7 @@ class CatalogueBridgeTests(SearchFixture):
             (clip,),
             Query(facets=("technique/mapping",)),
             self.authority,
-            catalogue_claims=lambda active: catalogue_claims(view, active),
+            catalogue_claims=lambda active: catalogue_claims(view, active, binding),
         )
         self.assertEqual(result.hits[0].clip_id, "facade")
         self.assertEqual(result.hits[0].reasons[0].channel, "facet")
@@ -223,6 +226,6 @@ class CatalogueBridgeTests(SearchFixture):
             (clip,),
             Query(facets=("technique/mapping",)),
             self.authority,
-            catalogue_claims=lambda active: catalogue_claims(view, active),
+            catalogue_claims=lambda active: catalogue_claims(view, active, binding),
         )
         self.assertFalse(result.hits)
