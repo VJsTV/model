@@ -39,6 +39,10 @@ class ImportReceipt:
     stored: Coverage
 
 
+class AuthorityChanged(ContractError):
+    """The creative projection lost its current authorization during a read."""
+
+
 class InvalidSnapshot(ContractError):
     def __init__(self, diagnostics: tuple[Diagnostic, ...]):
         super().__init__("invalid staged catalogue snapshot")
@@ -376,7 +380,7 @@ class Catalog:
                 self._records("catalogue_edge", Edge.parse),
             )
         if creative is not None and not creative.identity.current():
-            raise ContractError("creative authorization changed during catalogue read")
+            raise AuthorityChanged("creative authorization changed during catalogue read")
         return result
 
 
@@ -402,6 +406,7 @@ class _Projection:
     def __init__(self, access, day, creative):
         self.access = access
         self.day = day
+        self.iso_day = day.isoformat()
         self.creative = creative
 
     def _canonical_keys(self, nodes):
@@ -450,7 +455,8 @@ class _Projection:
         blocked = set()
         for row in rows:
             source, target = canonical.get(row.source), canonical.get(row.target)
-            if source is None or target is None or source == target:
+            if (source is None or target is None or source == target
+                    or (row.occurred_on is not None and row.occurred_on > self.iso_day)):
                 continue
             assertion = (
                 source,
@@ -493,6 +499,8 @@ class _Projection:
                     if production and production.occurred_on
                     else None
                 )
+                if occurred is not None and occurred > self.iso_day:
+                    continue
                 for credit in self.creative.credits_for_target(context, target.id):
                     subject = identities.get(credit.subject_id)
                     if (

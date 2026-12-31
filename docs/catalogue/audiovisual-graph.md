@@ -46,3 +46,16 @@ coverage comparisons require reviewed local source snapshots.
 PYTHONPATH=src python -m unittest discover -s tests -p test_catalogue_graph.py -v
 make check-schemas
 ```
+
+Museums and cultural institutions have first-class graph identities. An official
+programme can name a host, a venue can name its operator and a project can cite
+its commissioning institution. Search uses the explicit programme and host
+chain to describe festival experience. Operating a venue or commissioning a
+project carries its own meaning and does not establish a performance credit.
+A fact dated after the query date is outside the historical graph view.
+
+Search creates its FTS index from admitted rows in memory for each request.
+After ranking it verifies that the eligible projection stayed current.
+Withdrawal during ranking triggers one retry and sustained changes return an
+empty result. Keep the live evidence authority outside SQLite catalogue
+snapshots so restoring old graph rows cannot restore permission.

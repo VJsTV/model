@@ -93,3 +93,29 @@ class CatalogueSearchTests(CatalogueTestCase):
         self.assertFalse(self.search(feature_query).hits)
         self.denied.add("graph:node-recording-1")
         self.assertFalse(self.search(Query("Horizon", Kind.RECORDING)).hits)
+
+    def test_institutional_credit_requires_explicit_hosting_and_visible_programme(self):
+        self.import_graph()
+        result = self.search(Query("Fixture Media Museum"))
+        self.assertEqual(len(result.hits), 3)
+        self.assertTrue(all(any(link.relation == "hosted_by" for path in hit.experience
+                                for link in path.links) for hit in result.hits))
+        self.assertFalse(self.search(Query("Fixture Arts Institute")).hits)
+        self.denied.add("graph:museum-programme-host")
+        self.assertFalse(self.search(Query("Fixture Media Museum")).hits)
+
+    def test_withdrawal_during_ranking_retries_against_current_evidence(self):
+        from unittest.mock import patch
+        from vjstv.catalog import search
+
+        self.import_graph()
+        real_rank = search._rank
+
+        def withdraw_after_rank(view, query, day):
+            result = real_rank(view, query, day)
+            self.denied.add("graph:performance-1-demonstrates-fulldome")
+            return result
+
+        with patch.object(search, "_rank", side_effect=withdraw_after_rank) as rank:
+            self.assertFalse(self.search(Query("fulldome projection")).hits)
+        self.assertEqual(rank.call_count, 2)

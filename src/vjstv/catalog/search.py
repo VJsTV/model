@@ -15,10 +15,10 @@ from ..contracts import ContractError, EvidenceRef
 from ..identity.contracts import label, wire
 from ..index import literal_fts_phrase
 from ..studios import ProductionView, Role
-from . import Access, Catalog, GraphRead, Link
-from .contracts import CREATIVE, VOCABULARY, Key, Kind, Relation
+from . import Access, AuthorityChanged, Catalog, GraphRead, Link
+from .contracts import CREATIVE, INSTITUTIONS, VOCABULARY, Key, Kind, Relation
 
-_FACETS = VOCABULARY | {Kind.VENUE, Kind.FESTIVAL, Kind.EVENT_EDITION}
+_FACETS = VOCABULARY | INSTITUTIONS | {Kind.VENUE, Kind.FESTIVAL, Kind.EVENT_EDITION}
 _VERIFIED_FACTS = {
     Relation.DEMONSTRATES,
     Relation.VERIFIED_USE,
@@ -26,6 +26,7 @@ _VERIFIED_FACTS = {
     Relation.HAS_FORMAT,
     Relation.HELD_AT,
     Relation.PROGRAMMED_AT,
+    Relation.HOSTED_BY,
 }
 
 
@@ -221,7 +222,7 @@ def _paths_for_features(view, features, as_of, since):
                     pending.append((link.source, (link, *narrowing)))
                 elif link.relation in _VERIFIED_FACTS:
                     remember(link.source, feature, (link, *narrowing))
-                    if link.relation == Relation.HELD_AT and link.source.kind is Kind.EVENT_EDITION:
+                    if link.relation in {Relation.HELD_AT, Relation.HOSTED_BY} and link.source.kind is Kind.EVENT_EDITION:
                         for programme in incoming[link.source]:
                             if programme.relation == Relation.PROGRAMMED_AT:
                                 remember(programme.source, feature, (programme, link, *narrowing))
@@ -249,7 +250,7 @@ def _experience(view, query, features, as_of):
         for (feature, dated), chain in facts.get(link.target, {}).items():
             if dated != needs_fact_date:
                 continue
-            if feature.kind in {Kind.VENUE, Kind.FESTIVAL, Kind.EVENT_EDITION} and not (
+            if feature.kind in INSTITUTIONS | {Kind.VENUE, Kind.FESTIVAL, Kind.EVENT_EDITION} and not (
                 link.occurred_on or chain[0].occurred_on
             ):
                 continue
@@ -287,8 +288,23 @@ def discover(
     if not isinstance(query, Query):
         raise ContractError("invalid catalogue search request")
 
-    view = catalog.read(access, as_of=as_of, creative=creative)
-    return _rank(view, query, as_of)
+    return project_current(catalog, access, as_of, creative, lambda view: _rank(view, query, as_of),
+                           lambda: SearchResult("", query.mode, 0, 0, ()))
+
+
+def project_current(catalog, access, as_of, creative, project, unavailable):
+    """Retry a local projection once if its eligible rows change before release."""
+    try:
+        view = catalog.read(access, as_of=as_of, creative=creative)
+        for _ in range(2):
+            result = project(view)
+            refreshed = catalog.read(access, as_of=as_of, creative=creative)
+            if refreshed == view:
+                return result
+            view = refreshed
+    except AuthorityChanged:
+        pass
+    return unavailable()
 
 
 def _rank(view: GraphRead, query: Query, as_of: date) -> SearchResult:

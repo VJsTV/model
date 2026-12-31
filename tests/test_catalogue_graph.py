@@ -260,3 +260,14 @@ class CatalogueGraphTests(CatalogueTestCase):
         self.assertEqual(
             self.catalog.read(narrowed, as_of=DAY, creative=self.creative()).coverage.nodes, 0
         )
+
+    def test_future_relationship_does_not_create_current_experience(self):
+        change = next(row for row in self.snapshot.edges if row.proof.claim_id == "museum-programme-host")
+        self.snapshot = replace(self.snapshot, edges=tuple(
+            replace(row, occurred_on="2027-01-01") if row == change else row for row in self.snapshot.edges))
+        self.import_graph()
+        venue = Key(Kind.EVENT_EDITION, "festival-2025")
+        museum = Key(Kind.MUSEUM, "museum-1")
+        self.assertFalse(self.graph().paths(venue, museum, max_hops=1))
+        [path] = self.graph(date(2027, 1, 1)).paths(venue, museum, max_hops=1)
+        self.assertEqual(path[0].claim_id, "museum-programme-host")

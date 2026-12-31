@@ -154,6 +154,8 @@
             "edition_of_festival",
             "programmed_at",
             "held_at",
+            "hosted_by",
+            "operated_by",
             "located_in",
             "commissioned_by",
             "verified_use",

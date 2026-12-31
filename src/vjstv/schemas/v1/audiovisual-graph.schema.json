@@ -86,7 +86,9 @@
             "technique",
             "aesthetic",
             "format",
-            "capability"
+            "capability",
+            "institution",
+            "museum"
           ]
         },
         "id": {
@@ -197,7 +199,9 @@
             "has_aesthetic",
             "has_format",
             "requires",
-            "narrower_than"
+            "narrower_than",
+            "hosted_by",
+            "operated_by"
           ]
         },
         "target": {
@@ -626,7 +630,9 @@
                   "kind": {
                     "enum": [
                       "location",
-                      "venue"
+                      "venue",
+                      "institution",
+                      "museum"
                     ]
                   }
                 }
@@ -672,7 +678,9 @@
                     "enum": [
                       "client",
                       "collective",
-                      "studio"
+                      "studio",
+                      "institution",
+                      "museum"
                     ]
                   }
                 }
@@ -997,6 +1005,75 @@
             "properties": {
               "specification": {
                 "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "hosted_by"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "event_edition",
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "institution",
+                      "museum"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "operated_by"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "venue"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "institution",
+                      "museum"
+                    ]
+                  }
+                }
               }
             }
           }

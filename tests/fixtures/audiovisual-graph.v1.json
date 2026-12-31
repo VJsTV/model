@@ -882,6 +882,46 @@
           "reviewed": true
         }
       }
+    },
+    {
+      "key": {
+        "kind": "museum",
+        "id": "museum-1"
+      },
+      "label": "Fixture Media Museum",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "museum-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:museum-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/museum-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "institution",
+        "id": "arts-institute-1"
+      },
+      "label": "Fixture Arts Institute",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "arts-institute-1",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:arts-institute-1",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/arts-institute-1",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
     }
   ],
   "aliases": [
@@ -1940,6 +1980,78 @@
       "occurred_on": "2025-06-07",
       "period": {
         "until_date": "2026-01-01"
+      }
+    },
+    {
+      "source": {
+        "kind": "event_edition",
+        "id": "festival-2025"
+      },
+      "relation": "hosted_by",
+      "target": {
+        "kind": "museum",
+        "id": "museum-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "museum-programme-host",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:museum-programme-host",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/museum-programme-host",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "venue",
+        "id": "venue-1"
+      },
+      "relation": "operated_by",
+      "target": {
+        "kind": "institution",
+        "id": "arts-institute-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "institute-venue-operator",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:institute-venue-operator",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/institute-venue-operator",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "project",
+        "id": "project-1"
+      },
+      "relation": "commissioned_by",
+      "target": {
+        "kind": "museum",
+        "id": "museum-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "museum-project-commission",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:museum-project-commission",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/museum-project-commission",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
       }
     }
   ]

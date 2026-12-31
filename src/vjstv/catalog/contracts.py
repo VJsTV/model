@@ -38,6 +38,8 @@ class Kind(StrEnum):
     FESTIVAL = "festival"
     EVENT_EDITION = "event_edition"
     VENUE = "venue"
+    INSTITUTION = "institution"
+    MUSEUM = "museum"
     LOCATION = "location"
     INSTALLATION = "installation"
     EXHIBITION = "exhibition"
@@ -55,6 +57,7 @@ CREATIVE = frozenset({Kind.PERSON, Kind.STUDIO, Kind.COLLECTIVE, Kind.TEAM})
 PRODUCTIONS = frozenset(
     {Kind.PROJECT, Kind.WORK, Kind.PERFORMANCE, Kind.INSTALLATION, Kind.EXHIBITION}
 )
+INSTITUTIONS = frozenset({Kind.INSTITUTION, Kind.MUSEUM})
 TECHNOLOGY = frozenset({Kind.SOFTWARE, Kind.HARDWARE, Kind.SYSTEM, Kind.PROTOCOL})
 VOCABULARY = TECHNOLOGY | {Kind.TECHNIQUE, Kind.AESTHETIC, Kind.FORMAT, Kind.CAPABILITY}
 
@@ -72,6 +75,8 @@ class Relation(StrEnum):
     PROGRAMMED_AT = "programmed_at"
     HELD_AT = "held_at"
     LOCATED_IN = "located_in"
+    HOSTED_BY = "hosted_by"
+    OPERATED_BY = "operated_by"
     COMMISSIONED_BY = "commissioned_by"
     VERIFIED_USE = "verified_use"
     REPORTED_USE = "reported_use"
@@ -101,8 +106,10 @@ SIGNATURES = {
         {Kind.EVENT_EDITION, Kind.PERFORMANCE, Kind.INSTALLATION, Kind.EXHIBITION},
         {Kind.VENUE},
     ),
-    Relation.LOCATED_IN: ({Kind.VENUE, Kind.LOCATION}, {Kind.LOCATION}),
-    Relation.COMMISSIONED_BY: (PRODUCTIONS, {Kind.CLIENT, Kind.STUDIO, Kind.COLLECTIVE}),
+    Relation.LOCATED_IN: ({Kind.VENUE, Kind.LOCATION} | INSTITUTIONS, {Kind.LOCATION}),
+    Relation.HOSTED_BY: (PRODUCTIONS | {Kind.EVENT_EDITION}, INSTITUTIONS),
+    Relation.OPERATED_BY: ({Kind.VENUE}, INSTITUTIONS),
+    Relation.COMMISSIONED_BY: (PRODUCTIONS, {Kind.CLIENT, Kind.STUDIO, Kind.COLLECTIVE} | INSTITUTIONS),
     Relation.VERIFIED_USE: (PRODUCTIONS, TECHNOLOGY),
     Relation.REPORTED_USE: (PRODUCTIONS, TECHNOLOGY),
     Relation.COMPATIBLE_WITH: (TECHNOLOGY, TECHNOLOGY),
