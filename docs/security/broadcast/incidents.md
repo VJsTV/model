@@ -28,3 +28,12 @@ independent installation and playback receipts for the new release revision.
 Record detection-to-restoration time only once playable output is independently
 observed. Preserve a redacted decision history with disposition, residual risk and
 postmortem owner. [Credential response](../credential-response/README.md) · [Issue #35](https://github.com/VJsTV/model/issues/35)
+
+Use the release gate's current-verification read for owner-side checks of an
+already verified revision. It compares stored signed bytes with the ledger
+identity, checks the current approval and signature, and asks the independent
+evidence authority about the exact installation and playback receipts.
+Stale playback, withdrawn evidence or an incomplete restore leaves current
+verification unavailable. A verified historical revision remains available
+for the restricted incident record. This check grants no host action or
+credential access.
