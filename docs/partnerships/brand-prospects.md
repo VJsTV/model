@@ -24,6 +24,14 @@ These scores measure overlap in reviewed facts. They carry no prediction of
 reach, conversion or demand. The application performs no personal enrichment,
 unsolicited contact or execution.
 
+Use `Prospects.prioritize_organizations` for the manager's prospect queue.
+It limits the result to one representative brand per ultimate corporate owner.
+The best reviewed fit determines the group's score. Additional subsidiaries
+do not accumulate points. A verified inbound brief for the exact objective,
+format and territory breaks a score tie. Production companies can own brands
+and submit their own briefs. Agencies still need an independently verified
+mandate for the specific brand and revision they represent.
+
 Scope and reviewed evidence come from the trusted host. Keep campaign requests,
 mandates and budgets in private storage. Use the existing research admission,
 agency authorization and brief services at integration boundaries. This contract

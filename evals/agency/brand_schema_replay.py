@@ -27,6 +27,7 @@ def run():
     f.advertiser.catalogue = Catalogue.parse(raw)
     prospects = validator("brand-prospect.schema.json")
     for record in (raw, f.request.to_wire(), f.advertiser.prospects.rank(SCOPE, FIT),
+                   f.advertiser.prospects.prioritize_organizations(SCOPE, FIT),
                    f.advertiser.prospects.programming(SCOPE, "campaign", 1, (
         Programme("synthetic-performance", "fixture-r1", FIT, (proof("programme"),)),
     ))):
@@ -41,7 +42,7 @@ def run():
         clearance.validate(record)
     if clearance.is_valid({**draft, "potential_spend": 1}):
         raise AssertionError("draft schema allowed a private commercial input")
-    return {"prospect_records": 4, "clearance_records": 6, "private_field_rejected": True}
+    return {"prospect_records": 5, "clearance_records": 6, "private_field_rejected": True}
 
 
 if __name__ == "__main__":
