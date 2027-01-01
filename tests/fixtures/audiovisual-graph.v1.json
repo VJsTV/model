@@ -922,6 +922,66 @@
           "reviewed": true
         }
       }
+    },
+    {
+      "key": {
+        "kind": "project",
+        "id": "project-2"
+      },
+      "label": "Pacific Light Study",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-project-2",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-project-2",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-project-2",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "capability",
+        "id": "large-installations"
+      },
+      "label": "Large-scale installations",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-large-installations",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-large-installations",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-large-installations",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "key": {
+        "kind": "asset",
+        "id": "geometric-loop"
+      },
+      "label": "Geometric preview loop",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "node-geometric-loop",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:node-geometric-loop",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/node-geometric-loop",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
     }
   ],
   "aliases": [
@@ -1052,6 +1112,26 @@
       },
       "period": {
         "from_date": "2025-01-01"
+      }
+    },
+    {
+      "key": {
+        "kind": "technique",
+        "id": "mapping-1"
+      },
+      "text": "Architectural projection mapping",
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "architecture-mapping-alias",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:architecture-mapping-alias",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/architecture-mapping-alias",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
       }
     }
   ],
@@ -2049,6 +2129,78 @@
           "evidence_id": "graph:museum-project-commission",
           "source_revision": "graph-fixture-v1",
           "locator": "fixture:catalogue/museum-project-commission",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "installation",
+        "id": "installation-1"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "capability",
+        "id": "large-installations"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "installation-scale",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:installation-scale",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/installation-scale",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "project",
+        "id": "project-2"
+      },
+      "relation": "demonstrates",
+      "target": {
+        "kind": "technique",
+        "id": "tracking-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "project-2-tracking",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:project-2-tracking",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/project-2-tracking",
+          "classification": "PUBLIC",
+          "reviewed": true
+        }
+      }
+    },
+    {
+      "source": {
+        "kind": "asset",
+        "id": "geometric-loop"
+      },
+      "relation": "asset_of",
+      "target": {
+        "kind": "media_edition",
+        "id": "edition-1"
+      },
+      "visibility": "PUBLIC",
+      "proof": {
+        "claim_id": "geometric-loop-preview",
+        "state": "verified",
+        "evidence": {
+          "schema_version": "1",
+          "evidence_id": "graph:geometric-loop-preview",
+          "source_revision": "graph-fixture-v1",
+          "locator": "fixture:catalogue/geometric-loop-preview",
           "classification": "PUBLIC",
           "reviewed": true
         }
