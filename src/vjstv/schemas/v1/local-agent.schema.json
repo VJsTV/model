@@ -142,6 +142,16 @@
         }
       }
     },
+    "handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_task", "approval_id", "proposal_digest"],
+      "properties": {
+        "source_task": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "approval_id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "proposal_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
     "request": {
       "type": "object",
       "additionalProperties": false,
@@ -180,7 +190,8 @@
         },
         "budget": {
           "$ref": "#/$defs/budget"
-        }
+        },
+        "handoff": {"anyOf": [{"$ref": "#/$defs/handoff"}, {"type": "null"}]}
       }
     },
     "draft": {
@@ -244,6 +255,7 @@
         "owner": {
           "$ref": "common.schema.json#/$defs/opaqueId"
         },
+        "handoff": {"$ref": "#/$defs/handoff"},
         "due_at": {
           "type": "string",
           "format": "date-time"

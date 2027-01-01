@@ -7,7 +7,7 @@ import unittest
 from vjstv.agency.agent import Agent, AgentConflict, AgentDenied, ModelStop
 from vjstv.agency.agent_adapters import LocalReviewModel, engineering_reader
 from vjstv.agency.agent_contracts import (
-    Access, Approval, Artifact, Budget, Call, Fact, FactKey, Finding, Intent, Mode, ModelReceipt, Next, PLANS, Request, ReviewChoice,
+    Access, Approval, Artifact, Budget, Call, Fact, FactKey, Finding, Handoff, Intent, Mode, ModelReceipt, Next, PLANS, Request, ReviewChoice,
     Scope, State, Tool,
 )
 from vjstv.contracts import ContractError, EvidenceRef, SourceRef, Visibility
@@ -120,6 +120,29 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(result["status"], "clarify")
         self.assertIn("Which one task", result["question"])
         self.assertEqual(self.f.calls, [])
+
+    def test_scoped_handoff_requires_live_approval_and_never_copies_source_findings(self):
+        card, parent = self.f.queued("find projects")
+        handoff = Handoff(parent.task_id, "approved-r1", card["proposal_digest"])
+        child = replace(request("staff brief", task="staff"), handoff=handoff)
+        with self.assertRaises(AgentDenied):
+            self.f.agent.submit(AUTHOR, child)
+        self.f.agent.approve(REVIEWER, self.f.approval(card, parent))
+        with self.assertRaises(AgentDenied):
+            self.f.agent.submit(AUTHOR, replace(child, handoff=replace(handoff, proposal_digest="c" * 64)))
+        self.f.scope = replace(SCOPE, revision="brief-r2")
+        with self.assertRaises(AgentDenied):
+            self.f.agent.submit(AUTHOR, replace(child, scope=self.f.scope))
+        self.f.scope = SCOPE
+        self.f.agent.submit(AUTHOR, child)
+        self.f.agent.run(AUTHOR, SCOPE, child.task_id)
+        draft = self.f.agent.view(AUTHOR, SCOPE, child.task_id)["draft"]
+        self.assertEqual(draft["handoff"]["proposal_digest"], card["proposal_digest"])
+        self.assertNotIn(FactKey.LEAD_ID, {row["fact"]["key"] for row in draft["findings"]})
+        self.f.denied_intents.add(Intent.PROJECTS)
+        self.assertEqual(self.f.agent.view(AUTHOR, SCOPE, child.task_id)["stop_reason"], "handoff_stale")
+        with self.assertRaises(AgentDenied):
+            self.f.agent.approve(REVIEWER, self.f.approval(draft, child, key="stale-dependent"))
 
     def test_cross_client_and_purpose_evidence_fail_before_queue(self):
         for field in ("cross_client", "cross_purpose"):
