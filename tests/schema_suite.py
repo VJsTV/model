@@ -51,6 +51,10 @@ class SchemaTests(unittest.TestCase):
         for trace in json.loads(json.dumps(demo(include_trace=True)))["traces"]:
             Draft202012Validator(schemas["trace"], registry=registry).validate(trace)
 
+        playlist = Path(__file__).with_name("fixtures") / "broadcast-playlist-wire.v1.json"
+        Draft202012Validator(schemas["broadcast-playlist"], registry=registry).validate(
+            json.loads(playlist.read_bytes())
+        )
         domain_card = json.loads(subprocess.check_output(
             [sys.executable, "-m", "evals.qualification.domain_suite", "--measure"],
             cwd=Path(__file__).resolve().parents[1],

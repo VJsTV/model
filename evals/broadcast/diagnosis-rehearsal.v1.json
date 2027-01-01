@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "clock": "2026-12-01T12:00:00+00:00",
+  "cases": [
+    {"id": "missing-schedule", "signals": {"SCHEDULER": "FAILED"}, "expected": "SCHEDULE_SUSPECT"},
+    {"id": "encoder-stopped", "signals": {"ENCODER": "FAILED", "INGEST": "FAILED"}, "expected": "ENCODER_SUSPECT"},
+    {"id": "missing-media", "signals": {"STORAGE": "FAILED", "ENCODER": "DEGRADED"}, "expected": "SOURCE_STORAGE_SUSPECT"},
+    {"id": "contribution-loss", "signals": {"ENCODER": "HEALTHY", "NETWORK": "FAILED"}, "expected": "CONTRIBUTION_NETWORK_SUSPECT"},
+    {"id": "provider-unavailable", "signals": {"ENCODER": "HEALTHY", "NETWORK": "HEALTHY", "PROVIDER": "FAILED"}, "expected": "PROVIDER_SUSPECT"},
+    {"id": "cdn-unavailable", "signals": {"INGEST": "HEALTHY", "CDN": "FAILED"}, "expected": "DELIVERY_SUSPECT"},
+    {"id": "viewer-frozen", "signals": {"API": "HEALTHY", "SCHEDULER": "HEALTHY"}, "frozen": true, "expected": "FROZEN_VIDEO"},
+    {"id": "insufficient-component-evidence", "signals": {}, "expected": "PLAYBACK_INTERRUPTION"}
+  ]
+}

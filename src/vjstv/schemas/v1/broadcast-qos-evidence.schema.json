@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/broadcast-qos-evidence.schema.json",
+  "title": "Broadcast QoS evidence v1",
+  "$defs": {
+    "opaqueId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "instant": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "counter": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "evidence_id",
+        "operation",
+        "route",
+        "reporter_id",
+        "received_at",
+        "kind",
+        "report",
+        "buffering",
+        "audible",
+        "startup"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "operation": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/broadcast-operation.schema.json"
+        },
+        "route": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "reporter_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "received_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "kind": {
+          "const": "PLAYBACK"
+        },
+        "report": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/broadcast-playback-report.schema.json"
+        },
+        "buffering": {
+          "type": "boolean"
+        },
+        "audible": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "startup": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attempt_id",
+                "requested_at",
+                "first_frame_at"
+              ],
+              "properties": {
+                "attempt_id": {
+                  "$ref": "#/$defs/opaqueId"
+                },
+                "requested_at": {
+                  "$ref": "#/$defs/instant"
+                },
+                "first_frame_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "evidence_id",
+        "operation",
+        "route",
+        "reporter_id",
+        "received_at",
+        "kind",
+        "layer",
+        "observed_at",
+        "health",
+        "reason",
+        "bitrate_bps",
+        "dropped_frames"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "operation": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/broadcast-operation.schema.json"
+        },
+        "route": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "reporter_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "received_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "kind": {
+          "const": "SIGNAL"
+        },
+        "layer": {
+          "enum": [
+            "API",
+            "SCHEDULER",
+            "ENCODER",
+            "INGEST",
+            "CDN",
+            "STORAGE",
+            "NETWORK",
+            "PROVIDER"
+          ]
+        },
+        "observed_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "health": {
+          "enum": [
+            "HEALTHY",
+            "DEGRADED",
+            "FAILED",
+            "UNKNOWN"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "bitrate_bps": {
+          "$ref": "#/$defs/counter"
+        },
+        "dropped_frames": {
+          "$ref": "#/$defs/counter"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "evidence_id",
+        "operation",
+        "route",
+        "reporter_id",
+        "received_at",
+        "kind",
+        "started_at",
+        "observed_at",
+        "continuous"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "operation": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/broadcast-operation.schema.json"
+        },
+        "route": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "reporter_id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "received_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "kind": {
+          "const": "RECORDING"
+        },
+        "started_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/instant"
+        },
+        "continuous": {
+          "type": "boolean"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sha256",
+                "bytes"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "checksum_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  ]
+}
