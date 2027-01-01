@@ -4,12 +4,14 @@ import json
 from pathlib import Path
 import unittest
 
+from vjstv.broadcast import ApplyReceipt, PlaybackReport, Schedule, Scheduler, Slot
 from vjstv.contracts import ContractError, EvidenceRef, Visibility
 from vjstv.partnerships.delivery import (
     AccessWindow, Apply, Binding, Interval, Medium, Obligation, Outcome, Phase, Playback, PlaybackState, Reach,
     Reconciler, Render, Scope, SiteCoverage, Witness,
 )
 from vjstv.partnerships.delivery_remedies import CreditTerms, RemedyReview, Replacement
+from vjstv.partnerships.delivery_adapters import applied_broadcast, playback_observation
 
 
 START = datetime(2027, 2, 1, 21, tzinfo=timezone.utc)
@@ -85,6 +87,55 @@ class Fixture:
 class DeliveryTests(unittest.TestCase):
     def setUp(self):
         self.f = Fixture()
+
+    def test_sponsor_summary_requires_current_recipient_and_separates_measures(self):
+        channel, site = obligation(), obligation(Medium.WEBSITE, promised=1)
+        planned = (channel, site)
+        applies = (applied(channel), applied(site))
+        observations = (playback(channel, "playing", 0, 15),
+                        playback(channel, "frozen", 15, 30, state=PlaybackState.FROZEN), render(site, "site", 5))
+
+        def summarize(authorized, recipient="sponsor", applies=applies, observations=observations):
+            return self.f.engine.sponsor_report(DRAFT, 1, recipient, planned, applies, observations,
+                                                as_of=AS_OF, authorize_recipient=authorized)
+
+        allow = lambda scope, revision, recipient: (scope, revision, recipient) == (DRAFT, 1, "sponsor")
+        summary = summarize(allow)
+        broadcast, website = summary["obligations"]
+        self.assertEqual((broadcast["promised"], broadcast["verified_playable_seconds"]), ("30", "15"))
+        self.assertEqual(broadcast["state"], "missed")
+        self.assertEqual(website["verified_page_renders"], 1)
+        self.assertIsNone(website["measurable_impressions"])
+        self.assertIsNone(website["measured_unique_people"])
+        self.assertFalse({"creative_digest", "exclusions", "timed_coverage"} & broadcast.keys())
+        self.assertEqual(summarize(allow, applies=(), observations=())["obligations"][0]["phase"], "planned")
+        with self.assertRaises(PermissionError):
+            summarize(allow, recipient="other-sponsor")
+        permissions = iter((True, False))
+        with self.assertRaises(PermissionError):
+            summarize(lambda *_: next(permissions))
+
+    def test_timed_playback_report_keeps_frozen_frames_and_refuses_wrong_revision(self):
+        item = obligation()
+        binding = item.binding
+        scheduler = Scheduler((binding.outlet,), receipt_allowed=lambda _: True)
+        scheduler.stage(Schedule(binding.schedule_revision,
+                                 (Slot(binding.outlet, binding.asset, START, moment(30), True, binding.placement),)))
+        scheduler.tick(binding.outlet, START)
+        operation = scheduler.pending_operation(binding.outlet)
+        receipt = ApplyReceipt(operation, "publisher", True, START)
+        confirmed = applied_broadcast(item, receipt, scheduler.acknowledge(receipt, START), proof("apply"), START,
+                                      verify_acceptance=lambda *_: True)
+        source = proof("independent-probe")
+        raw = PlaybackReport(operation, "independent", START, moment(15), 10, 10, True)
+        verify = lambda _, report, digest, evidence, received: report == raw and digest == CREATIVE and evidence == source
+        frozen = playback_observation(item, raw, CREATIVE, source, moment(16), verify_observation=verify)
+        self.assertEqual((frozen.state, frozen.attempt), (PlaybackState.FROZEN, confirmed.attempt))
+        wrong_revision = replace(raw, operation=replace(operation, revision="stale-revision"))
+        with self.assertRaises(ContractError):
+            playback_observation(item, wrong_revision, CREATIVE, source, moment(16), verify_observation=lambda *_: True)
+        with self.assertRaises(ContractError):
+            playback_observation(item, raw, CREATIVE, source, moment(14), verify_observation=verify)
 
     def test_overlap_and_duplicate_receipts_only_credit_union(self):
         item = obligation()
