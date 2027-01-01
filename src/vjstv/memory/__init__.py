@@ -16,7 +16,7 @@ from .revocation import EMPTY_CHECKPOINT, Revocation, RevocationCheckpoint, Revo
 
 __all__ = [
     "EMPTY_CHECKPOINT", "Conflict", "EngineeringMemory", "EvidencePin", "HistoricalRecord", "Recall",
-    "Record", "RepairDetails", "Revocation", "RevocationCheckpoint", "RevocationLog", "TrialReceipt", "digest",
+    "Record", "RepairDetails", "RepairHints", "Revocation", "RevocationCheckpoint", "RevocationLog", "TrialReceipt", "digest",
 ]
 
 
@@ -37,6 +37,12 @@ class Recall:
 class HistoricalRecord:
     record: Record
     status: str
+
+
+@dataclass(frozen=True, slots=True)
+class RepairHints:
+    examples: tuple[HistoricalRecord, ...]
+    ambiguous_causes: tuple[str, ...] = ()
 
 
 class EngineeringMemory:
@@ -221,3 +227,28 @@ class EngineeringMemory:
             return tuple(records) if self._withdrawn() == withdrawn else ()
         except Exception:
             return ()
+
+
+    def repair_hints(self, scope: str, symptom: str, now: datetime, *,
+                     topic: str | None = None, limit: int = 10) -> RepairHints:
+        """Suggest previously verified repairs as examples to reproduce and review."""
+        if (not isinstance(symptom, str) or not symptom.strip() or len(symptom) > 500 or "\0" in symptom
+                or type(limit) is not int or not 1 <= limit <= 20):
+            raise ValueError("a bounded symptom and repair hint limit are required")
+        normalized = " ".join(symptom.casefold().split())
+        groups = defaultdict(list)
+        for entry in self.history(scope, "repair", now, topic=topic):
+            trial = entry.record.repair
+            if (entry.status in {"current", "past_source"} and entry.record.test_outcome == "passed"
+                    and trial is not None and " ".join(trial.symptom.casefold().split()) == normalized):
+                groups[entry.record.topic, trial.cause, trial.before.source_revision].append(entry)
+        examples, ambiguous = [], set()
+        for (_, cause, _), matches in groups.items():
+            decisions = {(item.record.statement, item.record.repair.expected_behavior) for item in matches}
+            if len(decisions) != 1:
+                ambiguous.add(cause)
+            else:
+                examples.extend(matches)
+        examples.sort(key=lambda entry: (entry.status != "current", -entry.record.valid_from.timestamp(),
+                                         entry.record.record_id))
+        return RepairHints(tuple(examples[:limit]), tuple(sorted(ambiguous)))
