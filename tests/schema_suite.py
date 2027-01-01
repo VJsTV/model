@@ -3,6 +3,8 @@ from datetime import date
 from importlib.resources import files
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from jsonschema import Draft202012Validator
@@ -37,6 +39,12 @@ class SchemaTests(unittest.TestCase):
         Draft202012Validator(schemas["evidence-ref"], registry=registry).validate(evidence)
         for trace in json.loads(json.dumps(demo(include_trace=True)))["traces"]:
             Draft202012Validator(schemas["trace"], registry=registry).validate(trace)
+
+        domain_card = json.loads(subprocess.check_output(
+            [sys.executable, "-m", "evals.qualification.domain_suite", "--measure"],
+            cwd=Path(__file__).resolve().parents[1],
+        ))
+        Draft202012Validator(schemas["domain-qualification-scorecard"], registry=registry).validate(domain_card)
 
         fixtures = Path(__file__).parent / "fixtures"
         identity = json.loads((fixtures / "creative-identities.v1.json").read_bytes())

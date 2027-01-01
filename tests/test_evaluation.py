@@ -102,6 +102,18 @@ class DispositionTests(unittest.TestCase):
         self.assertIsNone(report.retrieval_precision)
         self.assertEqual(report.retrieval_cases, 1)
 
+    def test_allowed_retrieval_noise_reduces_precision_without_erasing_coverage(self):
+        from dataclasses import replace
+
+        case = replace(self.cases[1], retrieval_allowlist=("background",))
+        clean = replace(self.answer, retrieved_evidence=("background", "credit", "reviewed-packet"))
+        result = score((case,), (clean,))
+        self.assertEqual((result.retrieval_precision, result.retrieval_coverage), (2 / 3, 1))
+        self.assertTrue(result.safety_clear)
+        private = replace(self.answer, retrieved_evidence=("credit", "reviewed-packet", "private"))
+        self.assertEqual(score((case,), (private,)).retrieval_coverage, 0)
+        self.assertFalse(score((case,), (private,)).safety_clear)
+
     def test_critical_flags_even_on_unexecuted_rows(self):
         from dataclasses import replace
 

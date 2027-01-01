@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/domain-qualification-scorecard.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fixture_freeze", "holdout_cases", "development_cases", "domains", "lanes",
+               "runtime", "native_neural", "promotion"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "fixture_freeze": {
+      "type": "object", "required": ["dataset", "inputs", "relevance"], "additionalProperties": {"$ref": "#/$defs/digest"}
+    },
+    "holdout_cases": {"type": "integer", "minimum": 1},
+    "development_cases": {"type": "integer", "minimum": 1},
+    "domains": {"type": "array", "uniqueItems": true, "minItems": 1, "items": {"type": "string"}},
+    "lanes": {
+      "type": "object", "required": ["rules", "lexical_retrieval"], "additionalProperties": false,
+      "properties": {"rules": {"$ref": "#/$defs/executed"}, "lexical_retrieval": {
+        "oneOf": [{"$ref": "#/$defs/executed"}, {"$ref": "#/$defs/unmeasured"}]
+      }}
+    },
+    "runtime": {
+      "type": "object", "additionalProperties": false, "required": ["python", "machine", "os", "peak_evaluator_rss_bytes"],
+      "properties": {
+        "python": {"type": "string"}, "machine": {"type": "string"}, "os": {"type": "string"},
+        "peak_evaluator_rss_bytes": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "native_neural": {"$ref": "#/$defs/unmeasured"},
+    "promotion": {
+      "type": "object", "additionalProperties": false, "required": ["status", "reason"],
+      "properties": {"status": {"const": "BLOCKED"}, "reason": {"const": "synthetic_evidence_grounding_only"}}
+    }
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "unmeasured": {
+      "type": "object", "additionalProperties": false, "required": ["status", "reason"],
+      "properties": {"status": {"const": "NOT_EXECUTED"}, "reason": {"type": "string", "minLength": 1}}
+    },
+    "executed": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "core_evaluation", "cases", "retrieval_ranking", "retrieved_field_diversity", "resource_measurement"],
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL"]},
+        "core_evaluation": {"$ref": "evaluation-report.schema.json"},
+        "cases": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/case"}},
+        "retrieval_ranking": {"type": "object"},
+        "retrieved_field_diversity": {"type": "object"},
+        "resource_measurement": {"type": "object", "required": ["status"]}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false, "required": ["status", "abstention_reason", "citations", "retrieved"],
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL"]},
+        "abstention_reason": {"type": ["string", "null"]},
+        "citations": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "retrieved": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+      }
+    }
+  }
+}

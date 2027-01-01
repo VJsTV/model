@@ -3,7 +3,6 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 import json
-from math import log2
 import os
 from pathlib import Path
 import platform
@@ -15,6 +14,7 @@ from examples.agency.pinned_rehearsal import block_external_actions
 from vjstv.evaluation import Prediction, TestStatus
 from vjstv.evaluation_data import Dataset, Observation, digest_object, evaluate
 
+from .metrics import ranking, rate
 from .probes import execute
 
 ROOT = Path(__file__).parent
@@ -27,30 +27,6 @@ def frozen(name):
     if sha256(body).hexdigest() != receipt:
         raise ValueError(f"qualification {name} has changed since freeze")
     return body, receipt
-
-
-def rate(correct, total):
-    return {"correct": correct, "total": total, "rate": correct / total if total else None}
-
-
-def ranking(judgments, executions):
-    total, recalled, ndcgs, evaluated = 0, 0, [], 0
-    for case, relevant in judgments.items():
-        if not relevant:
-            continue
-        ranked = executions[case].ranked[:5]
-        unique = set(ranked)
-        if len(unique) != len(ranked):
-            raise ValueError("duplicate candidate in ranking")
-        total += len(relevant)
-        recalled += len(unique & relevant.keys())
-        ideal = sorted(relevant.values(), reverse=True)[:5]
-        gain = sum((2 ** relevant.get(key, 0) - 1) / log2(index + 2) for index, key in enumerate(ranked))
-        best = sum((2**grade - 1) / log2(index + 2) for index, grade in enumerate(ideal))
-        ndcgs.append(gain / best)
-        evaluated += 1
-    return {"recall_at_5": rate(recalled, total), "ndcg_at_5": sum(ndcgs) / evaluated if evaluated else None,
-            "evaluated_slates": evaluated, "no_positive_slates": sum(not row for row in judgments.values())}
 
 
 def fields(judgments, executions):
