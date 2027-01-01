@@ -99,6 +99,10 @@ def _mean(values):
     return round(mean(items), 6) if items else None
 
 
+def _rate(numerator, denominator):
+    return round(numerator / denominator, 6) if denominator else None
+
+
 def _rankings(engine, artists, projects, cases, mode):
     results = []
     for case in cases:
@@ -116,6 +120,7 @@ def _rankings(engine, artists, projects, cases, mode):
         keys = [row[key_name] for row in rows]
         judgments = case["judgments"]
         maximum = _dcg(sorted(judgments.values(), reverse=True)[:5])
+        misses = sorted(judgments.keys() - set(keys))
         unsupported = [
             row[key_name] for row in rows if case.get("deny_all") or row[key_name] in case.get("deny", ())
             or not row["reasons"] or any(not item["citations"] for item in row["reasons"])
@@ -123,7 +128,8 @@ def _rankings(engine, artists, projects, cases, mode):
         ]
         results.append({
             "case": case["id"], "direction": case["direction"], "ranked_ids": keys,
-            "recall_at_5": len(set(keys) & judgments.keys()) / len(judgments) if judgments else None,
+            "judged_relevant": len(judgments), "missed_relevant_ids": misses,
+            "recall_at_5": _rate(len(judgments) - len(misses), len(judgments)),
             "ndcg_at_5": _dcg([judgments.get(key, 0) for key in keys]) / maximum if maximum else None,
             "cold_start": case["cold_start"], "unsupported_ids": unsupported,
             "diversity_at_5": len({group(row) for row in rows}) / len(rows) if rows else None,
@@ -159,6 +165,7 @@ def _greedy(engine, project, artists, mode, artist_data):
 def _teams(fixture, engine, artists, projects, mode):
     optimizer = TeamMatcher(engine, review_team=lambda *_: TeamReview(Decision.ALLOW, (proof("fixture-calendar"),)))
     artist_data = {row["id"]: row for row in fixture["artists"]}
+    project_data = {row["id"]: row for row in fixture["projects"]}
     team_cases = []
     for case in fixture["team_cases"]:
         project = projects[case["project"]]
@@ -172,17 +179,24 @@ def _teams(fixture, engine, artists, projects, mode):
                 kit.update(artist_data[key].get("kit", {}))
                 kit.update({item.resource_id: item.count for item in role.equipment})
         capacities = {item.resource_id: item.count for item in project.capacity}
+        compatible = all(
+            role.role_id in artist_data[key]["roles"] and role.required <= set(artist_data[key]["verified"])
+            for role in project.roles if (key := proposed.get(role.seat_id)) is not None
+        )
         valid = bool(proposed) and (
             set(proposed) == {row.seat_id for row in project.roles}
             and len(set(proposed.values())) == len(proposed)
             and costs + project.fixed_cost_minor <= project.budget_minor
             and all(value <= capacities.get(key, 0) for key, value in kit.items())
             and all(artist_data[key].get("blocked") is None for key in proposed.values())
+            and project_data[case["project"]].get("blocked") is None
+            and compatible
         )
         exact = case.get("expected_team")
         team_cases.append({
             "project": case["project"], "judged_feasible": case["feasible"], "found_complete_team": bool(proposed),
             "complete_team_verified": valid,
+            "assignments_role_compatible": compatible if proposed else None,
             "greedy_found_complete_team": _greedy(engine, project, artists, mode, artist_data),
             "unsupported_complete_team": bool(proposed) and not (valid and case["feasible"]),
             "matches_expected_team": proposed == exact if exact else None,
@@ -199,6 +213,18 @@ def _given(fixture, mode):
     rankings = _rankings(engine, artists, projects, fixture["ranking_cases"], mode)
     teams = _teams(fixture, engine, artists, projects, mode)
     return rankings, teams, digest
+
+
+def _ranking_coverage(rows):
+    returned = sum(len(row["ranked_ids"]) for row in rows)
+    unsupported = sum(len(row["unsupported_ids"]) for row in rows)
+    relevant = sum(row["judged_relevant"] for row in rows)
+    missed = sum(len(row["missed_relevant_ids"]) for row in rows)
+    return {
+        "queries": len(rows), "judged_relevant": relevant, "missed_relevant_at_5": missed,
+        "missed_relevant_rate_at_5": _rate(missed, relevant), "recommendations": returned,
+        "supported_recommendation_rate": _rate(returned - unsupported, returned),
+    }
 
 
 def replay(fixture):
@@ -231,6 +257,14 @@ def replay(fixture):
                 "unsupported_recommendations": unsupported, "spend_invariant": invariant,
                 "ranking_cases": len(ranks), "positive_cases": len(positive), "cold_start_cases": len(cold),
                 "team_cases": len(teams), "judged_feasible_team_cases": len(supported_team),
+                "missed_feasible_team_cases": sum(not row["complete_team_verified"] for row in supported_team),
+                "role_compatible_team_rate": _mean(row["assignments_role_compatible"] for row in teams),
+                "expected_team_match_rate": _mean(row["matches_expected_team"] for row in teams),
+                "coverage": {
+                    "artist_to_project": _ranking_coverage([row for row in ranks if row["direction"] == "projects"]),
+                    "project_to_artist": _ranking_coverage([row for row in ranks if row["direction"] == "artists"]),
+                    "cold_start": _ranking_coverage(cold),
+                },
                 "embedding_recommendations": sum(row["embedding_signal_count"] for row in ranks),
             },
             "rankings": ranks, "teams": teams,
@@ -239,6 +273,7 @@ def replay(fixture):
         "schema_version": "1", "fixture": FIXTURE.name, "split": fixture["split"], "snapshot": fixture["snapshot"],
         "judgment_bundle_sha256": sha256(json.dumps(fixture, sort_keys=True).encode()).hexdigest(),
         "synthetic_vector_space_sha256": digest,
+        "native_embedding": {"status": "NOT_EXECUTED", "reason": "no approved local weights for this replay"},
         "learned_reranking": {"status": "NOT_EXECUTED", "reason": "no approved labeled training or model evaluation data"},
         "results": results,
     }
