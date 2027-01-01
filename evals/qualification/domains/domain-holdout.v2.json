@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "dataset_id": "vjstv-domain-evidence-v1",
+  "dataset_id": "vjstv-domain-evidence-v2",
   "freeze_owner": "synthetic-qualification-lane",
   "cutoff": "2027-04-01",
   "frozen_on": "2027-05-01",
