@@ -209,25 +209,22 @@ def run():
             availability=calendar_signal, clock=lambda: now,
         )
 
-        def cards(brief, plan):
-            rows = {}
-            for person, row in people.items():
-                request = TalentRequest(tenant, MANAGER, scope.project, person, MANAGER,
-                                        brief.get(BriefField.LOCATION).country, "festival",
-                                        plan.work.start, plan.work.end)
-                rows[person] = roster.view(request, frozenset({ViewField.FIT, ViewField.PORTFOLIO}))
-            return rows
+        def talent_card(brief, plan, person, fields):
+            request = TalentRequest(tenant, MANAGER, scope.project, person, MANAGER,
+                                    brief.get(BriefField.LOCATION).country, "festival",
+                                    plan.work.start, plan.work.end)
+            return roster.view(request, fields)
 
         def proof_for(source_id, revision):
             return refs.get((source_id, revision))
 
         def project_and_artists(brief):
             plan = build_plan(brief, selected)
-            talent_cards = cards(brief, plan)
             artists = tuple(
                 artist_from_card(tenant, card, proof_for, group=row["country"], proof=(proof(f"profile-{person}"),),
                                  styles=(Feature("geometric", Basis.DECLARED, proof(f"style-{person}")),))
-                for person, row in people.items() if (card := talent_cards[person]) is not None
+                for person, row in people.items()
+                if (card := talent_card(brief, plan, person, frozenset({ViewField.PORTFOLIO}))) is not None
             )
             pin = proof("reviewed-brief", brief.revision)
             project = project_from_brief(
@@ -243,14 +240,15 @@ def run():
         def review(sc, project, artist, role):
             person = artist.pin.record_id
             row = people[person]
-            card = cards(brief, build_plan(brief, selected))[person]
+            person_plan = build_plan(brief, (person,))
+            card = talent_card(brief, person_plan, person, frozenset({ViewField.FIT}))
             if card is None:
                 return None
             eligibility = card["fields"]["fit"]["result"]
             applicant = replace(search, creator_id=person, country=row["country"],
                                 verified_skills=frozenset({row["skill"]}))
             active = watch.brief_for_match(applicant, scope.project, lead["revision"])
-            availability = calendar_gate(ledger, sc.principal, build_plan(brief, (person,)),
+            availability = calendar_gate(ledger, sc.principal, person_plan,
                                          (proof(f"calendar-check-{person}", brief.revision),))
             verdicts = {
                 Gate.OPPORTUNITY: Decision.ALLOW if active is not None and active.revision == project.pin.revision
