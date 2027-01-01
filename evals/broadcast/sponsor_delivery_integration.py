@@ -1,4 +1,4 @@
-"""Reconcile a real pinned package receipt against the pinned scheduler and QoS types."""
+"""Reconcile an approved package against the scheduler and independent playback reports."""
 from dataclasses import replace
 from datetime import timedelta
 import json
@@ -6,9 +6,10 @@ import json
 from test_sponsor_packages import PackageTests, request
 from test_sponsor_inventory import BUYER, REVIEWER, NOW, proof
 from vjstv.broadcast import AckStatus, ApplyReceipt, PlaybackReport, Schedule, Scheduler, Slot
-from vjstv.broadcast_qos import Probe, Receipt
 from vjstv.partnerships.delivery import Apply, Outcome, Reconciler, Render, Scope, Witness
-from vjstv.partnerships.delivery_adapters import applied_broadcast, layered_access, obligations_from_package, playback_probe
+from vjstv.partnerships.delivery_adapters import (
+    applied_broadcast, layered_access, obligations_from_package, playback_observation,
+)
 from vjstv.partnerships.packages import PackageAccess, PackageKind
 from vjstv.rights import RenditionRights, Rightsholder, RightsAction, RightsLayer, RightsScope, RightsTerm, RightsUse
 from vjstv.rights_policy import RightsEngine, RightsPolicy
@@ -55,10 +56,12 @@ def run():
         def probe(name, start, end, frames_before, frames_after):
             report = PlaybackReport(operation, "playback-auditor", slot.starts_at + timedelta(seconds=start),
                                     slot.starts_at + timedelta(seconds=end), frames_before, frames_after, True)
-            qos = Probe(Receipt(name, operation, "synthetic-player", report.observer_id, report.observed_at), report)
-            return playback_probe(channel, qos, channel.creative_digest, proof(name),
-                                  verify_creative_window=lambda _, p, identity, ref:
-                                  identity == channel.creative_digest and p.receipt.evidence_id == ref.evidence_id)
+            return playback_observation(
+                channel, report, channel.creative_digest, proof(name), report.observed_at,
+                verify_observation=lambda _, witness, identity, ref, received: (
+                    witness == report and identity == channel.creative_digest and ref == proof(name)
+                    and received == report.observed_at),
+            )
 
         playback = (probe("first", 0, 20, 1, 21), probe("second", 10, 30, 11, 31))
         frozen = probe("freeze", 0, 20, 1, 1)

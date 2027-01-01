@@ -600,6 +600,26 @@ class Reconciler:
         self._permit(scope, revision)
         return Report(scope, revision, now, tuple(results))
 
+    def sponsor_report(
+        self, scope: Scope, revision: int, recipient: str, obligations, applies, observations, *,
+        as_of: datetime, authorize_recipient,
+    ):
+        """Reconcile current evidence and project the exact campaign to an authorized sponsor."""
+        _ids(recipient)
+        if not _yes(authorize_recipient, scope, revision, recipient):
+            raise PermissionError("sponsor report unavailable")
+        report = self.reconcile(scope, revision, obligations, applies, observations, as_of=as_of).to_wire()
+        if not _yes(authorize_recipient, scope, revision, recipient):
+            raise PermissionError("sponsor report unavailable")
+        fields = (
+            "obligation_id", "medium", "outlet", "territory", "placement", "schedule_revision", "window",
+            "phase", "state", "obligation_unit", "promised", "credited", "confirmed_missed", "unknown", "disputed",
+            "verified_playable_seconds", "verified_page_renders", "measurable_impressions", "measured_unique_people",
+            "reach_methodology", "citations",
+        )
+        return {**report, "kind": "sponsor_delivery_summary",
+                "obligations": [{key: row[key] for key in fields} for row in report["obligations"]]}
+
     def _one(self, scope, item, grant, applies, observations, now):
         result = Counter()
         sources = {_pin(item.evidence)}

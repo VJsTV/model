@@ -24,6 +24,9 @@
       "$ref": "#/$defs/report"
     },
     {
+      "$ref": "#/$defs/summary"
+    },
+    {
       "$ref": "#/$defs/remedy"
     }
   ],
@@ -768,6 +771,55 @@
           "minItems": 0,
           "maxItems": 128
         }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "kind", "campaign_id", "campaign_revision", "as_of", "state", "obligations"],
+      "properties": {
+        "schema_version": {"const": "1"},
+        "kind": {"const": "sponsor_delivery_summary"},
+        "campaign_id": {"$ref": "#/$defs/report/properties/campaign_id"},
+        "campaign_revision": {"$ref": "#/$defs/report/properties/campaign_revision"},
+        "as_of": {"$ref": "#/$defs/report/properties/as_of"},
+        "state": {"$ref": "#/$defs/report/properties/state"},
+        "obligations": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {"$ref": "#/$defs/summary_obligation"}
+        }
+      }
+    },
+    "summary_obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["obligation_id", "medium", "outlet", "territory", "placement", "schedule_revision", "window",
+                   "phase", "state", "obligation_unit", "promised", "credited", "confirmed_missed", "unknown",
+                   "disputed", "verified_playable_seconds", "verified_page_renders", "measurable_impressions",
+                   "measured_unique_people", "reach_methodology", "citations"],
+      "properties": {
+        "obligation_id": {"$ref": "#/$defs/result/properties/obligation_id"},
+        "medium": {"$ref": "#/$defs/result/properties/medium"},
+        "outlet": {"$ref": "#/$defs/result/properties/outlet"},
+        "territory": {"$ref": "#/$defs/result/properties/territory"},
+        "placement": {"$ref": "#/$defs/result/properties/placement"},
+        "schedule_revision": {"$ref": "#/$defs/result/properties/schedule_revision"},
+        "window": {"$ref": "#/$defs/result/properties/window"},
+        "phase": {"$ref": "#/$defs/result/properties/phase"},
+        "state": {"$ref": "#/$defs/result/properties/state"},
+        "obligation_unit": {"$ref": "#/$defs/result/properties/obligation_unit"},
+        "promised": {"$ref": "#/$defs/result/properties/promised"},
+        "credited": {"$ref": "#/$defs/result/properties/credited"},
+        "confirmed_missed": {"$ref": "#/$defs/result/properties/confirmed_missed"},
+        "unknown": {"$ref": "#/$defs/result/properties/unknown"},
+        "disputed": {"$ref": "#/$defs/result/properties/disputed"},
+        "verified_playable_seconds": {"$ref": "#/$defs/result/properties/verified_playable_seconds"},
+        "verified_page_renders": {"$ref": "#/$defs/result/properties/verified_page_renders"},
+        "measurable_impressions": {"$ref": "#/$defs/result/properties/measurable_impressions"},
+        "measured_unique_people": {"$ref": "#/$defs/result/properties/measured_unique_people"},
+        "reach_methodology": {"$ref": "#/$defs/result/properties/reach_methodology"},
+        "citations": {"$ref": "#/$defs/result/properties/citations"}
       }
     },
     "remedy": {
