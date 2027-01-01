@@ -45,3 +45,45 @@ website selection across two commits. The fixtures cover all supported languages
 manifests, rename and deletion, an outdated README, duplicate slugs, malformed input, generated and oversized
 files, transaction interruption, current authorization and historical citations. The real website inventory remains
 available for the owner’s approval and later offline import. [Product inventory](../product/inventory.md)
+
+## Frontend, runtime and call relationships
+
+A graph edge has a versioned wire form with its endpoints and original
+repository citation. Traverse browser pages to their literal scripts and
+stylesheets, API requests to route declarations, and route handlers to
+resolved named calls. Static form methods and default GET fetches are
+recognized. The Worker parser supports bounded multiline named imports
+and explicit method or default dispatch tables. An `ANY` edge captures
+a fallback dispatcher entry. The handler retains authority over accepted
+methods. At the pinned website source revision, the parser recovered 13
+distinct Worker route paths and 15 dispatch entries. [Worker source](https://github.com/VJsTV/website/blob/33adaf75d7a64bd35b088840c5765b4d07af1e24/worker/index.js)
+
+Rust source supplies top-level function spans and simple local module
+dependencies. Python AST calls resolve unambiguous local functions and
+explicit named imports. JavaScript links literal named calls where bindings
+are known. Ruby includes declaration and relative-require anchors. CSS
+links literal stylesheet imports and remains searchable as text. TOML and
+JSONC provide source anchors for literal entrypoints and build outputs.
+Jekyll destination, Wrangler assets and Pages output directories refer to
+logical output nodes. A graph output node records configured intent.
+Deployment and playback still require their independent observations.
+[Graph edge schema](../../../src/vjstv/schemas/v1/repository-edge.schema.json) · [Product snapshot](../product/snapshot.md)
+
+The manifest still requires current owner admission before opening a file.
+The source classifier can now admit CSS and JavaScript within a reviewed
+`assets/` selection. Generated, binary and sensitive paths stay excluded.
+Re-ingest the same immutable manifest with its checked blob reader to refresh
+an existing index. The analysis version keeps already issued citations
+resolvable, adds parsed anchors transactionally and preserves no-write
+replay after the refresh. Historical queries can still find the citations
+present when that snapshot was last indexed.
+
+The impact planner follows the new edges back to affected frontend files and
+runtime configuration. Static analysis leaves dynamic routes, package and
+framework resolution, full language semantics and deployed state unresolved.
+Use the synthetic regression to inspect bindings, malformed or ambiguous
+inputs, source withdrawal, existing-index refresh and planned checks.
+
+```sh
+PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_engineering_source_graph.py -v
+```

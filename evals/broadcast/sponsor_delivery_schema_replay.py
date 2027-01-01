@@ -6,7 +6,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from evals.broadcast.sponsor_delivery_replay import run as report_replay
-from test_sponsor_delivery import CREATIVE, applied, interval, obligation, playback, render, witness
+from test_sponsor_delivery import AS_OF, CREATIVE, DRAFT, Fixture, applied, interval, obligation, playback, render, witness
 from vjstv.partnerships.delivery import (
     Apply, Medium, Reach, SiteCoverage, observation_from_wire, observation_to_wire,
 )
@@ -38,6 +38,11 @@ def run():
         documents.append(record)
     replay = report_replay()
     documents.extend((replay["sponsor_report"], replay["reviewed_credit_proposal"]))
+    summary = Fixture().engine.sponsor_report(
+        DRAFT, 1, "fixture-sponsor", (channel, website), (broadcast, applied(website)), observations,
+        as_of=AS_OF, authorize_recipient=lambda _, __, recipient: recipient == "fixture-sponsor",
+    )
+    documents.append(summary)
     for record in documents:
         validator.validate(record)
     broken = {**replay["sponsor_report"], "unique_reach_total": 1}

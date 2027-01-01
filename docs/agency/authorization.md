@@ -67,3 +67,25 @@ authority or becomes part of a proposal. Additional cases exercise guessed
 IDs, shared creator IDs across tenants and projects, role constraints,
 expired mandates, mid-read expiry, revoked access, and stale approvals.
 [Context schema](../../src/vjstv/schemas/v1/agency-context.schema.json) · [Proposal request schema](../../src/vjstv/schemas/v1/agency-proposal-request.schema.json) · [Approval receipt schema](../../src/vjstv/schemas/v1/agency-proposal-receipt.schema.json)
+
+## Recovery checkpoints and privacy exports
+
+A persistent service can bind its authority to an independent per-tenant
+`current_head` reader. The head includes the tenant, revision and an opaque
+snapshot identifier that changes with each authorization update. An older
+backup, a fork with the same revision counter or an unavailable checkpoint
+cannot issue fresh contexts or authorize disclosure. Moderator access,
+creator claims and owner consent changes also check the live head.
+
+The trusted host publishes `AgencyPolicy.checkpoint(tenant)` after each
+authorized change. Publish the initial reviewed head before admitting owner
+or moderator actions. Keep the published head outside the database restore
+domain. A reader configured this way refuses to reopen that database
+without its checkpoint reader. Reconcile any restored state with the owner
+authority before resuming access. [Checkpoint schema](../../src/vjstv/schemas/v1/agency-policy-head.schema.json)
+
+A privacy context can disclose only the owner's authorized creator fields.
+Client or campaign brief text stays in its separately scoped workflow even
+when a wider privacy grant was provisioned. The local export API returns
+data only to its authenticated owner caller. Review proposals remain
+reference-only and confer no authority to send or publish data.

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/advertising-plan.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "campaign", "pricing_assumptions", "concepts",
+               "comparison", "client_drafts", "next_human_action"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "kind": {"const": "advertising_plan_for_human_review"},
+    "campaign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision", "digest", "brand_id", "objective", "territory",
+                   "formats", "currency", "reviewed_budget_minor", "planning_cap_minor", "citations"],
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "revision": {"type": "integer", "minimum": 1, "maximum": 999999},
+        "digest": {"$ref": "#/$defs/digest"},
+        "brand_id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+        "objective": {"$ref": "brand-prospect.schema.json#/$defs/fit/properties/objective"},
+        "territory": {"type": "string", "pattern": "^[A-Z]{2}$"},
+        "formats": {
+          "type": "array", "uniqueItems": true, "minItems": 1, "maxItems": 8,
+          "items": {"$ref": "brand-prospect.schema.json#/$defs/format"}
+        },
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "reviewed_budget_minor": {"$ref": "#/$defs/optionalMoney"},
+        "planning_cap_minor": {"$ref": "#/$defs/optionalMoney"},
+        "citations": {
+          "type": "array", "minItems": 1,
+          "items": {"$ref": "common.schema.json#/$defs/sourceRef"}
+        }
+      }
+    },
+    "pricing_assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "commission", "audience_basis"],
+      "properties": {
+        "basis": {"const": "flat_fee_per_placement_unit"},
+        "commission": {"const": "round_half_up_per_line"},
+        "audience_basis": {"const": "independently_verified_historical_measurements_only"}
+      }
+    },
+    "concepts": {"$ref": "brand-prospect.schema.json#/$defs/programme"},
+    "comparison": {"$ref": "sponsorship-package.schema.json#/$defs/comparison"},
+    "client_drafts": {
+      "type": "array", "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal_digest", "draft"],
+        "properties": {
+          "proposal_digest": {"$ref": "#/$defs/digest"},
+          "draft": {"$ref": "sponsorship-package.schema.json#/$defs/draft"}
+        }
+      }
+    },
+    "next_human_action": {"enum": ["review_exact_proposal", "resolve_campaign_issues"]}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "optionalMoney": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000000000000}
+  }
+}

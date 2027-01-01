@@ -173,3 +173,35 @@ class CreatorGovernanceTests(unittest.TestCase):
         self.verify(self.artist, proof=self.appeal_proof)
         with self.assertRaises(AgencyDenied):
             self.context()
+
+    def test_restored_queue_cannot_disclose_to_a_revoked_moderator(self):
+        from contextlib import closing
+        from pathlib import Path
+        import sqlite3
+        from tempfile import TemporaryDirectory
+
+        from vjstv.agency.policy import AgencyDenied, AgencyPolicy
+
+        tenant = "synthetic-tenant"
+        live = {}
+        with TemporaryDirectory() as root:
+            directory = Path(root)
+            copied = directory / "restored.sqlite"
+            with closing(AgencyPolicy(directory / "live.sqlite", clock=lambda: NOW, current_head=live.get)) as authority:
+                workflow = CreatorGovernance(authority)
+                workflow.provision_moderator(tenant, "reviewer")
+                workflow.invite(tenant, "artist", "candidate", CreatorKind.ARTIST)
+                live[tenant] = authority.checkpoint(tenant)
+                claim = workflow.submit_claim("candidate", tenant, "artist", "synthetic-proof")
+                self.assertEqual(workflow.pending_claims("reviewer", tenant), (claim,))
+                copied.touch(mode=0o600)
+                with closing(sqlite3.connect(copied)) as restored:
+                    authority._db.backup(restored)
+                workflow.provision_moderator(tenant, "reviewer", enabled=False)
+                live[tenant] = authority.checkpoint(tenant)
+            with closing(AgencyPolicy(copied, clock=lambda: NOW, current_head=live.get)) as restored:
+                workflow = CreatorGovernance(restored)
+                with self.assertRaises(AgencyDenied):
+                    workflow.pending_claims("reviewer", tenant)
+                with self.assertRaises(AgencyDenied):
+                    workflow.assess("reviewer", tenant, claim.claim_id, "stale-review", supported=True)

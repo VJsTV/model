@@ -10,7 +10,7 @@ from time import monotonic
 from typing import Callable, Protocol
 
 from .contracts import EvidenceRef, ModelRequest, ModelResult, Visibility
-from .index import EvidenceIndex
+from .index import EvidenceLookup
 from .inference.socket_io import Cancelled, read_frame, write_frame
 
 _DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
@@ -84,7 +84,7 @@ def _unique_pairs(pairs):
 class LocalInferenceGateway:
     """An extractive first stage: model can select, but cannot invent, quotations."""
 
-    def __init__(self, index: EvidenceIndex, transport: Transport, policy: InferencePolicy,
+    def __init__(self, index: EvidenceLookup, transport: Transport, policy: InferencePolicy,
                  allowed: Callable[[EvidenceRef, str], bool],
                  enabled: Callable[[], bool] = lambda: False, *,
                  admitted_purposes: tuple[str, ...] | None = None):
@@ -102,6 +102,7 @@ class LocalInferenceGateway:
         if not self.slot.acquire(blocking=False):
             return stop("queue_saturated")
         size = 0
+        interruption = None
         try:
             if self.enabled() is not True:
                 return stop("disabled")
@@ -122,6 +123,21 @@ class LocalInferenceGateway:
                         or self.allowed(ref, request.purpose) is not True):
                     return stop("evidence_denied")
                 entries[key] = entry
+            def current():
+                return all(self.index.lookup(key) == entry and self.allowed(entry[0], request.purpose) is True
+                           for key, entry in entries.items())
+
+            def stop_if_changed():
+                # Unix socket framing calls this before sending bytes and while waiting for the worker.
+                nonlocal interruption
+                if cancelled is not None and cancelled():
+                    interruption = "cancelled"
+                elif self.enabled() is not True:
+                    interruption = "disabled"
+                elif not current():
+                    interruption = "evidence_changed"
+                return interruption is not None
+
             payload = json.dumps({
                 "schema_version": "1", "model_digest": self.policy.model_digest,
                 "task": request.task, "purpose": request.purpose,
@@ -134,14 +150,18 @@ class LocalInferenceGateway:
                 return stop("input_budget", size)
             if monotonic() >= deadline:
                 return stop("timeout", size)
-            if cancelled is not None:
-                if not isinstance(self.transport, UnixTransport):
-                    return stop("cancellation_unavailable", size)
-                raw = self.transport.exchange(payload, deadline, cancelled=cancelled)
+            if stop_if_changed():
+                return stop(interruption, size)
+            if isinstance(self.transport, UnixTransport):
+                raw = self.transport.exchange(payload, deadline, cancelled=stop_if_changed)
             else:
+                if cancelled is not None:
+                    return stop("cancellation_unavailable", size)
                 raw = self.transport.exchange(payload, deadline)
             if monotonic() >= deadline:
                 return stop("timeout", size)
+            if stop_if_changed():
+                return stop(interruption, size)
             if not isinstance(raw, bytes) or len(raw) > _MAX_RESPONSE:
                 return stop("invalid_output", size)
             out = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs)
@@ -169,18 +189,15 @@ class LocalInferenceGateway:
                 citations.append(key)
                 quotes.append(quote)
             # A source change while inference was running invalidates the response.
-            if self.enabled() is not True:
-                return stop("disabled", size)
-            for key, entry in entries.items():
-                if self.index.lookup(key) != entry or self.allowed(entry[0], request.purpose) is not True:
-                    return stop("evidence_changed", size)
+            if stop_if_changed():
+                return stop(interruption, size)
             if monotonic() >= deadline:
                 return stop("timeout", size)
             return InferenceReceipt(
                 ModelResult(request.trace_id, "\n".join(quotes), tuple(dict.fromkeys(citations)), False,
                             "local-extractive"), self.policy.model_digest, "completed", size)
         except Cancelled:
-            return stop("cancelled", size)
+            return stop(interruption or "cancelled", size)
         except TimeoutError:
             return stop("timeout", size)
         except Exception:  # Fail closed at the injected policy/transport boundary.

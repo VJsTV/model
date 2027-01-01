@@ -1,12 +1,16 @@
 """Validate the shipped inventory and proposal schemas against actual wire outputs."""
+from dataclasses import replace
 from importlib.resources import files
 import json
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+from evals.agency.sponsorship_integration import plan
 from test_sponsor_inventory import BUYER, Fixture, catalogue
 from test_sponsor_packages import FIXTURE
+from test_brand_prospects import brief
+from vjstv.partnerships.brands import Format
 from vjstv.partnerships.packages import Packages, Rate, Request
 
 
@@ -26,6 +30,10 @@ def run():
     fixture = Fixture()
     fixture.load()
     try:
+        validator("advertising-plan.schema.json").validate(plan())
+        validator("brand-prospect.schema.json").validate(
+            replace(brief(), additional_formats=(Format.PROMOTED_EVENT,)).to_wire()
+        )
         rates = tuple(Rate.parse(row) for row in data["rates"])
         service = Packages(
             fixture.inventory, rate_source=lambda *_: rates, authorize=lambda *_: True, evidence_current=lambda *_: True,
@@ -42,9 +50,14 @@ def run():
         if packages.is_valid({**draft, "private_margin": 100}):
             raise AssertionError("client schema accepted an internal cost")
         inventory = validator("sponsor-inventory.schema.json")
-        inventory.validate(catalogue().to_wire())
+        stock = catalogue()
+        inventory.validate(stock.to_wire())
+        inventory.validate(replace(stock, policies=(
+            stock.policies[0], replace(stock.policies[1], excluded_categories=("alcohol",))
+        )).to_wire())
         inventory.validate(fixture.hold("schema-draft", choice.claims))
-        return {"inventory_records": 2, "package_records": 11, "private_field_rejected": True}
+        return {"inventory_records": 3, "package_records": 11, "multi_format_brief_checked": True,
+                "private_field_rejected": True, "manager_plan_checked": True}
     finally:
         fixture.inventory.close()
 

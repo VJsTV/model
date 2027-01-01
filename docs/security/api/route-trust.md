@@ -56,3 +56,9 @@ quota identities and deployed behavior in the authorized product environment.
 
 Run `PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_api_policy.py -v`
 for the synthetic route matrix, dependency failures and auth binding checks.
+
+An offline host can supply `ApiGate.proof_current` to check a receipt against
+its live identity or credential authority. It is checked before downstream
+processing and after quota, body validation or moderation. A withdrawn
+receipt or unavailable authority yields no admission. The hook confirms
+authorization only and cannot execute any queued action.

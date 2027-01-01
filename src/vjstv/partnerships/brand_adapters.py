@@ -57,6 +57,10 @@ def normalized_intake(load_brief, verify_origin, minor_exponent):
             tz = ZoneInfo(zone)
         except (ValueError, ZoneInfoNotFoundError):
             return False
+        if campaign.additional_formats:
+            declared = normalized.get(Field.FORMAT)
+            if not isinstance(declared, str) or set(map(str.strip, declared.split("|"))) != campaign.formats:
+                return False
         last = (campaign.window.ends_at.astimezone(timezone.utc) - timedelta(microseconds=1)).astimezone(tz)
         if not expected_dates.start <= campaign.window.starts_at.astimezone(tz).date() <= last.date() <= expected_dates.end:
             return False

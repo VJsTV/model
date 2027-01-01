@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from ..contracts import ContractError, Decision
-from .inventory import ClearancePin, Surface, fingerprint
+from .inventory import ClearancePin, Placement, Surface, fingerprint
 
 
 def _campaign(prospects, scope, campaign):
@@ -35,7 +35,13 @@ def campaign_budget(prospects):
 
 def brand_clearance(engine, read_creative):
     """Pin the exact Session 26 clearance to the placement's edition, surface and campaign."""
+    from .brands import Format
     from .clearance import Creative, Surface as CreativeSurface
+
+    compatible = {
+        Format.PROMOTED_EVENT: (Placement.EVENT_PROMOTION,),
+        Format.FESTIVAL_PARTNERSHIP: (Placement.FESTIVAL_COVERAGE, Placement.EVENT_PROMOTION),
+    }
 
     def clearance(scope, campaign, claim, slot, policy):
         verified = _campaign(engine.prospects, scope, campaign)
@@ -44,6 +50,8 @@ def brand_clearance(engine, read_creative):
         scoped, brief, brand = verified
         item = read_creative(scoped, claim.creative_digest)
         if not isinstance(item, Creative) or item.fingerprint != claim.creative_digest or item.disclosure is None:
+            return None
+        if item.format in compatible and slot.placement not in compatible[item.format]:
             return None
         surface = CreativeSurface.BROADCAST if policy.pool.surface is Surface.CHANNEL else CreativeSurface.PLATFORM
         if ((item.tenant, item.campaign_id, item.campaign_revision, item.campaign_digest, item.brand_id, item.brand_revision)

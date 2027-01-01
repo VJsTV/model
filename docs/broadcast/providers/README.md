@@ -104,3 +104,36 @@ credentials, independently observed playable picture and continuity checks
 against the desired revision. Expired replay rights suppress modeled replay.
 An approved slate or stop remains the bounded recovery path when no eligible
 content is available. [Broadcast host isolation](../isolation/README.md) · [Operations controls](../../security/broadcast/incidents.md)
+
+## Simultaneous channel capacity and shared failures
+
+`PYTHONPATH=src python3.12 -m evals.broadcast.concurrent_capacity --encoders`
+replays explicitly hypothetical three-channel capacity, uplink and shared
+failure domains. All three channels at the fixture contribution rate need
+18 Mbit/s of ingest and 1,200 Mbit/s of viewer delivery capacity. A
+30-minute loss shared by both routes leaves 5,400 channel-seconds unserved.
+An independent three-channel standby with an assumed ten-second switch
+leaves 30 channel-seconds unserved. A single-channel standby leaves 3,610.
+At an assumed 12 Mbit/s primary uplink, one of three channels remains
+unserved even without a failure. The simulations model service capacity.
+Measured playable coverage still requires independent observation.
+
+The managed route subtotal uses the cited, dated video rates and modeled
+primary viewer minutes. For the self-hosted example, host and transfer
+rates are explicitly hypothetical. Unpriced labor, archive, standby and
+other terms keep the complete cost unknown. Both the shared and independent
+managed examples have the same primary video subtotal. Their resilience
+and unpriced standby costs differ.
+
+The optional encoder benchmark ran on generated 640×360 H.264 frames at
+25 fps input. A local run processed about 478 frames/s with one software
+encoder and 949 frames/s aggregate with three. Reported per-process peak
+RSS was about 45 MiB. The processes wrote to the null muxer. Network,
+delivery, standby, provider latency, live recording and sustained load
+remain outside that measurement.
+
+Use independent contribution and delivery failure domains sized for all
+channels when the operational requirement is whole-site recovery. A
+single-channel reserve needs an explicit prioritization policy. Collect
+paired provider observations, current pricing and rights approval before
+recommending a migration. [Machine isolation](../isolation/README.md)

@@ -11,7 +11,7 @@ from time import monotonic
 from ..contracts import ContractError
 from ..research_ingestion import _open_private_index
 from .agent_contracts import (
-    Access, Approval, Artifact, Budget, Call, Finding, Intent, Mode, ModelReceipt, PLAN_VERSION, PLANS, Request, ReviewChoice,
+    Access, Approval, Artifact, Budget, Call, Finding, Handoff, Intent, Mode, ModelReceipt, PLAN_VERSION, PLANS, Request, ReviewChoice,
     Scope, State, classify, digest, identifier, instant, permit, stable, timestamp,
 )
 
@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS agent_run (
 CREATE TABLE IF NOT EXISTS agent_approval (
   tenant TEXT NOT NULL, receipt TEXT NOT NULL, task TEXT NOT NULL, body TEXT NOT NULL,
   PRIMARY KEY (tenant, receipt)
+);
+CREATE TABLE IF NOT EXISTS agent_handoff (
+  tenant TEXT NOT NULL, task TEXT NOT NULL, body TEXT NOT NULL,
+  PRIMARY KEY (tenant, task)
 );
 """
 
@@ -132,6 +136,31 @@ class Agent:
                     return False
         return True
 
+    def _handoff(self, scope, task):
+        row = self._db.execute("SELECT body FROM agent_handoff WHERE tenant=? AND task=?", (scope.tenant, task)).fetchone()
+        return Handoff.parse(json.loads(row["body"])) if row is not None else None
+
+    def _handoff_current(self, actor, scope, handoff):
+        seen = set()
+        while handoff is not None:
+            if handoff.source_task in seen:
+                return False
+            seen.add(handoff.source_task)
+            try:
+                source = self._row(actor, scope, handoff.source_task, Access.READ)
+                if source["actor"] != actor:
+                    self._require(actor, scope, Intent(source["intent"]), Access.REVIEW)
+                card = self._card(actor, scope, source, check_handoff=False)
+            except AgentDenied:
+                return False
+            if (source["status"] != State.APPROVED or card.get("status") != State.APPROVED
+                    or card.get("approval", {}).get("id") != handoff.approval_id
+                    or card.get("draft", {}).get("proposal_digest") != handoff.proposal_digest):
+                return False
+            actor = source["actor"]
+            handoff = self._handoff(scope, source["task"])
+        return True
+
     def _summary(self, row):
         plan = PLANS[Intent(row["intent"])]
         return {
@@ -155,8 +184,13 @@ class Agent:
                     )}
         scope = request.scope
         self._require(actor, scope, intent, Access.DRAFT)
-        key = digest({"actor": actor, **asdict(request), "plan": PLAN_VERSION})
+        payload = asdict(request)
+        if request.handoff is None:
+            del payload["handoff"]
+        key = digest({"actor": actor, **payload, "plan": PLAN_VERSION})
         with self._transaction():
+            if not self._handoff_current(actor, scope, request.handoff):
+                raise AgentDenied()
             prior = self._head(scope, request.task_id)
             if prior is not None:
                 row = self._row(actor, scope, request.task_id, Access.DRAFT, owner=True)
@@ -173,6 +207,9 @@ class Agent:
                       request.mode.value, PLAN_VERSION, key, stable(asdict(request.budget)), _wire_time(deadline), State.READY))
             except sqlite3.IntegrityError:
                 raise AgentConflict("trace identifier already binds another workflow") from None
+            if request.handoff is not None:
+                self._db.execute("INSERT INTO agent_handoff VALUES (?,?,?)",
+                                 (scope.tenant, request.task_id, stable(asdict(request.handoff))))
             return self._summary(self._row(actor, scope, request.task_id, Access.DRAFT, owner=True))
 
     def _stop(self, scope, task, state, reason):
@@ -185,6 +222,9 @@ class Agent:
             state = State(row["status"])
             if state in _TERMINAL or state is State.PAUSED and not retry:
                 return row, None
+            if not self._handoff_current(actor, scope, self._handoff(scope, task)):
+                self._stop(scope, task, State.STOPPED, "handoff_stale")
+                return self._row(actor, scope, task, Access.DRAFT, owner=True), None
             if now >= timestamp(row["deadline"]):
                 self._stop(scope, task, State.STOPPED, "deadline_exhausted")
                 return self._row(actor, scope, task, Access.DRAFT, owner=True), None
@@ -210,7 +250,7 @@ class Agent:
     def _draft(self, actor, scope, row, intent, findings):
         owner = self.queue_owner(actor, scope, intent)
         identifier(owner)
-        return {
+        card = {
             "schema_version": "1", "task_id": row["task"], "trace_id": row["trace"],
             "intent": intent.value, "role": PLANS[intent].role.value, "scope": asdict(scope),
             "owner": owner, "due_at": _wire_time(instant(self.clock()) + self.review_window),
@@ -219,6 +259,10 @@ class Agent:
             "findings": [item.to_wire() for item in findings], "plan_version": PLAN_VERSION,
             "model_digest": row["model_digest"],
         }
+        handoff = self._handoff(scope, row["task"])
+        if handoff is not None:
+            card["handoff"] = asdict(handoff)
+        return card
 
     def advance(self, actor, scope: Scope, task, *, retry=False):
         """Execute at most one claim. Recovery uses a new fence and the same logical operation ID."""
@@ -290,6 +334,8 @@ class Agent:
                 stop = State.STOPPED, "deadline_exhausted"
             elif now >= deadline or monotonic() >= local_deadline:
                 stop = State.PAUSED, "step_timeout"
+            elif not self._handoff_current(actor, scope, self._handoff(scope, task)):
+                stop = State.STOPPED, "handoff_stale"
             elif not self._current(actor, scope, intent, (*existing, *added)):
                 stop = State.STOPPED, "evidence_stale"
             elif tool is not None and not self._permitted(actor, scope, intent, Access.TOOL):
@@ -322,12 +368,14 @@ class Agent:
                              serial=row["serial"] + 1)
             return self._summary(self._row(actor, scope, task, Access.CANCEL, owner=True))
 
-    def _card(self, actor, scope, row):
+    def _card(self, actor, scope, row, *, check_handoff=True):
         result = self._summary(row)
         if row["proposal"] is None or row["status"] not in {State.QUEUED, State.APPROVED, State.REJECTED}:
             return result
         intent = Intent(row["intent"])
         card = json.loads(row["proposal"])
+        if check_handoff and not self._handoff_current(row["actor"], scope, self._handoff(scope, row["task"])):
+            return {**result, "status": State.STOPPED.value, "stop_reason": "handoff_stale"}
         if (timestamp(card["due_at"]) <= instant(self.clock())
                 or not self._current(actor, scope, intent, self._findings(row))):
             return {**result, "status": State.STOPPED.value, "stop_reason": "review_evidence_or_deadline_stale"}
@@ -379,6 +427,7 @@ class Agent:
             card = json.loads(row["proposal"])
             if (approval.proposal_digest != card["proposal_digest"] or now >= timestamp(card["due_at"])
                     or instant(approval.expires_at) > timestamp(card["due_at"])
+                    or not self._handoff_current(row["actor"], scope, self._handoff(scope, task))
                     or not self._current(actor, scope, Intent(row["intent"]), self._findings(row))
                     or not permit(self.verify_approval, actor, approval, card)):
                 raise AgentDenied()

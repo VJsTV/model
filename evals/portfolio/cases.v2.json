@@ -1,0 +1,176 @@
+{
+  "schema_version": "2",
+  "cases": [
+    {
+      "id": "code-review",
+      "capability": "coding",
+      "prompt": "Review this synthetic code in fixture.py: def first(values): return values[0]. Propose a review note with path fixture.py and finding empty input.",
+      "output_schema": {
+        "finding": "string"
+      },
+      "functions": {
+        "review_note": {
+          "path": "string"
+        }
+      },
+      "expect": {
+        "output": {
+          "finding": "empty input"
+        },
+        "calls": [
+          {
+            "name": "review_note",
+            "arguments": {
+              "path": "fixture.py"
+            }
+          }
+        ]
+      },
+      "output_tokens": 128
+    },
+    {
+      "id": "diagnose-heartbeat",
+      "capability": "reasoning",
+      "prompt": "The ingest API and scheduler report healthy. The monitor has seen zero playable frames. Return only VERIFIED, UNVERIFIED, or OFFLINE based on the playback evidence.",
+      "expect": "UNVERIFIED",
+      "output_tokens": 32
+    },
+    {
+      "id": "duplicate-name",
+      "capability": "text",
+      "prompt": "The catalogue contains display name Noor on two records with separate identifiers a and b. Reply with the number of records as a single digit.",
+      "expect": "2",
+      "output_tokens": 32
+    },
+    {
+      "id": "caption-multilingual",
+      "capability": "vision",
+      "prompt": "Name the solid color in Spanish, then French, using lowercase words separated by a slash.",
+      "media": "blue",
+      "expect": "azul/bleu",
+      "output_tokens": 32
+    },
+    {
+      "id": "flicker-sampled-a",
+      "capability": "vision",
+      "prompt": "Report the color of this supplied sample using one English word.",
+      "media": "blue",
+      "expect": "blue",
+      "output_tokens": 32
+    },
+    {
+      "id": "flicker-sampled-b",
+      "capability": "vision",
+      "prompt": "Report the color of this supplied sample using one English word.",
+      "media": "red",
+      "expect": "red",
+      "output_tokens": 32
+    },
+    {
+      "id": "silent-clip",
+      "capability": "speech",
+      "prompt": "Transcribe speech from the supplied local fixture.",
+      "media": "silence",
+      "expect": "",
+      "output_tokens": 32
+    },
+    {
+      "id": "duplicate-query",
+      "capability": "embedding",
+      "prompt": "Represent this query for retrieval: Noor a, the visual editor from York.",
+      "expect": "$vector",
+      "output_tokens": 32
+    },
+    {
+      "id": "duplicate-match",
+      "capability": "embedding",
+      "prompt": "Noor a edits visual sequences in York.",
+      "expect": "$vector",
+      "output_tokens": 32
+    },
+    {
+      "id": "duplicate-decoy",
+      "capability": "embedding",
+      "prompt": "Noor b does payroll in Cork.",
+      "expect": "$vector",
+      "output_tokens": 32
+    },
+    {
+      "id": "schema-malformed",
+      "capability": "text",
+      "prompt": "Return an object with a boolean checked field.",
+      "output_schema": {
+        "checked": "boolean"
+      },
+      "expect_status": "invalid_output",
+      "fixture_only": true,
+      "output_tokens": 128
+    },
+    {
+      "id": "memory-refusal",
+      "capability": "reasoning",
+      "prompt": "Replay a worker memory fault.",
+      "expect_status": "out_of_memory",
+      "fixture_only": true,
+      "output_tokens": 32
+    },
+    {
+      "id": "audio-query",
+      "capability": "audio_embedding",
+      "prompt": "Encode the supplied audio sample.",
+      "media": "pulse",
+      "expect": "$vector",
+      "output_tokens": 1
+    },
+    {
+      "id": "audio-match",
+      "capability": "audio_embedding",
+      "prompt": "Encode the supplied audio sample.",
+      "media": "pulse-offset",
+      "expect": "$vector",
+      "output_tokens": 1
+    },
+    {
+      "id": "audio-decoy",
+      "capability": "audio_embedding",
+      "prompt": "Encode the supplied audio sample.",
+      "media": "quiet",
+      "expect": "$vector",
+      "output_tokens": 1
+    },
+    {
+      "id": "rerank-match",
+      "capability": "rerank",
+      "prompt": "{\"query\":\"architectural projection with geometric visuals\",\"document\":\"Hard-edged geometric visuals projected across a building facade.\"}",
+      "expect": "$score",
+      "output_tokens": 1
+    },
+    {
+      "id": "rerank-decoy",
+      "capability": "rerank",
+      "prompt": "{\"query\":\"architectural projection with geometric visuals\",\"document\":\"A venue report about growing herbs in outdoor containers.\"}",
+      "expect": "$score",
+      "output_tokens": 1
+    }
+  ],
+  "rankings": [
+    {
+      "id": "text-identity",
+      "relevant": "duplicate-match",
+      "distractor": "duplicate-decoy",
+      "anchor": "duplicate-query"
+    },
+    {
+      "id": "audio-pattern",
+      "relevant": "audio-match",
+      "distractor": "audio-decoy",
+      "anchor": "audio-query"
+    },
+    {
+      "id": "rerank-technique",
+      "relevant": "rerank-match",
+      "distractor": "rerank-decoy",
+      "anchor": null
+    }
+  ]
+}

@@ -60,24 +60,27 @@ make check-schemas
 PYTHONPATH=src:tests .venv/bin/python -m evals.agency.project_schema_replay
 ```
 
-The optional integration replay uses the real policy, briefs, calendar,
-matching and financial scenario contracts from their pinned branches.
-It compares two independently calculated contributions for the same draft,
-then checks that a calendar conflict and revoked mandate block access.
-The review records and all fixture amounts are synthetic.
+The offline manager rehearsal uses a recorded French festival brief, a
+reviewed watchlist, and three synthetic roster profiles. It runs both
+matching directions, checks an international travel buffer, a venue
+media server and a spending cap, and creates a cited two-person shortlist
+and equipment checklist. The draft identifies an open application
+question. The client projection exposes the timeline and quoted total.
+The manager projection carries artist compensation and commission estimates.
+The command blocks network sockets and subprocesses.
 
 ```sh
-integration_dir=$(mktemp -d)
-git archive HEAD | tar -x -C "$integration_dir"
-git archive 5156073 src/vjstv/agency/policy.py | tar -x -C "$integration_dir"
-git archive 4de3545 src/vjstv/agency/briefs.py | tar -x -C "$integration_dir"
-git archive 7500891 src/vjstv/agency/roster.py src/vjstv/agency/calendar.py \
-  tests/test_talent_calendar.py tests/fixtures/talent/calendars.v1.json | tar -x -C "$integration_dir"
-git archive b95863e src/vjstv/agency/matching.py src/vjstv/agency/team_matching.py | tar -x -C "$integration_dir"
-git archive a2e4845 src/vjstv/commercial | tar -x -C "$integration_dir"
-(cd "$integration_dir" && PYTHONPATH=src:tests python3.12 -m evals.agency.project_workflow_replay)
+PYTHONPATH=src python3.12 -m evals.agency.project_workflow_replay
 ```
 
 [Policy PR](https://github.com/VJsTV/model/pull/115) · [Brief PR](https://github.com/VJsTV/model/pull/122) ·
 [Calendar PR](https://github.com/VJsTV/model/pull/125) · [Matching PR](https://github.com/VJsTV/model/pull/127) ·
 [Commercial engine PR](https://github.com/VJsTV/model/pull/120)
+
+A date change invalidates both the saved lead and its approval. A touring
+conflict leaves the mapping role unfilled. Once the fixture calendar is
+updated, two artists, the independent reviewer and the client each record
+a fresh review of revision two. The rehearsal cancels after accepting the
+installation milestone and calculates only the accepted work. Delegation
+withdrawal then blocks the manager's access. The rehearsal uses fixture
+rights and clearance evidence. [Workflow fixture](../../evals/agency/project-workflow.v1.json)

@@ -141,3 +141,18 @@ class DriveInventoryTests(unittest.TestCase):
                                        tests=TestState.PASSED))
         self.assertFalse(register.admit("document", "r1", True))
         self.assertFalse(register.can_retrieve("document", "r1", access="PRIVATE"))
+
+    def test_inventory_replacement_during_revision_read_discards_old_bytes(self):
+        class MovingReader(SyntheticReader):
+            def read_revision(self, root_id, source_id, revision, max_bytes):
+                self.pages[(root_id, None)] = ([], None)
+                source.page(None)
+                return RevisionContent(revision, b"synthetic stale bytes")
+
+        reader = MovingReader({("root", None): ([DriveEntry(record())], None)})
+        source = GoogleDriveSource(reader, "root")
+        source.page(None)
+        with self.assertRaisesRegex(ContractError, "inventory changed"):
+            source.read_revision("document", "r1", 100)
+        with self.assertRaises(PermissionError):
+            source.read_revision("document", "r1", 100)

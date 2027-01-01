@@ -1,10 +1,10 @@
 """Read-only adapters for approved packages and independent broadcast QoS evidence."""
 from dataclasses import asdict
 
-from ..contracts import ContractError, Decision
+from ..contracts import ContractError, Decision, EvidenceRef
 from ..rights import RightsAction
 from .delivery import (
-    AccessWindow, Apply, Binding, Interval, Medium, Obligation, Playback, PlaybackState, Witness, _hash, _yes,
+    AccessWindow, Apply, Binding, Interval, Medium, Obligation, Playback, PlaybackState, Witness, _hash, _utc, _yes,
 )
 
 
@@ -73,6 +73,27 @@ def playback_probe(obligation, probe, actual_creative_digest, evidence, *, verif
     witness = Witness(obligation.binding, probe.receipt.evidence_id, probe.receipt.reporter_id,
                       probe.receipt.received_at, evidence)
     return Playback(witness, probe.receipt.operation.operation_id, Interval(probe.interval.start, probe.interval.end),
+                    actual_creative_digest, state)
+
+
+def playback_observation(obligation, report, actual_creative_digest, evidence, received_at, *, verify_observation):
+    """Convert an independently reviewed playback report, including frozen frames."""
+    from ..broadcast import PlaybackReport
+
+    received_at = _utc(received_at)
+    if (not isinstance(evidence, EvidenceRef) or not evidence.reviewed
+            or not isinstance(report, PlaybackReport) or not _matches(report.operation, obligation)
+            or report.frames_after < report.frames_before or report.observed_at > received_at
+            or not _yes(verify_observation, obligation, report, actual_creative_digest, evidence, received_at)):
+        raise ContractError("independent timed creative verification required")
+    if not report.playable:
+        state = PlaybackState.UNPLAYABLE
+    elif report.frames_before == report.frames_after:
+        state = PlaybackState.FROZEN
+    else:
+        state = PlaybackState.PROGRESSING
+    witness = Witness(obligation.binding, evidence.evidence_id, report.observer_id, received_at, evidence)
+    return Playback(witness, report.operation.operation_id, Interval(report.started_at, report.observed_at),
                     actual_creative_digest, state)
 
 

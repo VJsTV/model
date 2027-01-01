@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import posixpath
 import re
 from typing import TYPE_CHECKING
@@ -27,6 +27,10 @@ class Edge:
     target: Node
     citation: SourceCitation
 
+    def to_wire(self) -> dict:
+        return {"schema_version": "1", "source": asdict(self.source), "relationship": self.relationship,
+                "target": asdict(self.target), "citation": self.citation.to_wire()}
+
 
 def _owner_pattern(pattern: str) -> re.Pattern:
     prefix = "" if pattern.startswith("/") or "/" in pattern.rstrip("/") else r"(?:.*/)?"
@@ -48,7 +52,11 @@ def _test_path(path: str) -> bool:
 def build_graph(files: dict[str, tuple[str, tuple[Reference, ...]]],
                 citations: list[SourceCitation]) -> tuple[Edge, ...]:
     anchors = {(item.path, item.first_line): item for item in citations if item.kind == "reference"}
-    symbols = {(item.path, item.symbol) for item in citations if item.kind == "symbol"}
+    declarations = defaultdict(set)
+    for item in citations:
+        if item.kind == "symbol":
+            declarations[item.path, item.symbol].add(item.first_line)
+    symbols = {key for key, lines in declarations.items() if len(lines) == 1}
     routes = defaultdict(set)
     route_declarations = defaultdict(list)
     collections = defaultdict(list)
@@ -85,6 +93,27 @@ def build_graph(files: dict[str, tuple[str, tuple[Reference, ...]]],
         candidates = [base, *(base + suffix for suffix in (".js", ".mjs", ".cjs")), base + "/index.js"]
         return next((candidate for candidate in candidates if candidate in files), None)
 
+    def python_module(path: str, name: str) -> str | None:
+        tail = name.lstrip(".")
+        level = len(name) - len(tail)
+        if level > path.count("/"):
+            return None
+        roots = (path.split("/")[:-level],) if level else ([], ["src"])
+        bases = ("/".join([*root, *tail.split(".")]).rstrip("/") for root in roots)
+        candidates = {target for base in bases for target in (base + ".py", base + "/__init__.py") if target in files}
+        return next(iter(candidates)) if len(candidates) == 1 else None
+
+    def rust_module(path: str, module_name: str) -> str | None:
+        parent = path.rsplit("/", 1)[0] + "/" if "/" in path else ""
+        if path.rsplit("/", 1)[-1] not in {"main.rs", "lib.rs", "mod.rs"}:
+            parent = path.removesuffix(".rs") + "/"
+        base = parent + module_name
+        candidates = [candidate for candidate in (base + ".rs", base + "/mod.rs") if candidate in files]
+        return candidates[0] if len(candidates) == 1 else None
+
+    def browser_path(path: str, target: str) -> str:
+        return posixpath.normpath(target[1:]) if target.startswith("/") else _relative(path, target)
+
     def binding(path: str, name: str, bindings: dict[str, str]) -> Node | None:
         if (path, name) in symbols:
             return Node("symbol", path, name)
@@ -95,7 +124,7 @@ def build_graph(files: dict[str, tuple[str, tuple[Reference, ...]]],
                     return Node("symbol", target, original)
         return None
 
-    for path, (_, refs) in files.items():
+    for path, (language, refs) in files.items():
         file = Node("file", path)
         for pattern, rule in reversed(owners):
             if pattern.fullmatch(path):
@@ -113,15 +142,44 @@ def build_graph(files: dict[str, tuple[str, tuple[Reference, ...]]],
                     add(file, "test_imports", Node("symbol", target, ref.subject), path, ref.line)
             elif ref.kind == "relative" and (target := _relative(path, ref.target)) in files:
                 add(file, "imports", Node("file", target), path, ref.line)
-            elif ref.kind == "python_module":
-                name = ref.target.lstrip(".")
-                level = len(ref.target) - len(name)
-                base = path.split("/")[:-level] if level else []
-                if level <= path.count("/"):
-                    prefix = "/".join([*base, *name.split(".")]).rstrip("/")
-                    for target in (prefix + ".py", prefix + "/__init__.py"):
-                        if target in files:
-                            add(file, "imports", Node("file", target), path, ref.line)
+            elif ref.kind == "python_module" and (target := python_module(path, ref.target)):
+                add(file, "imports", Node("file", target), path, ref.line)
+            elif ref.kind in {"python_call", "js_call", "rust_call"} and (path, ref.subject) in symbols:
+                target = None
+                if ref.kind == "js_call":
+                    target = binding(path, ref.target, bindings)
+                elif ref.kind == "python_call":
+                    name, separator, symbol = ref.target.partition("#")
+                    destination = python_module(path, name) if separator else path
+                    if (destination, symbol or name) in symbols:
+                        target = Node("symbol", destination, symbol or name)
+                else:
+                    qualifier, symbol = ref.target.split("::")
+                    if qualifier == "crate" and path.endswith(("/lib.rs", "/main.rs")):
+                        destination = path
+                    else:
+                        destination = (rust_module(path, qualifier) if any(
+                            item.kind == "rust_module" and item.target == qualifier for item in refs) else None)
+                    if (destination, symbol) in symbols:
+                        target = Node("symbol", destination, symbol)
+                if target:
+                    add(Node("symbol", path, ref.subject), "calls", target, path, ref.line)
+            elif ref.kind == "rust_module" and (target := rust_module(path, ref.target)):
+                add(file, "imports", Node("file", target), path, ref.line)
+            elif ref.kind == "page_request" and not _test_path(path):
+                for route in sorted(routes.get(ref.target, ())):
+                    if route.symbol.split(" ", 1)[0] in {ref.subject, "ANY"}:
+                        add(file, "requests_api", route, path, ref.line)
+            elif ref.kind in {"page_script", "page_stylesheet", "stylesheet_import", "runtime_entry"}:
+                target = browser_path(path, ref.target)
+                if target in files:
+                    add(file, {"page_script": "loads_script", "page_stylesheet": "loads_stylesheet",
+                               "stylesheet_import": "imports", "runtime_entry": "configures_entrypoint"}[ref.kind],
+                        Node("file", target), path, ref.line)
+            elif ref.kind == "static_output" and (language != "yaml" or path in {"_config.yml", "_config.yaml"}):
+                target = browser_path(path, ref.target)
+                if target not in {".", ".."} and not target.startswith(("../", "/")):
+                    add(file, "configures_output", Node("build_output", target), path, ref.line)
             elif ref.kind == "guard":
                 relative, name = ref.target.split("#", 1)
                 if (target := module(path, relative)) and (target, name) in symbols and (path, ref.subject) in symbols:

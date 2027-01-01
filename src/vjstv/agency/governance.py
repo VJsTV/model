@@ -134,11 +134,13 @@ class CreatorGovernance:
             ).fetchone()
             if chosen["kind"] != kind:
                 raise ContractError("creator kind differs from enrollment")
-            db.execute("INSERT OR IGNORE INTO agency_invitation VALUES (?, ?, ?, ?)", (tenant, subject, claimant, kind))
+            inserted = db.execute("INSERT OR IGNORE INTO agency_invitation VALUES (?, ?, ?, ?)",
+                                  (tenant, subject, claimant, kind))
+            if inserted.rowcount:
+                self._policy._bump(db, tenant)
 
-    @staticmethod
-    def _moderator(db, tenant, principal):
-        if db.execute(
+    def _moderator(self, db, tenant, principal):
+        if not self._policy._current(db, tenant) or db.execute(
             "SELECT 1 FROM agency_moderator WHERE tenant=? AND actor=?", (tenant, principal)
         ).fetchone() is None:
             raise AgencyDenied()
@@ -159,6 +161,8 @@ class CreatorGovernance:
         """Enter or appeal through a new independently inspectable proof reference."""
         _ids(principal, tenant, subject, evidence_ref)
         with self._policy._transaction() as db:
+            if not self._policy._current(db, tenant):
+                raise AgencyDenied()
             invite = db.execute(
                 "SELECT kind FROM agency_invitation WHERE tenant=? AND subject=? AND claimant=?",
                 (tenant, subject, principal),
@@ -195,7 +199,9 @@ class CreatorGovernance:
                 "SELECT * FROM agency_claim WHERE tenant=? AND claimant<>? AND status IN (?, ?) ORDER BY rowid",
                 (tenant, principal, ClaimStatus.PENDING, ClaimStatus.SUPPORTED),
             )
-            return tuple(self._claim(row) for row in rows)
+            claims = tuple(self._claim(row) for row in rows)
+            self._moderator(db, tenant, principal)
+            return claims
 
     @staticmethod
     def _find_claim(db, tenant, claim_id):
@@ -281,6 +287,8 @@ class CreatorGovernance:
     def withdraw(self, principal: str, tenant: str, subject: str, withdrawal_ref: str) -> None:
         _ids(principal, tenant, subject, withdrawal_ref)
         with self._policy._transaction() as db:
+            if not self._policy._current(db, tenant):
+                raise AgencyDenied()
             current = self._policy._subject(db, tenant, subject)
             if current is None or current["owner"] != principal:
                 raise AgencyDenied()

@@ -214,3 +214,66 @@ class AgencyPolicyTests(unittest.TestCase):
                     reopened.reopen("owner", ref)
             finally:
                 reopened.close()
+
+    def test_privacy_scope_cannot_export_or_read_a_client_brief(self):
+        for action in (Action.EXPORT, Action.READ):
+            with self.subTest(action=action), self.assertRaises(AgencyDenied):
+                self.context(actor="owner", purpose=Purpose.PRIVACY, fields=frozenset({Field.BRIEF}), action=action)
+        consent = self.scope(purpose=Purpose.PRIVACY)
+        self.policy.provision_grant("client", consent, Action.EXPORT)
+        self.policy.provision_grant("sponsor", consent, Action.EXPORT)
+        for actor in ("client", "sponsor"):
+            with self.subTest(actor=actor), self.assertRaises(AgencyDenied):
+                self.context(actor=actor, purpose=Purpose.PRIVACY, action=Action.EXPORT)
+        client = self.context(actor="client", fields=frozenset({Field.BRIEF}))
+        self.assertIn(Field.BRIEF, self.policy.read("client", client, "record"))
+
+    def test_independent_head_blocks_pre_withdrawal_backup_and_equal_counter_fork(self):
+        from contextlib import closing
+        import sqlite3
+
+        from vjstv.agency.policy import AgencyPolicyHead
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "private.sqlite"
+            backup = Path(directory) / "backup.sqlite"
+            live = {}
+            with closing(AgencyPolicy(path, clock=lambda: NOW, current_head=live.get)) as authority:
+                subject, project, tenant = "artist-a", "project-a", "agency"
+                authority.provision_project(tenant, project, "r1")
+                authority.provision_member(tenant, project, "owner", Role.ARTIST)
+                authority.admit_verified_subject(tenant, subject, "owner")
+                scope = self.scope(purpose=Purpose.PRIVACY, fields=frozenset({Field.CONTACT}))
+                live[tenant] = authority.checkpoint(tenant)
+                authority.consent("owner", scope)
+                authority.provision_grant("owner", scope, Action.EXPORT)
+                authority.store_private(PrivateRecord(tenant, project, subject, "ref",
+                                                      ((Field.CONTACT, "synthetic-contact"),)))
+                checkpoint = authority.checkpoint(tenant)
+                live[tenant] = AgencyPolicyHead.parse(checkpoint.to_wire())
+
+                def export_context(policy):
+                    return policy.issue_context("owner", tenant, project, subject, Purpose.PRIVACY,
+                                                frozenset({Field.CONTACT}), NOW + timedelta(minutes=1),
+                                                action=Action.EXPORT)
+
+                context = export_context(authority)
+                self.assertEqual(authority.export("owner", context, "ref"), {Field.CONTACT: "synthetic-contact"})
+                backup.touch(mode=0o600)
+                with closing(sqlite3.connect(backup)) as target:
+                    authority._db.backup(target)
+                authority.revoke("owner", scope)
+                with self.assertRaises(AgencyDenied):
+                    authority.export("owner", context, "ref")
+                live[tenant] = authority.checkpoint(tenant)
+
+                with self.assertRaisesRegex(ContractError, "current policy authority"):
+                    AgencyPolicy(backup, clock=lambda: NOW)
+                with closing(AgencyPolicy(backup, clock=lambda: NOW, current_head=live.get)) as restored:
+                    with self.assertRaises(AgencyDenied):
+                        export_context(restored)
+                    restored.provision_project(tenant, project, "forked-r2")
+                    self.assertEqual(restored.checkpoint(tenant).revision, live[tenant].revision)
+                    self.assertNotEqual(restored.checkpoint(tenant).snapshot_id, live[tenant].snapshot_id)
+                    with self.assertRaises(AgencyDenied):
+                        export_context(restored)

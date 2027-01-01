@@ -122,6 +122,25 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaises(InventoryDenied):
             f.inventory.get(SECOND, other, "exclusive")
 
+    def test_new_category_restriction_displaces_whole_bundle_and_reopens_unaffected_inventory(self):
+        f = self.f
+        f.hold("combined", (claim("opening"), claim("project-card")))
+        original = catalogue()
+        channel, site = original.policies
+        restricted = replace(original, generation=2,
+                             policies=(channel, replace(site, excluded_categories=("visual-tech",))))
+        self.assertEqual(Catalogue.parse(restricted.to_wire()), restricted)
+        self.assertEqual(f.inventory.install(OWNER, restricted, proof("owner-category-review")),
+                         ((BUYER.tenant, "combined"),))
+        receipt = f.inventory.get(BUYER, campaign(), "combined")
+        self.assertEqual((receipt["state"], receipt["reason"], receipt["review_required"]),
+                         (State.DISPLACED, "sponsor_category_restricted", True))
+        with self.assertRaisesRegex(InventoryConflict, "sponsor_category_restricted"):
+            f.hold("blocked", (claim("project-card"),), generation=2)
+        f.hold("channel-only", (claim("opening"),), generation=2)
+        approved_category = replace(campaign(), category="cultural-foundation")
+        f.hold("permitted-category", (claim("project-card"),), selected=approved_category, generation=2)
+
     def test_emergency_displaces_entire_bundle_and_preserves_other_window(self):
         f = self.f
         f.hold("bundle", (claim("opening"), claim("project-card")))
