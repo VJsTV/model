@@ -10,7 +10,9 @@ import unittest
 from test_evaluation_data import load_fixture, observations_for
 from vjstv.contracts import ContractError
 from vjstv.evaluation_data import Report, evaluate
-from vjstv.model_qualification import Approval, ModelBundle, ModelQualification, ModelRelease, QualificationPolicy
+from vjstv.model_qualification import (
+    Approval, ModelBundle, ModelQualification, ModelRelease, QualificationPolicy, SQLiteActivationAuthority,
+)
 from vjstv.release_verifier import OpenSSLEd25519Verifier
 
 NOW = datetime(2026, 3, 1, tzinfo=timezone.utc)
@@ -25,7 +27,9 @@ class ModelQualificationTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.path = Path(folder.name) / "selection.sqlite"
+        self.path = Path(folder.name) / "selection.sqlite3"
+        self.authority = SQLiteActivationAuthority(Path(folder.name) / "authority.sqlite3")
+        self.addCleanup(self.authority.close)
         self.dataset = load_fixture()
         self.observations = observations_for(self.dataset)
         self.bundle = ModelBundle("a" * 40, "b" * 64, "c" * 64, "d" * 64, "e" * 64, "f" * 64, "fixture-license", 128)
@@ -40,7 +44,7 @@ class ModelQualificationTests(unittest.TestCase):
     def open_service(self):
         return ModelQualification(self.path, current_policy=lambda _: self.policy, artifact_ready=lambda _: self.ready,
                                   reviewer_allowed=lambda reviewer, _: self.reviewer and reviewer == "fixture-reviewer",
-                                  verifier=self.verifier)
+                                  verifier=self.verifier, activation=self.authority)
 
     def candidate(self, name="first", *, bundle=None, rollback=None, requalifies=None, observations=None):
         bundle = bundle or self.bundle
@@ -122,11 +126,12 @@ class ModelQualificationTests(unittest.TestCase):
         self.assertTrue(self.submit(second, approval=approval, baseline=baseline).allowed)
         self.assertEqual(self.submit(second, approval=approval, baseline=baseline).reason, "stale_activation")
         # Revocation updates the current evidence and authorization state outside the selection store.
-        self.policy = replace(self.policy, evidence_digest="2" * 64, policy_digest="3" * 64)
+        self.policy = replace(self.policy, evidence_digest="2" * 64, policy_digest="3" * 64,
+                              baseline_digest=second[1].digest)
         self.assertIsNone(self.service.active("engineering"))
         stale = self.candidate("stale", requalifies=first.digest)
         rollback = self.approval(stale[0], generation=3, active=second[0].digest, action="rollback")
-        self.assertFalse(self.submit(stale, approval=rollback, baseline=baseline).allowed)
+        self.assertFalse(self.submit(stale, approval=rollback, baseline=second[1]).allowed)
         refreshed = replace(self.bundle, evidence_digest=self.policy.evidence_digest, policy_digest=self.policy.policy_digest)
         restore = self.candidate("restore", bundle=refreshed, requalifies=first.digest)
         approval = self.approval(restore[0], generation=3, active=second[0].digest, action="rollback")
@@ -136,18 +141,60 @@ class ModelQualificationTests(unittest.TestCase):
             raise InterruptedError("fixture interrupted during staging")
 
         self.service.artifact_ready = interrupted
-        self.assertEqual(self.submit(restore, approval=approval, baseline=baseline).reason, "qualification_unavailable")
+        self.assertEqual(self.submit(restore, approval=approval, baseline=second[1]).reason, "qualification_unavailable")
         reopened = self.open_service()
         self.addCleanup(reopened.close)
         self.assertIsNone(reopened.active("engineering"))
         self.service.artifact_ready = original
-        self.service.db.execute("""CREATE TEMP TRIGGER interrupt_fixture BEFORE INSERT ON model_activation
+        self.service.db.execute("""CREATE TEMP TRIGGER interrupt_fixture BEFORE INSERT ON signed_model_activation
             WHEN NEW.generation=3 BEGIN SELECT RAISE(ABORT, 'fixture commit interruption'); END""")
-        self.assertEqual(self.submit(restore, approval=approval, baseline=baseline).reason, "qualification_unavailable")
+        self.assertEqual(self.submit(restore, approval=approval, baseline=second[1]).reason, "qualification_unavailable")
         self.assertIsNone(reopened.active("engineering"))
         self.service.db.execute("DROP TRIGGER interrupt_fixture")
-        self.assertTrue(self.submit(restore, approval=approval, baseline=baseline).allowed)
+        self.assertTrue(self.submit(restore, approval=approval, baseline=second[1]).allowed)
         self.assertEqual(reopened.active("engineering"), restore[0])
+
+    def test_interrupted_checkpoint_leaves_previous_release_and_allows_exact_retry(self):
+        first, baseline = self.candidate()
+        self.assertTrue(self.submit((first, baseline)).allowed)
+        self.policy = replace(self.policy, baseline_digest=baseline.digest)
+        second = self.candidate("second", rollback=first.digest)
+        approval = self.approval(second[0], generation=2, active=first.digest)
+        advance = self.authority.advance
+        self.authority.advance = lambda *_: False
+        self.assertEqual(self.submit(second, approval=approval, baseline=baseline).reason, "stale_activation")
+        self.assertEqual(self.service.active("engineering"), first)
+        self.authority.advance = advance
+        self.assertTrue(self.submit(second, approval=approval, baseline=baseline).allowed)
+        self.assertEqual(self.service.active("engineering"), second[0])
+
+    def test_restored_selection_cannot_rewind_the_live_activation_checkpoint(self):
+        first, baseline = self.candidate()
+        self.assertTrue(self.submit((first, baseline)).allowed)
+        backup = self.path.read_bytes()
+        self.policy = replace(self.policy, baseline_digest=baseline.digest)
+        second = self.candidate("second", rollback=first.digest)
+        self.assertTrue(self.submit(second, approval=self.approval(second[0], generation=2, active=first.digest),
+                                    baseline=baseline).allowed)
+        self.service.close()
+        self.path.write_bytes(backup)
+        self.service = self.open_service()
+        self.addCleanup(self.service.close)
+        self.assertIsNone(self.service.active("engineering"))
+        self.policy = replace(self.policy, baseline_digest=second[1].digest)
+        third = self.candidate("third", rollback=second[0].digest)
+        approval = self.approval(third[0], generation=3, active=second[0].digest)
+        self.assertEqual(self.submit(third, approval=approval, baseline=second[1]).reason, "activation_history_unavailable")
+
+    def test_serving_reverifies_stored_signature_and_domain_counts_gate_promotion(self):
+        manifest, report = self.candidate()
+        altered = replace(report, domains=report.domains[:-1])
+        self.assertEqual(self.submit((replace(manifest, evaluation_digest=altered.digest), altered)).reason,
+                         "incomplete_domain_evaluation")
+        self.assertTrue(self.submit((manifest, report)).allowed)
+        with self.service.db:
+            self.service.db.execute("UPDATE signed_model_activation SET signature=?", (b"tampered",))
+        self.assertIsNone(self.service.active("engineering"))
 
     def test_real_offline_ed25519_verifier_with_ephemeral_fixture_key(self):
         executable = shutil.which("openssl")
