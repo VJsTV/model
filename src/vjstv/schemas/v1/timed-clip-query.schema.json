@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/timed-clip-query.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "vectors": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "https://github.com/VJsTV/model/schemas/v1/embedding-artifact.schema.json#/properties/vector"
+      }
+    },
+    "facets": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+      }
+    },
+    "intent": {
+      "anyOf": [
+        {
+          "enum": [
+            "text",
+            "image",
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "mode": {
+      "enum": [
+        "lexical",
+        "semantic",
+        "hybrid"
+      ]
+    },
+    "approximate_budget": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 5000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exclude_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
