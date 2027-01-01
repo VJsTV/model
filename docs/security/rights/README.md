@@ -10,7 +10,7 @@ checkpoint outside restored cache and application snapshots. The prior flat
 
 ## Required scope
 
-A [v1 rights request](use.v1.schema.json) binds a licensee, edition, rendition and
+A [v1 rights request](../../../src/vjstv/schemas/v1/rights-use.schema.json) binds a licensee, edition, rendition and
 rendition revision to an exact route, action, purpose, territory and agreement
 bundle revision. The bundle contains current agreement terms with their individual
 revision IDs. Use a distinct purpose when the approved campaign or processing

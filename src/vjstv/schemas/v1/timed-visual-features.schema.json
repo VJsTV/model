@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/timed-visual-features.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "method", "source", "frames_sha256", "sample_width", "sample_height", "composition", "motion"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "method": {"const": "sampled-grid-v1"},
+    "source": {"$ref": "https://github.com/VJsTV/model/schemas/v1/timed-audio-report.schema.json#/$defs/source"},
+    "frames_sha256": {"$ref": "#/$defs/digest"},
+    "sample_width": {"type": "integer", "minimum": 1, "maximum": 32},
+    "sample_height": {"type": "integer", "minimum": 1, "maximum": 32},
+    "composition": {
+      "type": "array", "minItems": 1, "maxItems": 600,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["span", "frame_sha256", "rgb_bins", "edges_by_quadrant", "left_right_symmetry", "top_bottom_symmetry", "pattern"],
+        "properties": {
+          "span": {"$ref": "#/$defs/span"},
+          "frame_sha256": {"$ref": "#/$defs/digest"},
+          "rgb_bins": {"type": "array", "minItems": 64, "maxItems": 64, "items": {"type": "integer", "minimum": 0, "maximum": 1024}},
+          "edges_by_quadrant": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/fraction"}},
+          "left_right_symmetry": {"$ref": "#/$defs/fraction"},
+          "top_bottom_symmetry": {"$ref": "#/$defs/fraction"},
+          "pattern": {"enum": ["low_luminance_contrast", "repeated_grid", "repeated_bands", "vertical_edges", "horizontal_edges", "mixed_structure"]}
+        }
+      }
+    },
+    "motion": {
+      "type": "array", "maxItems": 599,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["span", "previous_sha256", "current_sha256", "dx_pixels", "dy_pixels", "accepted_blocks", "examined_blocks", "moving_fraction"],
+        "properties": {
+          "span": {"$ref": "#/$defs/span"},
+          "previous_sha256": {"$ref": "#/$defs/digest"},
+          "current_sha256": {"$ref": "#/$defs/digest"},
+          "dx_pixels": {"type": "number", "minimum": -2, "maximum": 2},
+          "dy_pixels": {"type": "number", "minimum": -2, "maximum": 2},
+          "accepted_blocks": {"type": "integer", "minimum": 1, "maximum": 49},
+          "examined_blocks": {"type": "integer", "minimum": 1, "maximum": 49},
+          "moving_fraction": {"$ref": "#/$defs/fraction"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "span": {"$ref": "https://github.com/VJsTV/model/schemas/v1/media-catalogue.schema.json#/$defs/segment"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "fraction": {"type": "number", "minimum": 0, "maximum": 1}
+  }
+}
