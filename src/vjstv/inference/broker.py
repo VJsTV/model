@@ -20,7 +20,7 @@ from .wire import MAX_REQUEST, MAX_RESPONSE, Request, decode, text, validate_cla
 
 STOP_REASONS = frozenset({"cancelled", "timeout", "queue_saturated", "disabled", "model_unavailable",
                          "invalid_input", "invalid_output", "input_budget", "context_budget", "output_budget",
-                         "purpose_denied", "capability_unavailable", "out_of_memory", "runtime_error", "worker_failed"})
+                         "purpose_denied", "capability_unavailable", "out_of_memory", "model_load_failed", "runtime_error", "worker_failed"})
 
 
 def failure(status):
@@ -227,6 +227,8 @@ class Broker:
             deadline = min(deadline, accepted + request.timeout_ms / 1000)
             job = {"capability": request.capability, "prompt": request.formatted_prompt(),
                    "output_tokens": request.output_tokens, "media": request.media}
+            if manifest.engine == "llama.cpp" and (grammar := request.structured_schema()) is not None:
+                job["grammar"] = grammar
             if manifest.engine == "fixture":
                 job["fixture_key"] = request.prompt.split("\n", 1)[0]
 
@@ -260,7 +262,6 @@ class Broker:
         metrics = dict(response["metrics"])
         worker_metrics.update(metrics)
         metrics.pop("worker_cpu_ms", None)
-        metrics.pop("decode_tokens_per_second", None)
         after = self._health()
         if after != "preflight_passed":
             raise Stop(after)
@@ -280,7 +281,13 @@ class Broker:
 
 
 def validate_metrics(metrics, output_budget):
-    object_fields(metrics, "input_tokens output_tokens load_ms first_token_ms peak_worker_rss_bytes peak_device_bytes peak_process_tree_rss_bytes")
+    fields = "input_tokens output_tokens load_ms first_token_ms peak_worker_rss_bytes peak_device_bytes peak_process_tree_rss_bytes"
+    if isinstance(metrics, dict) and "decode_tokens_per_second" in metrics:
+        fields += " decode_tokens_per_second"
+    object_fields(metrics, fields)
+    decode_rate = metrics.get("decode_tokens_per_second")
+    if decode_rate is not None and (type(decode_rate) not in (int, float) or not 0 < decode_rate <= 2**53):
+        raise ValueError("invalid decode metric")
     number(metrics["input_tokens"], 1, 262144)
     number(metrics["output_tokens"], 0, output_budget)
     number(metrics["peak_worker_rss_bytes"], 1, 2**50)

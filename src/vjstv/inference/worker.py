@@ -59,7 +59,8 @@ def _fixture(root, manifest, job, start):
         output = canonical({"claims": [{"id": ref["id"], "revision": ref["revision"],
                                         "quote": ref["text"][:120]}]}).decode()
     else:
-        output = behavior.get("output", {"speech": "", "embedding": [1.0, 0.0]}.get(job["capability"], "fixture"))
+        defaults = {"speech": "", "embedding": [1.0, 0.0], "audio_embedding": [1.0, 0.0], "rerank": 0.0}
+        output = behavior.get("output", defaults.get(job["capability"], "fixture"))
     tokens = len(output.encode()) if isinstance(output, str) else 0
     return output, count, tokens, loaded - start, (monotonic() - start if tokens else None), None
 
