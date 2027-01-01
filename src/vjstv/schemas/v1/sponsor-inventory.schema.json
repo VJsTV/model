@@ -106,6 +106,12 @@
           "minItems": 0,
           "maxItems": 128
         },
+        "excluded_categories": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {"$ref": "common.schema.json#/$defs/opaqueId"}
+        },
         "evidence": {
           "$ref": "#/$defs/evidence"
         }

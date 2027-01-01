@@ -132,15 +132,7 @@
         "programme_evidence": {
           "$ref": "brand-prospect.schema.json#/$defs/publicEvidence"
         },
-        "format": {
-          "enum": [
-            "channel_underwriting",
-            "sponsored_project",
-            "sponsored_performance",
-            "platform_card",
-            "commissioned_installation"
-          ]
-        },
+        "format": {"$ref": "brand-prospect.schema.json#/$defs/format"},
         "edition": {
           "$ref": "common.schema.json#/$defs/opaqueId"
         },
@@ -723,15 +715,7 @@
             "commissioned_visuals"
           ]
         },
-        "format": {
-          "enum": [
-            "channel_underwriting",
-            "sponsored_project",
-            "sponsored_performance",
-            "platform_card",
-            "commissioned_installation"
-          ]
-        },
+        "format": {"$ref": "brand-prospect.schema.json#/$defs/format"},
         "use": {
           "enum": [
             "underwriting",

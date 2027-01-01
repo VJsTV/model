@@ -200,6 +200,7 @@ class BreakPolicy:
     separation_seconds: int
     blackouts: tuple[Window, ...]
     evidence: EvidenceRef
+    excluded_categories: tuple[str, ...] = ()
 
     def __post_init__(self):
         _ids(self.id)
@@ -207,6 +208,12 @@ class BreakPolicy:
         _integer(self.max_ad_seconds, 31_536_000, 0)
         _integer(self.separation_seconds, 86_400, 0)
         _ref(self.evidence)
+        if not isinstance(self.excluded_categories, tuple) or len(self.excluded_categories) > 32:
+            raise ContractError("invalid inventory category restrictions")
+        _ids(*self.excluded_categories)
+        if len(set(self.excluded_categories)) != len(self.excluded_categories):
+            raise ContractError("duplicate excluded sponsor categories")
+        object.__setattr__(self, "excluded_categories", tuple(sorted(self.excluded_categories)))
         if (not isinstance(self.pool, Pool) or not isinstance(self.window, Window)
                 or not isinstance(self.blackouts, tuple) or len(self.blackouts) > 128
                 or any(not isinstance(item, Window) or not self.window.covers(item) for item in self.blackouts)
@@ -217,14 +224,19 @@ class BreakPolicy:
             raise ContractError("invalid placement capacity or editorial policy")
 
     def to_wire(self):
-        return {**asdict(self), "window": self.window.to_wire(), "blackouts": [item.to_wire() for item in self.blackouts]}
+        wire = {**asdict(self), "window": self.window.to_wire(), "blackouts": [item.to_wire() for item in self.blackouts]}
+        if self.excluded_categories:
+            wire["excluded_categories"] = list(self.excluded_categories)
+        else:
+            wire.pop("excluded_categories")
+        return wire
 
     @classmethod
     def parse(cls, raw):
-        _wire_object(raw, set(cls.__dataclass_fields__))
+        _wire_object(raw, set(cls.__dataclass_fields__) - {"excluded_categories"}, {"excluded_categories"})
         return cls(raw["id"], Pool.parse(raw["pool"]), Window.parse(raw["window"]), raw["max_units"],
                    raw["max_ad_seconds"], raw["separation_seconds"], _tuple(raw["blackouts"], Window.parse),
-                   EvidenceRef.parse(raw["evidence"]))
+                   EvidenceRef.parse(raw["evidence"]), _tuple(raw.get("excluded_categories", []), lambda item: item, 32))
 
 
 @dataclass(frozen=True, slots=True)
@@ -590,6 +602,8 @@ class Inventory:
                 return "placement_revised"
             if any(window.overlaps(item.slot.window) for window in current.blackouts):
                 return "editorial_blackout"
+            if item.campaign.category in current.excluded_categories:
+                return "sponsor_category_restricted"
             if (current.pool, current.window, current.max_units, current.max_ad_seconds, current.separation_seconds) != (
                     prior.pool, prior.window, prior.max_units, prior.max_ad_seconds, prior.separation_seconds):
                 return "capacity_policy_revised"
@@ -620,6 +634,8 @@ class Inventory:
             policy = policies[slot.pool_id]
             if any(window.overlaps(slot.window) for window in policy.blackouts):
                 problems[claim.slot] = "editorial_blackout"
+            elif campaign.category in policy.excluded_categories:
+                problems[claim.slot] = "sponsor_category_restricted"
             elif slot.window.starts_at <= now:
                 problems[claim.slot] = "placement_started"
             elif (pin := self._clearance(scope, campaign, claim, slot, policy, now)) is None:

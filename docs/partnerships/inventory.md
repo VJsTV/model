@@ -14,6 +14,10 @@ and later positions within the bucket. Editorial blackout windows supersede
 sponsorship. Unit counts are placement capacity. Channel durations are seconds.
 A date, quantity or format says nothing about audience size.
 
+The owner may exclude sponsor categories per pool window. A catalogue change
+that newly excludes a held sponsor displaces the complete bundle for human
+review and frees its capacity. Other categories retain their normal checks.
+
 The service serializes cross-client writes to the same physical capacity.
 A bundle holds every requested placement or consumes none. An identical
 authorized hold retry returns the saved reservation state. Held capacity expires

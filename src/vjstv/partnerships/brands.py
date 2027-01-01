@@ -107,6 +107,9 @@ class Format(StrEnum):
     SPONSORED_PERFORMANCE = "sponsored_performance"
     PLATFORM_CARD = "platform_card"
     COMMISSIONED_INSTALLATION = "commissioned_installation"
+    FESTIVAL_PARTNERSHIP = "festival_partnership"
+    VENUE_PARTNERSHIP = "venue_partnership"
+    PROMOTED_EVENT = "promoted_event"
 
 
 class Intent(StrEnum):
@@ -276,6 +279,7 @@ class CampaignBrief:
     creative_restrictions: tuple[str, ...]
     required_approvers: tuple[str, ...]
     intake: EvidenceRef
+    additional_formats: tuple[Format, ...] = ()
 
     def __post_init__(self):
         for value in (self.tenant, self.id, self.brand_id, self.requester_org):
@@ -297,25 +301,43 @@ class CampaignBrief:
         _refs((self.intake,))
         if self.intake.classification is Visibility.PUBLIC:
             raise ContractError("current advertising intent requires separately verified intake")
+        if (
+            not isinstance(self.additional_formats, tuple) or len(self.additional_formats) >= len(Format)
+            or any(not isinstance(item, Format) or item is self.fit.format for item in self.additional_formats)
+            or len(set(self.additional_formats)) != len(self.additional_formats)
+        ):
+            raise ContractError("invalid additional campaign formats")
+        object.__setattr__(self, "additional_formats", tuple(sorted(self.additional_formats)))
+
+    @property
+    def formats(self):
+        return frozenset((self.fit.format, *self.additional_formats))
 
     def to_wire(self):
-        return {
+        wire = {
             "schema_version": "1", **asdict(self), "received_at": _stamp(self.received_at),
             "respond_by": _stamp(self.respond_by), "window": self.window.to_wire(), "fit": self.fit.to_wire(),
             "exclusivity_categories": list(self.exclusivity_categories),
             "creative_restrictions": list(self.creative_restrictions),
             "required_approvers": list(self.required_approvers),
         }
+        if self.additional_formats:
+            wire["additional_formats"] = list(self.additional_formats)
+        else:
+            wire.pop("additional_formats")
+        return wire
 
     @classmethod
     def parse(cls, raw):
-        _wire_object(raw, {"schema_version", *cls.__dataclass_fields__})
+        _wire_object(raw, {"schema_version", *cls.__dataclass_fields__} - {"additional_formats"},
+                     {"additional_formats"})
         require_version(raw["schema_version"])
         return cls(raw["tenant"], raw["id"], raw["revision"], raw["brand_id"], raw["requester_org"],
                    _time(raw["received_at"]), _time(raw["respond_by"]), Window.parse(raw["window"]),
                    Fit.parse(raw["fit"]), raw["currency"], raw["budget_minor"],
                    _tuple(raw["exclusivity_categories"]), _tuple(raw["creative_restrictions"]),
-                   _tuple(raw["required_approvers"]), EvidenceRef.parse(raw["intake"]))
+                   _tuple(raw["required_approvers"]), EvidenceRef.parse(raw["intake"]),
+                   _tuple(raw.get("additional_formats", []), lambda item: _enum(Format, item), limit=len(Format) - 1))
 
     @property
     def fingerprint(self):
@@ -623,7 +645,8 @@ class Prospects:
                         requester = companies[newest.requester_org]
                         authority = mandates.get((requester.id, brand.id, newest.id, newest.revision))
                         intent_refs += requester.evidence + (authority.evidence if authority is not None else ())
-                        if matched := fit_reasons(newest.fit, desired):
+                        fit = replace(newest.fit, format=desired.format) if desired.format in newest.formats else newest.fit
+                        if matched := fit_reasons(fit, desired):
                             verified = (sum(points for _, points in matched), newest.id, False, matched, intent_refs)
                             fit_sources.append(verified)
             fit_sources = [row for row in fit_sources if any(name != "territory" for name, _ in row[3])]
@@ -681,10 +704,10 @@ class Prospects:
         if verified:
             brief, brand = verified
             for item in _records(programmes, Programme, lambda row: row.id).values():
-                if (item.fit.format != brief.fit.format or item.fit.territory != brief.fit.territory
+                if (item.fit.format not in brief.formats or item.fit.territory != brief.fit.territory
                         or not self.current(scope, item.evidence)):
                     continue
-                signals = fit_reasons(item.fit, brief.fit)
+                signals = fit_reasons(item.fit, replace(brief.fit, format=item.fit.format))
                 if any(key in {"audience", "programming", "objective"} for key, _ in signals):
                     rows.append((item, {"programme_id": item.id, "programme_revision": item.revision,
                                         "score": sum(points for _, points in signals),

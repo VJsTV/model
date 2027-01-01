@@ -14,6 +14,13 @@ sponsored use. Broadcast and platform uses also need their own channel rights.
 The declared music manifest must agree with the shared rights findings. The
 asset reviewer verifies the manifest against the exact rendition.
 
+The verified brief can explicitly authorize additional formats alongside its
+primary format. Normalized intake requires the full reviewed format list.
+Each creative still needs independent rights, disclosures and approvals for
+its selected format and exact surface. Venue partnerships need venue review.
+Promoted events match event promotion placements. Festival partnerships can
+match festival coverage or event promotion inventory.
+
 The trust host supplies current, independently verified rights and editorial
 reviewers, asset and inventory reviewers, required brand approvers and any venue
 reviewer. An artist must approve the exact association. If the creative uses

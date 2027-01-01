@@ -46,18 +46,13 @@ supplied for the sample new brand.
 
 The integration replay uses the owned brand clearance and commercial scenario
 engine. The commercial call reconciles one already-quoted package and does not
-estimate demand. Both calculations returned 2,900 EUR minor units of
-contribution on the combined fixture. The hold contained two placements, and an
-artist veto then blocked the held draft.
+estimate demand. The fixture explicitly authorizes channel underwriting and
+paid event promotion. Both calculations returned 2,450 EUR minor units of
+contribution on the combined fixture. The same creative was rejected for an
+unapproved project card. An artist veto blocked the held draft.
 
 ```sh
-integration_dir=$(mktemp -d)
-git archive HEAD | tar -x -C "$integration_dir"
-git archive 92f968f src/vjstv/partnerships/brands.py src/vjstv/partnerships/brand_adapters.py \
-  src/vjstv/partnerships/clearance.py tests/test_brand_prospects.py tests/test_brand_clearance.py |
-  tar -x -C "$integration_dir"
-git archive a2e4845 src/vjstv/commercial | tar -x -C "$integration_dir"
-(cd "$integration_dir" && PYTHONPATH=src:tests python3.12 -m evals.agency.sponsorship_integration)
+PYTHONPATH=src:tests python3.12 -m evals.agency.sponsorship_integration
 ```
 
 [Brand clearance PR](https://github.com/VJsTV/model/pull/131) · [Commercial scenario engine PR](https://github.com/VJsTV/model/pull/120)

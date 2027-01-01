@@ -9,7 +9,7 @@ import re
 
 from ..contracts import ContractError, EvidenceRef, Visibility, _wire_object, require_version
 from .inventory import (
-    Access, Campaign, Claim, Inventory, InventoryConflict, InventoryDenied, Placement, Pool, Preview, Slot, Surface,
+    Access, Campaign, Claim, Inventory, InventoryConflict, InventoryDenied, Placement, Pool, Preview, Scope, Slot, Surface,
     Window, _digest, _enum, _ids, _instant, _integer, _ref, _stamp, _tuple, _utc, _yes, citations, claim_set, fingerprint,
 )
 
@@ -305,7 +305,7 @@ class Packages:
         self.clock = clock
 
     def _authorize(self, scope, request, access):
-        if (not isinstance(request, Request) or scope.tenant != request.campaign.tenant
+        if (not isinstance(scope, Scope) or not isinstance(request, Request) or scope.tenant != request.campaign.tenant
                 or not _yes(self.authorize, scope, request.campaign, access)
                 or not _yes(self.campaign_current, scope, request)):
             raise InventoryDenied()
@@ -447,6 +447,8 @@ class Packages:
                 continue
             row = next(iter(observed))
             if (row.pool not in pools or row.period.ends_at > now or row.evidence.classification is not Visibility.PUBLIC
+                    or row.metric is Metric.PLAYBACK_SECONDS and row.pool.surface is not Surface.CHANNEL
+                    or row.metric is Metric.PAGE_RENDERS and row.pool.surface is not Surface.PLATFORM
                     or not self._current(scope, row.evidence) or not _yes(self.verify_audience, scope, row)):
                 continue
             if any(row.id == item.id or row.pool == item.pool and row.metric is item.metric
@@ -457,10 +459,7 @@ class Packages:
                    and (row.audience_group == item.audience_group or row.metric is item.metric) for item in accepted):
                 overlaps = True
             accepted.append(row)
-        return [{
-            "metric": row.metric.value, "count": row.count, "pool": asdict(row.pool), "period": row.period.to_wire(),
-            "citations": citations((row.evidence,)),
-        } for row in accepted], overlaps
+        return accepted, overlaps
 
     def client_draft(self, scope, option: Option, *, held_bundle=None):
         self._authorize(scope, option.request, PackageAccess.CLIENT_DRAFT)
@@ -469,10 +468,17 @@ class Packages:
         if not self._validate(scope, option, preview, PackageAccess.CLIENT_DRAFT):
             raise InventoryConflict("sponsorship proposal needs fresh pricing or clearance")
         historical, possible_overlap = self._audience(scope, option, _utc(self.clock()))
+        verified_history = tuple(row for row in historical if _yes(self.verify_audience, scope, row))
         current = self.inventory.preview(scope, option.request.campaign, option.claims, own_bundle=held_bundle,
                                          proposal_digest=option.digest if held_bundle else None)
         if not self._validate(scope, option, current, PackageAccess.CLIENT_DRAFT):
             raise InventoryConflict("sponsorship proposal needs fresh pricing or clearance")
+        observed = [
+            {"metric": row.metric.value, "count": row.count, "pool": asdict(row.pool), "period": row.period.to_wire(),
+             "citations": citations((row.evidence,))}
+            for row in verified_history if self._current(scope, row.evidence)
+        ]
+        self._authorize(scope, option.request, PackageAccess.CLIENT_DRAFT)
         return {
             "schema_version": "1", "kind": "sponsorship_draft_for_human_review", "package": option.kind.value,
             "currency": option.request.currency,
@@ -484,7 +490,7 @@ class Packages:
                 "disclosure": row.slot.disclosure, "flat_fee_minor": row.total, "review_if_missed": row.rate.remedy.value,
                 "citations": citations((row.rate.disclosure_evidence,)),
             } for row in option.lines],
-            "historical_measurements": historical, "historical_measurements_may_overlap": possible_overlap,
+            "historical_measurements": observed, "historical_measurements_may_overlap": bool(observed and possible_overlap),
         }
 
     def _reviewed(self, scope, option, access, review):

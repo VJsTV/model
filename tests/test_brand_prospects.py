@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from vjstv.contracts import ContractError, Decision, EvidenceRef, Visibility
-from vjstv.partnerships.brand_adapters import public_research
+from vjstv.partnerships.brand_adapters import normalized_intake, public_research
 from vjstv.drive import AdmissionRegister, FakeDrive, ResearchRecord, RightsState
 from vjstv.partnerships.brands import (
     Access, AgencyMandate, Brand, CampaignBrief, Catalogue, Company, Fit, Format, Intent, Objective,
@@ -192,6 +192,35 @@ class ProspectTests(unittest.TestCase):
         self.assertEqual(suggestions[0]["status"], "sponsored_concept_for_clearance")
         f.withdrawn.add("programme")
         self.assertFalse(f.prospects.programming(SCOPE, "campaign", 1, (programme,))["suggestions"])
+
+    def test_multiple_campaign_formats_require_an_exact_reviewed_intake_list(self):
+        from vjstv.agency.briefs import Document, extract
+
+        f = self.f
+        source = proof("reviewed-source", private=True)
+        document = Document(source, "Location: Paris, FR\nTimezone: Europe/Paris\nDates: 2027-02-07..2027-02-10\n"
+                                    "Budget: EUR 1000-1500\nFormat: promoted_event | sponsored_performance")
+        normalized = extract("campaign", (document,))
+        original = brief()
+        self.assertNotIn("additional_formats", original.to_wire())
+        self.assertEqual(CampaignBrief.parse(original.to_wire()).fingerprint, original.fingerprint)
+        request = replace(original, additional_formats=(Format.PROMOTED_EVENT,),
+                          intake=replace(original.intake, source_revision=normalized.revision))
+        f.catalogue = replace(f.catalogue, campaigns=(request,))
+        self.assertEqual(CampaignBrief.parse(request.to_wire()), request)
+        f.prospects.verified_intake = normalized_intake(lambda *_: normalized, lambda *_: True, lambda _: 2)
+        self.assertEqual(f.prospects.campaign(SCOPE, request.id, 1)[0], request)
+        programme = Programme("promoted-event", "event-v1", replace(FIT, format=Format.PROMOTED_EVENT),
+                              (proof("event"),))
+        other = replace(programme, id="venue", fit=replace(programme.fit, format=Format.VENUE_PARTNERSHIP))
+        row, = f.prospects.programming(SCOPE, request.id, 1, (programme, other))["suggestions"]
+        self.assertEqual((row["programme_id"], row["score"]), ("promoted-event", 100))
+        f.catalogue = replace(f.catalogue, campaigns=(replace(request, additional_formats=(Format.VENUE_PARTNERSHIP,)),))
+        self.assertIsNone(f.prospects.campaign(SCOPE, request.id, 1))
+        with self.assertRaises(ContractError):
+            replace(request, additional_formats=(FIT.format,))
+        with self.assertRaises(ContractError):
+            replace(request, additional_formats=(Format.PROMOTED_EVENT, Format.PROMOTED_EVENT))
 
     def test_current_research_register_withdrawal(self):
         register = AdmissionRegister()

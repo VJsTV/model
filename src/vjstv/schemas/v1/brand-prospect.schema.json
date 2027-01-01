@@ -38,6 +38,18 @@
         }
       }
     },
+    "format": {
+      "enum": [
+        "channel_underwriting",
+        "sponsored_project",
+        "sponsored_performance",
+        "platform_card",
+        "commissioned_installation",
+        "festival_partnership",
+        "venue_partnership",
+        "promoted_event"
+      ]
+    },
     "fit": {
       "type": "object",
       "additionalProperties": false,
@@ -56,15 +68,7 @@
             "commissioned_visuals"
           ]
         },
-        "format": {
-          "enum": [
-            "channel_underwriting",
-            "sponsored_project",
-            "sponsored_performance",
-            "platform_card",
-            "commissioned_installation"
-          ]
-        },
+        "format": {"$ref": "#/$defs/format"},
         "territory": {
           "type": "string",
           "pattern": "^[A-Z]{2}$"
@@ -370,6 +374,12 @@
             "$ref": "common.schema.json#/$defs/opaqueId"
           },
           "maxItems": 32
+        },
+        "additional_formats": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/format"}
         },
         "intake": {
           "$ref": "#/$defs/reviewedEvidence",
