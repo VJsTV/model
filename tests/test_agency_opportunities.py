@@ -246,3 +246,23 @@ class OpportunityTests(unittest.TestCase):
         self.assertEqual(len(reopened.matching(self.artist)["opportunities"]), 1)
         self.denied.add("authority-agency-intake")
         self.assertEqual(reopened.matching(self.artist)["opportunities"], [])
+
+    def test_typed_brief_handoff_rechecks_saved_revision_and_authority(self):
+        notice = self.brand
+        self.refresh(notice)
+        self.verify(notice)
+        card, = self.watch.matching(self.artist)["opportunities"]
+        handoff = self.watch.brief_for_match(self.artist, notice.project_id, card["revision"])
+        self.assertEqual(handoff.to_wire(), card["brief"])
+        self.assertIsNone(self.watch.brief_for_match(
+            replace(self.artist, tenant_id="other"), notice.project_id, card["revision"]
+        ))
+        self.assertIsNone(self.watch.brief_for_match(
+            replace(self.artist, country="GB"), notice.project_id, card["revision"]
+        ))
+        self.denied.add(notice.document.evidence.evidence_id)
+        self.assertIsNone(self.watch.brief_for_match(self.artist, notice.project_id, card["revision"]))
+        self.denied.clear()
+        self.refresh(self.revise(notice, 2))
+        self.verify(notice)
+        self.assertIsNone(self.watch.brief_for_match(self.artist, notice.project_id, card["revision"]))

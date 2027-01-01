@@ -52,7 +52,7 @@ def artist_from_card(tenant, card, read_evidence, *, group, proof, styles=(), pr
 def project_from_brief(
     tenant, brief, *, kind, proof, styles, requirements, quote_currency, minor_unit_exponent,
     budget_minor, fixed_cost_minor,
-    capacity=(), description=None,
+    capacity=(), equipment_for=None, description=None,
 ):
     """Bind #56 role counts and venue territory to trusted cost and capability projections."""
     from .briefs import BriefRevision, Field
@@ -70,7 +70,8 @@ def project_from_brief(
     roles = []
     for line in crew:
         required, preferred = requirements(line.role)
-        roles.extend(Role(f"{line.role}-{index}", line.role, required, preferred, proof)
+        equipment = equipment_for(line.role) if equipment_for is not None else ()
+        roles.extend(Role(f"{line.role}-{index}", line.role, required, preferred, proof, equipment)
                      for index in range(1, line.count + 1))
     return Project(Pin(tenant, brief.project_id, brief.revision, proof), kind, venue.country, tuple(roles),
                    styles, description, quote_currency, budget_minor, fixed_cost_minor, capacity)
