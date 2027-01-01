@@ -3,6 +3,7 @@ from datetime import date
 from importlib.resources import files
 import json
 from pathlib import Path
+from runpy import run_path
 import subprocess
 import sys
 import unittest
@@ -11,6 +12,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from contract_cases import cases
+from vjstv.agency.opportunities import DiscoveryQuery
 from vjstv.catalog import Access, Catalog
 from vjstv.catalog.contracts import Snapshot
 from vjstv.catalog.search import Query, discover
@@ -84,6 +86,22 @@ class SchemaTests(unittest.TestCase):
         access = Access(lambda _: True, lambda _: True, lambda _: True, lambda _: True, lambda _: True)
         search = discover(graph, Query("fulldome projection"), access, as_of=date(2026, 1, 1), creative=view)
         Draft202012Validator(schemas["audiovisual-search-result"], registry=registry).validate(search.to_wire())
+
+        agency_evals = Path(__file__).resolve().parents[1] / "evals/agency"
+        replay = run_path(str(agency_evals / "opportunity_replay.py"))
+        notices = json.loads(replay["FIXTURE"].read_bytes())
+        _, _, _, feeds = replay["load"](notices)
+        for pages in feeds.values():
+            for page in pages:
+                for notice in page:
+                    Draft202012Validator(schemas["agency-opportunity-notice"], registry=registry).validate(
+                        notice.to_wire()
+                    )
+        watchlist = replay["replay"](notices, query=DiscoveryQuery(venue_countries=frozenset({"FR"})))["watchlist"]
+        Draft202012Validator(schemas["agency-opportunity-watchlist"], registry=registry).validate(watchlist)
+        report = run_path(str(agency_evals / "project_workflow_replay.py"))["run"]()
+        for key in ("manager_checklist", "client_draft", "private_compensation_estimate", "private_partial_settlement"):
+            Draft202012Validator(schemas["agency-project-report"], registry=registry).validate(report[key])
 
 
     def test_local_inference_wire_retrieval_and_metrics(self):

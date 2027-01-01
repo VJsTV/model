@@ -13,8 +13,10 @@ flag reports a search cutoff or evidence invalidation.
 
 The owning host must check joint availability for the exact proposed
 team. The calendar adapter binds the plan to the selected project
-revision and underlying people, then uses the coarse read-only
-availability interface. No hold, booking, alternative payment, outreach,
+revision, underlying people and each required equipment unit, then uses
+the coarse read-only availability interface. Where roles request an
+equipment group, the host maps each calendar unit to its approved group.
+An omitted unit leaves the team in review. No hold, booking, alternative payment, outreach,
 or creative use is created by a shortlist. Rechecks confirm the same
 team evidence and individually approved pair decisions immediately
 before returning a recommendation. [Ranking contracts](matching.md) · [Team result schema](../../src/vjstv/schemas/v1/agency-team-results.schema.json)

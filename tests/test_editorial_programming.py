@@ -106,6 +106,22 @@ class Fixture:
 
 
 class ProgrammingTests(unittest.TestCase):
+    def test_incompatible_or_unknown_technical_metadata_requires_review(self):
+        fixture = Fixture()
+        block = fixture.request.blocks[0]
+        channel = replace(fixture.request.policy[0], technical_capabilities=("sdi",))
+        request = Request((channel,), (block,))
+        candidate = fixture.candidates[0]
+        self.assertEqual(candidate.edition, "mosaic")
+        for requirements in (None, ("immersive-audio",)):
+            with self.subTest(requirements=requirements):
+                fixture.candidates = (replace(candidate, technical_requirements=requirements),)
+                result = fixture.programmer.plan(SCOPE, request, manual={block.id: candidate.edition})
+                self.assertEqual(result["blocks"][0]["reasons"], ["technical_compatibility_unverified"])
+        fixture.candidates = (replace(candidate, technical_requirements=("sdi",)),)
+        result = fixture.programmer.plan(SCOPE, request, manual={block.id: candidate.edition})
+        self.assertEqual(result["blocks"][0]["edition"], "mosaic")
+
     def test_three_channels_rights_and_manual_baseline(self):
         f = Fixture(from_fixture=True)
         desired = f.programmer.plan(SCOPE, f.request, withdrawn=("premiere",))

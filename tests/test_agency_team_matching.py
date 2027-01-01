@@ -1,9 +1,12 @@
 from dataclasses import replace
+from types import SimpleNamespace
 import unittest
 
 from test_agency_matching import MatchingFixture, proof
+from test_talent_calendar import CalendarFixture
+from vjstv.agency.calendar import Resource, ResourceKind
 from vjstv.agency.matching import Basis, Feature, Matcher, Quantity, Role
-from vjstv.agency.team_matching import TeamMatcher, TeamReview
+from vjstv.agency.team_matching import TeamMatcher, TeamReview, calendar_team_review
 from vjstv.contracts import Decision
 
 
@@ -85,3 +88,31 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(response["teams"], [])
         self.f.denied.update({("facade", "generalist"), ("facade", "visual")})
         self.assertIsNone(self.team.staff_project(self.f.scope, self.job, (self.generalist, self.artist))["project_id"])
+
+    def test_calendar_requires_distinct_physical_units_for_a_reviewed_equipment_group(self):
+        fixture = CalendarFixture()
+        role = replace(self.job.roles[0], equipment=(Quantity("projector", 2),))
+        job = replace(self.job, roles=(role,), capacity=(Quantity("projector", 2),))
+        pair = self.f.review(self.f.scope, job, self.artist, role)
+        people = tuple(Resource(ResourceKind.PERSON, person) for person in pair.people)
+        kit = tuple(Resource(ResourceKind.EQUIPMENT, name) for name in ("unit-one", "unit-two"))
+
+        def calendar_plan(resources):
+            return replace(fixture.plan(resources=resources), tenant_id=self.f.scope.tenant_id,
+                           project_id=job.pin.record_id, project_revision=job.pin.revision)
+
+        plan = calendar_plan((*people, kit[0]))
+        probes = []
+
+        def availability(principal, plan):
+            probes.append(plan)
+            return "available"
+
+        ledger = SimpleNamespace(availability=availability)
+        review = calendar_team_review(ledger, lambda *_: plan, lambda *_: (proof("calendar-team"),),
+                                      equipment_group=lambda *_: "projector")
+        self.assertIsNone(review(self.f.scope, job, (pair,)))
+        self.assertEqual(probes, [])
+        plan = calendar_plan((*people, *kit))
+        self.assertEqual(review(self.f.scope, job, (pair,)).decision, Decision.ALLOW)
+        self.assertEqual(probes, [plan])

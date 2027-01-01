@@ -88,6 +88,7 @@ class Reason(StrEnum):
     CAPTIONS = "required_captions_missing"
     WARNINGS = "warning_metadata_missing_or_restricted"
     RUNTIME = "runtime_mismatch"
+    TECHNICAL = "technical_compatibility_unverified"
     PREMIERE = "premiere_window_unavailable"
     REPEAT = "repeat_limit"
     ARTIST = "artist_exposure_limit"
@@ -123,13 +124,14 @@ class Candidate:
     rights: tuple[RightsUse, ...]
     evidence: tuple[EvidenceRef, ...]
     premiere_at: datetime | None = None
+    technical_requirements: tuple[str, ...] | None = None
 
     def __post_init__(self):
         _ids(self.edition, self.revision, self.asset, self.project)
         _country(self.region)
         for values in (self.artists, self.techniques, self.themes):
             _tags(values)
-        for values in (self.captions, self.warnings):
+        for values in (self.captions, self.warnings, self.technical_requirements):
             if values is not None:
                 _tags(values)
         _refs(self.evidence)
@@ -147,11 +149,13 @@ class Candidate:
 
     @classmethod
     def parse(cls, raw):
-        _wire_object(raw, set(cls.__dataclass_fields__))
+        _wire_object(raw, set(cls.__dataclass_fields__) - {"technical_requirements"}, {"technical_requirements"})
         args = dict(raw)
         for name in ("artists", "techniques", "themes", "captions", "warnings"):
             if args[name] is not None:
                 args[name] = _items(args[name], limit=24)
+        if args.get("technical_requirements") is not None:
+            args["technical_requirements"] = _items(args["technical_requirements"], limit=24)
         args["rights"] = _items(args["rights"], RightsUse.parse, limit=24)
         args["evidence"] = _items(args["evidence"], EvidenceRef.parse, limit=16)
         if args["premiere_at"] is not None:
@@ -172,12 +176,15 @@ class ChannelPolicy:
     artist_cap: int
     runtime_tolerance_seconds: int
     evidence: EvidenceRef
+    technical_capabilities: tuple[str, ...] | None = None
 
     def __post_init__(self):
         _ids(self.channel)
         _country(self.territory)
         for value in (self.identity, self.required_captions, self.excluded_warnings):
             _tags(value)
+        if self.technical_capabilities is not None:
+            _tags(self.technical_capabilities)
         for value, minimum, maximum in (
             (self.repeat_window_seconds, 60, 31 * 86400), (self.repeat_cap, 1, 24),
             (self.min_repeat_gap_seconds, 0, 31 * 86400), (self.artist_cap, 1, 128),
@@ -189,10 +196,12 @@ class ChannelPolicy:
 
     @classmethod
     def parse(cls, raw):
-        _wire_object(raw, set(cls.__dataclass_fields__))
+        _wire_object(raw, set(cls.__dataclass_fields__) - {"technical_capabilities"}, {"technical_capabilities"})
         args = dict(raw)
         for name in ("identity", "required_captions", "excluded_warnings"):
             args[name] = _items(args[name], limit=24)
+        if args.get("technical_capabilities") is not None:
+            args["technical_capabilities"] = _items(args["technical_capabilities"], limit=24)
         args["evidence"] = EvidenceRef.parse(args["evidence"])
         return cls(**args)
 
@@ -383,6 +392,9 @@ class Programmer:
             return None, Reason.WARNINGS
         if not 0 <= block.seconds - candidate.runtime_seconds <= policy.runtime_tolerance_seconds:
             return None, Reason.RUNTIME
+        if (policy.technical_capabilities is not None and candidate.technical_requirements is None
+                or not set(candidate.technical_requirements or ()) <= set(policy.technical_capabilities or ())):
+            return None, Reason.TECHNICAL
         if candidate.premiere_at is not None and block.start < candidate.premiere_at or (
             block.kind is Kind.PREMIERE and candidate.premiere_at != block.start
         ):
