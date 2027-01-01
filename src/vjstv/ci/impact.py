@@ -33,7 +33,8 @@ _CAUSE_CHECKS = {
 _RENDER_DIRS = ("_includes/", "_layouts/", "_plugins/", "_data/", "_projects/", "_site/")
 _DEPS = frozenset({"Gemfile", "Gemfile.lock", "package.json", "package-lock.json", "_config.yml", "_config.yaml"})
 _DEPENDENCY_EDGES = frozenset({"imports", "handled_by", "calls_guard", "test_imports", "test_requests", "uses_include",
-                               "uses_layout", "uses_render", "reads_collection", "contains_source"})
+                               "uses_layout", "uses_render", "reads_collection", "contains_source",
+                               "calls", "requests_api", "loads_script", "loads_stylesheet", "configures_entrypoint"})
 _MAX_PATHS = 72
 
 
@@ -62,7 +63,10 @@ class Impact:
 
 
 def _current(index: RepositoryIndex, diagnostic: Diagnostic) -> bool:
-    return index.repository == diagnostic.run.repository and index.current_revision() == diagnostic.run.revision
+    try:
+        return index.repository == diagnostic.run.repository and index.current_revision() == diagnostic.run.revision
+    except Exception:
+        return False
 
 
 def link_findings(diagnostic: Diagnostic, index: RepositoryIndex) -> tuple[tuple[SourceCitation, ...], ...]:

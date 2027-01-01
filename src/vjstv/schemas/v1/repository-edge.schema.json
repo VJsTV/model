@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/repository-edge.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "relationship", "target", "citation"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "source": {"$ref": "#/$defs/node"},
+    "target": {"$ref": "#/$defs/node"},
+    "relationship": {
+      "enum": ["owned_by", "imports", "test_imports", "test_requests", "handled_by", "calls_guard", "calls",
+        "requests_api", "loads_script", "loads_stylesheet", "configures_entrypoint", "configures_output",
+        "uses_include", "uses_render", "uses_layout", "reads_collection", "contains_source"]
+    },
+    "citation": {"$ref": "repository-citation.schema.json"}
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "symbol"],
+      "properties": {
+        "kind": {"enum": ["file", "symbol", "route", "owner", "collection", "build_output"]},
+        "path": {"type": "string", "maxLength": 320},
+        "symbol": {"type": "string"}
+      }
+    }
+  }
+}

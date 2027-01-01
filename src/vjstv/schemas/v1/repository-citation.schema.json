@@ -50,7 +50,11 @@
         "json",
         "liquid",
         "documentation",
-        "owners"
+        "owners",
+        "rust",
+        "css",
+        "toml",
+        "jsonc"
       ]
     },
     "kind": {
