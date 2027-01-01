@@ -1,0 +1,28 @@
+{
+  "schema_version": "1",
+  "clips": [
+    {"id":"lattice","recording":"geometric","ms":[1000,5000],"title":"Lattice Drift","text":"Sparse triangles form a monochrome field","feature":{"geometry":1.0},"modality":"video","catalogue":[["aesthetic/geometric","Geometric abstraction"]]},
+    {"id":"lattice-overlap","recording":"geometric","ms":[2000,5500],"title":"Lattice Drift rehearsal crop","text":"A second edit of the monochrome field","feature":{"geometry":0.9,"grain":0.1},"modality":"image"},
+    {"id":"grid","recording":"kinetic","ms":[12000,16000],"title":"Kinetic Grid","text":"Nested squares respond to live sensor events","feature":{"geometry":0.6,"responsive":0.4},"modality":"image"},
+    {"id":"facade","recording":"architecture","ms":[8000,13000],"title":"Stone Light","text":"A mural of light conforms to the masonry and its windows","feature":{"mapping":1.0},"modality":"video","catalogue":[["technique/mapping","Projection mapping on architectural surfaces"]]},
+    {"id":"masonry","recording":"courtyard","ms":[1400,5400],"title":"Courtyard Study","text":"Warped visuals across the building front","feature":{"mapping":0.8,"geometry":0.2},"modality":"image"},
+    {"id":"reactive","recording":"installation","ms":[20000,24000],"title":"Audience Loom","text":"Visitors change the arrangement of light with gestures","feature":{"responsive":1.0},"modality":"video","catalogue":[["capability/responsive","Responsive visuals"]]},
+    {"id":"dome","recording":"fulldome","ms":[5000,10000],"title":"Dome Drift","text":"A fulldome installation surrounds the audience","feature":{"immersive":1.0},"modality":"video","catalogue":[["format/immersive","Immersive environments"]]},
+    {"id":"room","recording":"immersive","ms":[2000,6500],"title":"Room of Fields","text":"The walls and ceiling form an enveloping environment","feature":{"immersive":0.8,"responsive":0.2},"modality":"image"},
+    {"id":"shader","recording":"creative-coding","ms":[20000,25000],"title":"Afterimage Shader","text":"A live GLSL demonstration uses feedback buffers and ping-pong rendering","feature":{"coding":1.0},"modality":"text","catalogue":[["technique/feedback","Feedback buffers"]]},
+    {"id":"caption","recording":"interview","ms":[7600,11600],"title":"Studio Discussion","text":"Synthetic interview with an approved subtitle","caption":"Meet me beyond the blue horizon","feature":{"spoken":1.0},"modality":"text"},
+    {"id":"tone","recording":"signal-demo","ms":[1000,4000],"title":"Pulse Study","text":"An approved test signal pulses at intervals","feature":{"pulse":1.0},"modality":"audio"},
+    {"id":"withheld","recording":"private-staging","ms":[1000,4000],"title":"withheld-show","text":"Secret colour address","feature":{"mapping":0.9,"immersive":0.1},"modality":"video","private":true}
+  ],
+  "queries": [
+    {"id":"abstract","text":"geometric abstraction","intent":"image","feature":{"geometry":1.0},"relevant":{"lattice":[3,1000,5000],"lattice-overlap":[3,1000,5000],"grid":[2,12000,16000]}},
+    {"id":"facade","text":"projection mapping on architectural surfaces","intent":"video","feature":{"mapping":1.0},"relevant":{"facade":[3,8000,13000],"masonry":[2,1400,5400]}},
+    {"id":"responsive","text":"responsive visuals","intent":"video","feature":{"responsive":1.0},"relevant":{"reactive":[3,20000,24000],"grid":[2,12000,16000]}},
+    {"id":"immersive","text":"immersive environments","feature":{"immersive":1.0},"relevant":{"dome":[3,5000,10000],"room":[2,2000,6500]}},
+    {"id":"coding","text":"creative coding feedback buffers","feature":{"coding":1.0},"relevant":{"shader":[3,20000,25000]}},
+    {"id":"caption","text":"blue horizon","feature":{"spoken":1.0},"relevant":{"caption":[3,7600,11600]}},
+    {"id":"audio-example","intent":"audio","audio":true,"feature":{"pulse":1.0},"relevant":{"tone":[3,1000,4000]}},
+    {"id":"exact","text":"shader","relevant":{"shader":[3,20000,25000]}},
+    {"id":"withheld","text":"withheld-show","relevant":{}}
+  ]
+}
