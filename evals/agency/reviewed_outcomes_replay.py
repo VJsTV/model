@@ -28,6 +28,7 @@ def replay():
         evidence_current=lambda _, ref: ref.reviewed, verify_review=lambda _, exp, row: (
             row.evidence.evidence_id == f"signoff-{exp.id}-{row.revision}"
         ), withdrawn=lambda _, row: row.id in revoked, clock=lambda: as_of,
+        verify_completion=lambda _, row, feedback: feedback.completion_evidence.evidence_id == f"accepted-{row.id}",
     )
     try:
         for exposure in exposures:

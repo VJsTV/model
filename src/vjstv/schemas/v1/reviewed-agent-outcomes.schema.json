@@ -131,6 +131,9 @@
           "minimum": 0,
           "maximum": 100
         },
+        "project": {
+          "anyOf": [{"$ref": "common.schema.json#/$defs/opaqueId"}, {"type": "null"}]
+        },
         "retain_until": {
           "type": "string",
           "format": "date-time"
@@ -209,6 +212,25 @@
             "unknown",
             "cancelled",
             "complete"
+          ]
+        },
+        "completion_evidence": {
+          "anyOf": [{"$ref": "#/$defs/evidence"}, {"type": "null"}]
+        },
+        "preference": {
+          "anyOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["dimension", "value", "position", "evidence"],
+              "properties": {
+                "dimension": {"enum": ["format", "territory", "schedule"]},
+                "value": {"$ref": "common.schema.json#/$defs/opaqueId"},
+                "position": {"enum": ["prefer", "avoid"]},
+                "evidence": {"$ref": "#/$defs/evidence"}
+              }
+            }
           ]
         },
         "satisfaction": {

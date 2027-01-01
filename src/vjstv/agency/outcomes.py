@@ -62,8 +62,8 @@ def _proof(value):
         raise ContractError("feedback requires reviewed evidence")
 
 
-def _versioned(raw, cls):
-    _wire_object(raw, {"schema_version", *cls.__dataclass_fields__})
+def _versioned(raw, cls, optional=frozenset()):
+    _wire_object(raw, {"schema_version", *cls.__dataclass_fields__} - optional, optional)
     require_version(raw["schema_version"])
 
 
@@ -89,9 +89,12 @@ class Exposure:
     verified_fit: int
     retain_until: datetime
     evidence: EvidenceRef
+    project: str | None = None
 
     def __post_init__(self):
         identifier(self.id, self.slate, self.artist, self.organization, self.edition, self.campaign, self.model_version)
+        if self.project is not None:
+            identifier(self.project)
         if not isinstance(self.scope, Scope) or any(
             type(value) is not bool for value in (self.eligible, self.shortlisted, self.cold_start, self.paid_placement)
         ):
@@ -117,14 +120,33 @@ class Exposure:
 
     @classmethod
     def parse(cls, raw):
-        _versioned(raw, cls)
-        fields = {name: raw[name] for name in cls.__dataclass_fields__}
+        _versioned(raw, cls, {"project"})
+        fields = {name: raw.get(name) for name in cls.__dataclass_fields__}
         fields["scope"] = Scope.parse(raw["scope"])
         for name in ("eligible_at", "feature_available_at", "retain_until"):
             fields[name] = timestamp(raw[name])
         fields["shown_at"] = timestamp(raw["shown_at"]) if raw["shown_at"] is not None else None
         fields["evidence"] = EvidenceRef.parse(raw["evidence"])
         return cls(**fields)
+
+
+@dataclass(frozen=True, slots=True)
+class PreferenceReview:
+    dimension: str
+    value: str
+    position: str
+    evidence: EvidenceRef
+
+    def __post_init__(self):
+        if self.dimension not in ("format", "territory", "schedule") or self.position not in ("prefer", "avoid"):
+            raise ContractError("invalid artist preference classification")
+        identifier(self.value)
+        _proof(self.evidence)
+
+    @classmethod
+    def parse(cls, raw):
+        _wire_object(raw, set(cls.__dataclass_fields__))
+        return cls(**{**raw, "evidence": EvidenceRef.parse(raw["evidence"])})
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,11 +165,19 @@ class Feedback:
     reason: Reason
     disputed: bool
     evidence: EvidenceRef
+    completion_evidence: EvidenceRef | None = None
+    preference: PreferenceReview | None = None
 
     def __post_init__(self):
         identifier(self.id, self.exposure_id, self.recorded_by, self.reviewer)
         count(self.revision, 999999)
         _proof(self.evidence)
+        if self.completion_evidence is not None:
+            _proof(self.completion_evidence)
+            if self.completion is not Completion.COMPLETE or self.completion_evidence == self.evidence:
+                raise ContractError("completion needs separate evidence")
+        if self.preference is not None and not isinstance(self.preference, PreferenceReview):
+            raise ContractError("invalid reviewed artist preference")
         if (self.recorded_by == self.reviewer or instant(self.decided_at) > instant(self.reviewed_at)
                 or type(self.disputed) is not bool
                 or any(not isinstance(value, kind) for value, kind in (
@@ -162,8 +192,8 @@ class Feedback:
 
     @classmethod
     def parse(cls, raw):
-        _versioned(raw, cls)
-        fields = {name: raw[name] for name in cls.__dataclass_fields__}
+        _versioned(raw, cls, {"completion_evidence", "preference"})
+        fields = {name: raw.get(name) for name in cls.__dataclass_fields__}
         for name in ("decided_at", "reviewed_at"):
             fields[name] = timestamp(raw[name])
         try:
@@ -173,6 +203,10 @@ class Feedback:
         except (ValueError, TypeError):
             raise ContractError("unknown reviewed outcome classification") from None
         fields["evidence"] = EvidenceRef.parse(raw["evidence"])
+        if fields["completion_evidence"] is not None:
+            fields["completion_evidence"] = EvidenceRef.parse(fields["completion_evidence"])
+        if fields["preference"] is not None:
+            fields["preference"] = PreferenceReview.parse(fields["preference"])
         return cls(**fields)
 
 
@@ -185,7 +219,9 @@ class Example:
     @property
     def groups(self):
         row = self.exposure
-        return {(name, getattr(row, name)) for name in ("artist", "organization", "edition", "campaign", "slate")}
+        return {(name, getattr(row, name)) for name in ("artist", "organization", "edition", "campaign", "slate")} | {
+            ("project", row.project or row.scope.resource),
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -237,11 +273,13 @@ CREATE TABLE IF NOT EXISTS matching_outcome_withdrawal (
 class OutcomeStore:
     """Store private reviewed matching telemetry outside Git and rebuild under current consent."""
 
-    def __init__(self, path=":memory:", *, authorize, evidence_current, verify_review, withdrawn, clock):
+    def __init__(self, path=":memory:", *, authorize, evidence_current, verify_review, withdrawn, clock,
+                 verify_completion=lambda *_: False):
         self.authorize, self.evidence_current, self.verify_review, self.withdrawn = (
             authorize, evidence_current, verify_review, withdrawn
         )
         self.clock = clock
+        self.verify_completion = verify_completion
         self._db = _open_private_index(path)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(_SCHEMA)
@@ -298,8 +336,7 @@ class OutcomeStore:
                 or instant(feedback.reviewed_at) > now
                 or instant(feedback.decided_at) < instant(exposure.shown_at or exposure.eligible_at)
                 or not permit(self.evidence_current, scope, exposure.evidence)
-                or not permit(self.evidence_current, scope, feedback.evidence)
-                or not permit(self.verify_review, scope, exposure, feedback)):
+                or not self._review_current(scope, exposure, feedback)):
             raise PermissionError("outcome review is unavailable")
         body = stable(feedback.to_wire())
         self._db.execute("BEGIN IMMEDIATE")
@@ -342,6 +379,18 @@ class OutcomeStore:
         ).fetchone()
         return Feedback.parse(json.loads(row["body"])) if row is not None else None
 
+    def _review_current(self, scope, exposure, review):
+        if (not permit(self.evidence_current, scope, review.evidence)
+                or not permit(self.verify_review, scope, exposure, review)):
+            return False
+        if review.preference is not None and not permit(self.evidence_current, scope, review.preference.evidence):
+            return False
+        if review.completion is Completion.COMPLETE:
+            return (review.completion_evidence is not None
+                    and permit(self.evidence_current, scope, review.completion_evidence)
+                    and permit(self.verify_completion, scope, exposure, review))
+        return True
+
     def rebuild(self, actor, scopes, *, as_of):
         now = instant(self.clock())
         as_of = instant(as_of)
@@ -368,8 +417,7 @@ class OutcomeStore:
                     continue
                 review = self._latest(scope, exposure)
                 if review is not None and (
-                    instant(review.reviewed_at) > as_of or not permit(self.evidence_current, scope, review.evidence)
-                    or not permit(self.verify_review, scope, exposure, review)
+                    instant(review.reviewed_at) > as_of or not self._review_current(scope, exposure, review)
                 ):
                     reasons["unadmitted_review"] += 1
                     review = None

@@ -5,8 +5,10 @@ from pathlib import Path
 import unittest
 
 from vjstv.agency.agent_contracts import Scope
+from vjstv.agency.outcome_adapters import project_completion
 from vjstv.agency.outcomes import (
-    Access, ArtistResponse, ClientDecision, Completion, Exposure, Feedback, OutcomeStore, Reason, Satisfaction,
+    Access, ArtistResponse, ClientDecision, Completion, Exposure, Feedback, OutcomeStore, PreferenceReview, Reason,
+    Satisfaction,
 )
 from vjstv.agency.outcome_replay import evaluate, split
 from vjstv.contracts import ContractError, EvidenceRef, Visibility
@@ -27,7 +29,7 @@ def exposure(key, *, group="test-slate", rank=1, old=False, score=40, fit=80, co
     at = NOW - timedelta(days=16 if old else 4)
     return Exposure(key, SCOPE, group, f"artist-{key}", f"org-{group}", f"edition-{group}", f"campaign-{group}",
                     "fixture-ranking-v1", True, at, at if rank is not None else None, rank, False, cold, False,
-                    at - timedelta(days=1), score, fit, NOW + timedelta(days=7), proof(key))
+                    at - timedelta(days=1), score, fit, NOW + timedelta(days=7), proof(key), f"project-{group}")
 
 
 def reviewed(row, *, disposition="positive", revision=1):
@@ -45,7 +47,8 @@ def reviewed(row, *, disposition="positive", revision=1):
     }[disposition]
     at = row.eligible_at + timedelta(hours=5)
     return Feedback(f"review-{row.id}-{revision}", row.id, revision, RECORDER, REVIEWER, at, at + timedelta(hours=1),
-                    *values, False, proof(f"signoff-{row.id}-{revision}"))
+                    *values, False, proof(f"signoff-{row.id}-{revision}"),
+                    proof(f"accepted-{row.id}") if disposition == "positive" else None)
 
 
 class OutcomeFixture:
@@ -64,6 +67,7 @@ class OutcomeFixture:
             f"signoff-{row.id}-{feedback.revision}",
             withdrawn=lambda _, row: row.id in self.external_withdrawal,
             clock=lambda: self.now,
+            verify_completion=lambda _, row, feedback: feedback.completion_evidence.evidence_id == f"accepted-{row.id}",
         )
 
     def add(self, row, review=None):
@@ -103,6 +107,48 @@ class OutcomeTests(unittest.TestCase):
         self.assertEqual(dict(data.exclusions), {"disputed_review": 1, "paid_placement_excluded": 1,
                                                 "post_decision_features": 1})
         self.assertEqual([(row.exposure.id, row.label) for row in data.examples], [("disputed", None)])
+
+    def test_completion_and_artist_preference_require_current_separate_evidence(self):
+        row = exposure("finished")
+        self.f.add(row)
+        completion = reviewed(row)
+        with self.assertRaises(PermissionError):
+            self.f.store.review(REVIEWER, SCOPE, replace(completion, completion_evidence=None))
+        with self.assertRaises(PermissionError):
+            self.f.store.review(REVIEWER, SCOPE, replace(completion, completion_evidence=proof("unrelated-project")))
+        original = replace(completion, preference=PreferenceReview("format", "projection", "prefer", proof("artist-v1")))
+        self.f.store.review(REVIEWER, SCOPE, original)
+        corrected = replace(reviewed(row, revision=2), preference=PreferenceReview(
+            "format", "projection", "avoid", proof("artist-v2")
+        ))
+        self.f.store.review(REVIEWER, SCOPE, corrected)
+        latest, = self.f.data().examples
+        self.assertTrue(latest.label)
+        self.assertEqual(latest.feedback.preference.position, "avoid")
+        self.f.missing.add("accepted-finished")
+        self.assertIsNone(self.f.data().examples[0].label)
+        self.f.missing.clear()
+        self.f.missing.add("artist-v2")
+        self.assertIsNone(self.f.data().examples[0].feedback)
+
+    def test_completion_adapter_uses_final_acceptance_and_live_delivery_evidence(self):
+        from test_agency_projects import Fixture as JournalFixture, SCOPE as PROJECT_SCOPE, Step
+
+        fixture = JournalFixture()
+        self.addCleanup(fixture.journal.close)
+        fixture.production()
+        for owner, milestone in (("artist-a", "rehearsal"), ("artist-b", "installation")):
+            fixture.event(Step.DELIVER, owner, target=milestone)
+            accepted = fixture.event(Step.ACCEPT, "client", target=milestone)
+        final = fixture.event(Step.FINAL_ACCEPT, "client")
+        verify = project_completion(fixture.journal, lambda *_: "manager")
+        scope = Scope(PROJECT_SCOPE.tenant, PROJECT_SCOPE.project, "fixture-v1", "fixture-policy")
+        sample = replace(exposure("delivery"), scope=scope, project=PROJECT_SCOPE.project, artist="artist-a")
+        feedback = replace(reviewed(sample), reviewed_at=NOW + timedelta(hours=1), completion_evidence=final.evidence)
+        self.assertTrue(verify(scope, sample, feedback))
+        self.assertFalse(verify(replace(scope, revision="stale-brief"), sample, feedback))
+        fixture.withdrawn.add(accepted.evidence.evidence_id)
+        self.assertFalse(verify(scope, sample, feedback))
 
     def test_authority_withdrawal_rebuilds_artifact_and_retention_applies(self):
         first, second = exposure("first"), exposure("second", rank=2)
@@ -149,6 +195,14 @@ class OutcomeTests(unittest.TestCase):
         self.f.add(older, replace(reviewed(older), reviewed_at=cutoff + timedelta(seconds=1)))
         with self.assertRaisesRegex(ContractError, "reviews must have been available"):
             split(self.f.data(), cutoff)
+
+    def test_split_rejects_a_shared_project_across_distinct_slates(self):
+        earlier = exposure("previous", group="calibration", old=True)
+        later = replace(exposure("recent", group="holdout"), project=earlier.project)
+        self.f.add(earlier, reviewed(earlier))
+        self.f.add(later, reviewed(later))
+        with self.assertRaisesRegex(ContractError, "project.*leaks across"):
+            split(self.f.data(), NOW - timedelta(days=10))
 
     def test_synthetic_point_in_time_replay_measures_only_reviewed_labels(self):
         raw = json.loads(FIXTURE.read_text())

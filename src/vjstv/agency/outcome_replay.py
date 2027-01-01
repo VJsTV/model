@@ -20,7 +20,7 @@ def split(dataset: Dataset, cutoff):
     train_groups = {group for row in calibration for group in row.groups}
     test_groups = {group for row in holdout for group in row.groups}
     if train_groups & test_groups:
-        raise ContractError("artist, organization, edition, campaign or slate leaks across the split")
+        raise ContractError("artist, project, organization, edition, campaign or slate leaks across the split")
     if any(instant(row.feedback.reviewed_at) >= cutoff for row in calibration):
         raise ContractError("calibration reviews must have been available at the cutoff")
     return tuple(calibration), tuple(holdout)
