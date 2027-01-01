@@ -137,6 +137,28 @@ class PackageTests(unittest.TestCase):
         self.service.verify_audience = lambda *_: False
         self.assertEqual(self.service.client_draft(BUYER, option)["historical_measurements"], [])
 
+    def test_historical_claims_are_surface_specific_and_rechecked_before_release(self):
+        option = self.service.compare(BUYER, request()).options[-1]
+        channel, site = catalogue().policies
+        period = Window(NOW - timedelta(days=4), NOW - timedelta(days=3))
+        observed = AudienceRecord("verified", channel.pool, period, Metric.PLAYBACK_SECONDS, 25, "fixture",
+                                  public_proof("observed-playback"))
+        wrong_pool = replace(observed, id="wrong-surface", pool=site.pool)
+        self.historical = (observed, wrong_pool)
+        result = self.service.client_draft(BUYER, option)
+        self.assertEqual(len(result["historical_measurements"]), 1)
+        verification_calls = 0
+
+        def verify(scope, row):
+            nonlocal verification_calls
+            verification_calls += 1
+            if verification_calls == 2:
+                self.f.withdrawn.add(row.evidence.evidence_id)
+            return True
+
+        self.service.verify_audience = verify
+        self.assertEqual(self.service.client_draft(BUYER, option)["historical_measurements"], [])
+
     def test_human_review_scoped_hold_cancellation_and_quote_revalidation(self):
         option = self.service.compare(BUYER, request()).options[-1]
         with self.assertRaises(InventoryDenied):

@@ -6,6 +6,7 @@ import json
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+from evals.agency.sponsorship_integration import plan
 from test_sponsor_inventory import BUYER, Fixture, catalogue
 from test_sponsor_packages import FIXTURE
 from test_brand_prospects import brief
@@ -29,6 +30,7 @@ def run():
     fixture = Fixture()
     fixture.load()
     try:
+        validator("advertising-plan.schema.json").validate(plan())
         validator("brand-prospect.schema.json").validate(
             replace(brief(), additional_formats=(Format.PROMOTED_EVENT,)).to_wire()
         )
@@ -55,7 +57,7 @@ def run():
         )).to_wire())
         inventory.validate(fixture.hold("schema-draft", choice.claims))
         return {"inventory_records": 3, "package_records": 11, "multi_format_brief_checked": True,
-                "private_field_rejected": True}
+                "private_field_rejected": True, "manager_plan_checked": True}
     finally:
         fixture.inventory.close()
 
