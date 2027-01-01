@@ -3,13 +3,14 @@ from datetime import date
 from importlib.resources import files
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from contract_cases import cases
-from evals.qualification.domain_suite import run as run_domain_qualification
 from vjstv.cli import demo
 from vjstv.identity import IdentityAccess, IdentityIndex
 from vjstv.identity.contracts import IdentitySnapshot
@@ -39,7 +40,10 @@ class SchemaTests(unittest.TestCase):
         for trace in json.loads(json.dumps(demo(include_trace=True)))["traces"]:
             Draft202012Validator(schemas["trace"], registry=registry).validate(trace)
 
-        domain_card = run_domain_qualification()
+        domain_card = json.loads(subprocess.check_output(
+            [sys.executable, "-m", "evals.qualification.domain_suite", "--measure"],
+            cwd=Path(__file__).resolve().parents[1],
+        ))
         Draft202012Validator(schemas["domain-qualification-scorecard"], registry=registry).validate(domain_card)
 
         fixtures = Path(__file__).parent / "fixtures"
