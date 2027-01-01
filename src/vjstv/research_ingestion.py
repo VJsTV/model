@@ -15,9 +15,16 @@ from .drive import (
     AdmissionRegister, FactState, ResearchRecord, ResearchState, RevisionContent, RevisionSource,
     RightsState, TestState,
 )
-from .research_documents import DocumentError, MAX_DOCUMENT_BYTES, ParsedDocument, parse_document
+from .index import literal_fts_phrase
+from .memory.revocation import Revocation, RevocationCheckpoint, RevocationLog
+from .research_documents import DocumentError, MAX_DOCUMENT_BYTES, ParsedDocument, parse_document, search_key
 
 _RECHECK_REASONS = {"checksum_mismatch", "contradictory_claims", "revision_checksum_changed"}
+_SEARCH_FORMAT = 2
+INDUSTRY_DOMAINS = (
+    "artists-studios", "projects-festivals", "production-techniques", "advertising-sponsorship",
+    "representation-commerce", "broadcast", "international-markets",
+)
 
 
 class ImportInterrupted(RuntimeError):
@@ -52,16 +59,19 @@ class ResearchCorpus:
     def __init__(self, register: AdmissionRegister, *, purpose: str,
                  authorized: Callable[[ResearchRecord, str], bool], access: str = "PUBLIC",
                  max_age: timedelta = timedelta(days=180), path: str | Path = ":memory:",
-                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
+                 clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
+                 revocations: RevocationLog | None = None):
         self.register = register
         self.purpose = opaque_id(purpose, "research purpose")
         if access not in ("PUBLIC", "PRIVATE") or not isinstance(max_age, timedelta) or max_age <= timedelta(0):
             raise ContractError("invalid corpus access class or freshness interval")
         self.access, self.max_age = access, max_age
         self._authorized, self._clock = authorized, clock
+        self._revocations = revocations
         self._ready = False
         self._db = _open_private_index(path)
         self._db.row_factory = sqlite3.Row
+        self._db.create_function("research_search_key", 1, search_key, deterministic=True)
         try:
             self._db.executescript("""
                 CREATE TABLE IF NOT EXISTS research_manifest (
@@ -81,15 +91,12 @@ class ResearchCorpus:
                     evidence_id TEXT NOT NULL UNIQUE, locator TEXT NOT NULL, text TEXT NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS research_chunk_source ON research_chunk (source_id);
-                CREATE VIRTUAL TABLE IF NOT EXISTS research_fts USING fts5(
-                    text, content='research_chunk', content_rowid='id'
+                CREATE TABLE IF NOT EXISTS research_search_format (
+                    singleton INTEGER PRIMARY KEY CHECK (singleton=1), version INTEGER NOT NULL
                 );
-                CREATE TRIGGER IF NOT EXISTS research_chunk_insert AFTER INSERT ON research_chunk BEGIN
-                    INSERT INTO research_fts(rowid, text) VALUES (new.id, new.text);
-                END;
-                CREATE TRIGGER IF NOT EXISTS research_chunk_delete AFTER DELETE ON research_chunk BEGIN
-                    INSERT INTO research_fts(research_fts, rowid, text) VALUES ('delete', old.id, old.text);
-                END;
+                CREATE TABLE IF NOT EXISTS research_revocation_scope (
+                    singleton INTEGER PRIMARY KEY CHECK (singleton=1), external INTEGER NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS research_claim (
                     source_id TEXT NOT NULL, domain TEXT NOT NULL, claim_id TEXT NOT NULL,
                     statement_digest TEXT NOT NULL, PRIMARY KEY (source_id, claim_id)
@@ -101,11 +108,60 @@ class ResearchCorpus:
                 scope = self._db.execute("SELECT purpose, access FROM research_scope").fetchone()
                 if tuple(scope) != (purpose, access):
                     raise ContractError("research index is bound to another purpose or access class")
+                self._db.execute("INSERT OR IGNORE INTO research_revocation_scope VALUES (1, ?)",
+                                 (int(revocations is not None),))
+                (required,) = self._db.execute("SELECT external FROM research_revocation_scope").fetchone()
+                if required and revocations is None:
+                    raise ContractError("research index requires its external withdrawal authority")
+                if revocations is not None and not required:
+                    self._db.execute("UPDATE research_revocation_scope SET external=1")
+            self._open_search()
             for row in self._db.execute("SELECT source_id FROM research_withdrawal"):
                 self.register.withdraw(row["source_id"])
         except BaseException:
             self._db.close()
             raise
+
+    def _open_search(self) -> None:
+        self._db.execute("BEGIN IMMEDIATE")
+        with self._db:
+            version = self._db.execute("SELECT version FROM research_search_format").fetchone()
+            if version is not None and version[0] == _SEARCH_FORMAT:
+                return
+            for name in ("research_chunk_insert", "research_chunk_delete"):
+                self._db.execute(f"DROP TRIGGER IF EXISTS {name}")
+            self._db.execute("DROP TABLE IF EXISTS research_fts")
+            self._db.execute("""CREATE VIRTUAL TABLE research_fts USING fts5(
+                text, content='research_chunk', content_rowid='id', tokenize='unicode61 remove_diacritics 2'
+            )""")
+            self._db.execute("""CREATE TRIGGER research_chunk_insert AFTER INSERT ON research_chunk BEGIN
+                INSERT INTO research_fts(rowid, text) VALUES (new.id, research_search_key(new.text));
+            END""")
+            self._db.execute("""CREATE TRIGGER research_chunk_delete AFTER DELETE ON research_chunk BEGIN
+                INSERT INTO research_fts(research_fts, rowid, text)
+                VALUES ('delete', old.id, research_search_key(old.text));
+            END""")
+            self._db.execute("INSERT INTO research_fts(rowid, text) SELECT id, research_search_key(text) FROM research_chunk")
+            self._db.execute("INSERT OR REPLACE INTO research_search_format VALUES (1, ?)", (_SEARCH_FORMAT,))
+
+    def _withdrawn_sources(self) -> frozenset[str] | None:
+        if self._revocations is None:
+            return frozenset()
+        try:
+            return frozenset(key for target, key in self._revocations.denied() if target == "research-source")
+        except Exception:
+            return None
+
+    def _sync_withdrawals(self) -> None:
+        withdrawn = self._withdrawn_sources()
+        if withdrawn is None:
+            raise ImportInterrupted("research withdrawal authority unavailable")
+        with self._db:
+            for source_id in withdrawn:
+                self.register.withdraw(source_id)
+                if self._db.execute("SELECT 1 FROM research_withdrawal WHERE source_id=?",
+                                    (source_id,)).fetchone() is None:
+                    self._mark_withdrawn(source_id)
 
     def close(self) -> None:
         self._ready = False
@@ -189,10 +245,16 @@ class ResearchCorpus:
         else:
             self._store(record, "withdrawn", "withdrawn")
 
-    def withdraw(self, source_id: str) -> None:
+    def withdraw(self, source_id: str, *, owner_receipt: str | None = None) -> RevocationCheckpoint | None:
+        checkpoint = None
+        if self._revocations is not None:
+            if owner_receipt is None:
+                raise PermissionError("research withdrawal requires an owner receipt")
+            checkpoint = self._revocations.revoke(Revocation("research-source", source_id, owner_receipt))
         self.register.withdraw(source_id)
         with self._db:
             self._mark_withdrawn(source_id)
+        return checkpoint
 
     def _prepare(self, now: datetime, retry_quarantined: bool) -> list[ResearchRecord]:
         pending = []
@@ -228,6 +290,7 @@ class ResearchCorpus:
     def refresh(self, source: RevisionSource, *, retry_quarantined: bool = False) -> int:
         """Reconcile a full listing and import eligible changed documents. Return committed imports."""
         self._ready = False
+        self._sync_withdrawals()
         try:
             self.register.reconcile(source)
         except Exception:
@@ -239,12 +302,15 @@ class ResearchCorpus:
                 if self._db.execute("SELECT 1 FROM research_withdrawal WHERE source_id=?",
                                     (source_id,)).fetchone() is None:
                     self._mark_withdrawn(source_id)
+        self._sync_withdrawals()
         self._ready = True
         return sum(self._manifest(source_id)["state"] == "indexed" for source_id in imported)
 
     def _record_current(self, record: ResearchRecord) -> bool:
-        return (self.register.records.get(record.source_id) == record
-                and self._reason(record, self._time()) is None)
+        withdrawn = self._withdrawn_sources()
+        return (withdrawn is not None and record.source_id not in withdrawn
+                and self.register.records.get(record.source_id) == record
+                and self._reason(record, self._time()) is None and self._withdrawn_sources() == withdrawn)
 
     def _import(self, source: RevisionSource, record: ResearchRecord) -> bool:
         if not self._record_current(record):
@@ -310,11 +376,16 @@ class ResearchCorpus:
             for unit in parsed.units if unit.claim_id is not None
         ))
         conflicts = [row["source_id"] for row in self._db.execute("""
-            SELECT DISTINCT other.source_id FROM research_claim AS own JOIN research_claim AS other
+            SELECT DISTINCT other.source_id, manifest.metadata
+            FROM research_claim AS own JOIN research_claim AS other
                 ON own.domain=other.domain AND own.claim_id=other.claim_id
                    AND own.statement_digest<>other.statement_digest
+            JOIN research_manifest AS manifest ON manifest.source_id = other.source_id
             WHERE own.source_id=?
-        """, (source_id,))]
+        """, (source_id,)) if (
+            (other := self._visible(row["source_id"], row["metadata"], now)) is not None
+            and self._record_current(other)
+        )]
         if conflicts:
             self._store(record, "quarantined", "contradictory_claims", raw_sha=parsed.sha256,
                         normalized_sha=parsed.normalized_sha256)
@@ -342,19 +413,23 @@ class ResearchCorpus:
     def lookup(self, evidence_id: str) -> tuple[EvidenceRef, str] | None:
         if not self._ready:
             return None
+        withdrawn = self._withdrawn_sources()
+        if withdrawn is None:
+            return None
         row = self._db.execute("""
             SELECT chunk.id, manifest.source_id, manifest.metadata FROM research_chunk AS chunk
             JOIN research_manifest AS manifest USING(source_id)
             WHERE chunk.evidence_id=? AND manifest.state='indexed'
         """, (evidence_id,)).fetchone()
-        if row is None:
+        if row is None or row["source_id"] in withdrawn:
             return None
         record = self._visible(row["source_id"], row["metadata"], self._time())
         if record is None:
             return None
         body = self._db.execute("SELECT locator, text FROM research_chunk WHERE id=? AND evidence_id=?",
                                 (row["id"], evidence_id)).fetchone()
-        if body is None or self._visible(row["source_id"], row["metadata"], self._time()) is None:
+        if (body is None or self._visible(row["source_id"], row["metadata"], self._time()) is None
+                or self._withdrawn_sources() != withdrawn):
             return None
         ref = EvidenceRef(evidence_id, record.revision, record.source_id + body["locator"],
                           Visibility(record.access), reviewed=True)
@@ -368,20 +443,26 @@ class ResearchCorpus:
             text.encode("utf-8")
         except UnicodeError:
             return []
+        query = search_key(text)
+        if not query or len(query) > 4000:
+            return []
+        withdrawn = self._withdrawn_sources()
+        if withdrawn is None:
+            return []
         now = self._time()
         visible = {row["source_id"] for row in self._db.execute(
             "SELECT source_id, metadata FROM research_manifest WHERE state='indexed'"
-        ) if self._visible(row["source_id"], row["metadata"], now) is not None}
+        ) if row["source_id"] not in withdrawn and self._visible(row["source_id"], row["metadata"], now) is not None}
         if not visible:
             return []
         self._db.create_function("research_visible", 1, visible.__contains__, deterministic=True)
-        phrase = '"' + text.replace('"', '""') + '"'
+        phrase = literal_fts_phrase(query)
         rows = self._db.execute("""
             SELECT chunk.evidence_id, chunk.ordinal, manifest.normalized_sha256
             FROM research_fts JOIN research_chunk AS chunk ON research_fts.rowid=chunk.id
             JOIN research_manifest AS manifest USING(source_id)
             WHERE research_fts MATCH ? AND research_visible(chunk.source_id)
-            ORDER BY bm25(research_fts), chunk.source_id, chunk.ordinal
+            ORDER BY chunk.source_id, chunk.ordinal
         """, (phrase,))
         result, seen = [], set()
         for row in rows:
@@ -391,7 +472,16 @@ class ResearchCorpus:
                 result.append(entry)
                 if len(result) == limit:
                     break
-        return result
+        verified = [entry for entry in result if self.lookup(entry[0].evidence_id) == entry]
+        return verified if self._withdrawn_sources() == withdrawn else []
+
+    def industry_coverage(self) -> dict:
+        """Share eligible counts and known gaps across reviewed industry topics."""
+        report = self.coverage(INDUSTRY_DOMAINS)
+        if not report["inventory_current"]:
+            report["missing_domains"] = []
+        return {**report, "domains": {domain: {key: counts[key] for key in ("eligible", "duplicates")}
+                                      for domain, counts in report["domains"].items()}}
 
     def coverage(self, expected_domains: Iterable[str]) -> dict:
         """Aggregate eligible coverage and gaps for caller-selected topics, without IDs or text."""
@@ -399,10 +489,14 @@ class ResearchCorpus:
                                                          "quarantined": 0}
                    for domain in expected_domains}
         content = {domain: set() for domain in domains}
-        if self._ready:
+        withdrawn = self._withdrawn_sources()
+        ready = self._ready and withdrawn is not None
+        if ready:
             now = self._time()
-            for record in self.register.records.values():
-                if record.domain not in domains:
+            for record in tuple(self.register.records.values()):
+                if record.domain not in domains or record.source_id in withdrawn or (
+                        self.access == "PUBLIC" and record.access != "PUBLIC"):
+
                     continue
                 counts = domains[record.domain]
                 row = self._manifest(record.source_id)
@@ -417,5 +511,8 @@ class ResearchCorpus:
                 else:
                     content[record.domain].add(row["normalized_sha256"])
                     counts["eligible"] += 1
-        return {"schema_version": "1", "inventory_current": self._ready, "domains": domains,
+        if ready and self._withdrawn_sources() != withdrawn:
+            ready = False
+            domains = {key: dict.fromkeys(counts, 0) for key, counts in domains.items()}
+        return {"schema_version": "1", "inventory_current": ready, "domains": domains,
                 "missing_domains": sorted(domain for domain, counts in domains.items() if not counts["eligible"])}

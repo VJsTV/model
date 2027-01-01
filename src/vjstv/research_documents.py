@@ -18,6 +18,11 @@ MAX_UNITS = 512
 _HEADING = re.compile(r" {0,3}#{1,6}\s+\S")
 
 
+def search_key(text: str) -> str:
+    """Fold Unicode spelling variants for matching without changing cited text."""
+    return " ".join(normalize("NFKC", text).casefold().split())
+
+
 class DocumentError(ValueError):
     """A stable quarantine reason that carries no document data."""
 
@@ -61,7 +66,22 @@ def _structured(locator: str, value: object) -> ResearchUnit:
         raise DocumentError("incomplete_claim") from None
     if not isinstance(statement, str) or not statement.strip():
         raise DocumentError("incomplete_claim")
-    return ResearchUnit(locator, text, claim_id, sha256(" ".join(statement.split()).encode()).hexdigest())
+    scope = value.get("claim_scope")
+    language = value.get("claim_language")
+    if scope is not None:
+        try:
+            opaque_id(scope, "claim scope")
+        except ContractError:
+            raise DocumentError("incomplete_claim") from None
+    if language is not None:
+        if not isinstance(language, str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}", language):
+            raise DocumentError("incomplete_claim")
+        language = language.lower()
+    if scope is not None or language is not None:
+        claim_id = _canonical((claim_id, scope, language))
+    # NFC and whitespace folding preserve case, punctuation and units in factual assertions.
+    statement_key = " ".join(normalize("NFC", statement).split())
+    return ResearchUnit(locator, text, claim_id, sha256(statement_key.encode()).hexdigest())
 
 
 def _json_units(text: str):
@@ -79,7 +99,7 @@ def _json_units(text: str):
 
 def _table_units(text: str, delimiter: str):
     reader = csv.reader(StringIO(text, newline=""), delimiter=delimiter, strict=True)
-    columns = [column.strip().casefold() for column in next(reader, [])]
+    columns = [search_key(column) for column in next(reader, [])]
     if not columns or not all(columns) or len(set(columns)) != len(columns):
         raise DocumentError("invalid_table_header")
     last = reader.line_num
