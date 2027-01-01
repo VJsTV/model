@@ -28,6 +28,7 @@ The pinned agency script changes into a temporary directory. It uses Python 3.12
 | Reviewed outcomes and withdrawal | `python3.12 -m evals.agency.reviewed_outcomes_replay` | `--outcomes` |
 | Timed audiovisual retrieval | `python3.12 -m evals.av_retrieval.replay --rounds 1` | `--av-retrieval` |
 | Speech and vision fixtures | `python3.12 -m evals.av_analysis.qualification_fixture` | `--av-analysis` |
+| Integrated local pilot | `PYTHONPATH=src:tests python3.12 -m examples.agency.pilot` | `--operations` |
 
 Keep cases and judgments outside candidate indexes and training input. Mount the exported requests and admitted source material for an inference run. Run the independent judge after sealing responses, with permissions limited to aggregate reporting. The versioned receipt pins the cases, source data and relevance judgments separately. The frozen v2 inputs replaced an initial draft whose distractors repeated full prompts. The loader rejects that leakage even with a recomputed checksum. It also checks artist, project, organization, edition and temporal splits.
 

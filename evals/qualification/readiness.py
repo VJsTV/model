@@ -8,6 +8,20 @@ from evals.qualification.domain_suite import run
 
 
 def aggregate(kind, report):
+    if kind == "operations":
+        if not report or any(row["schema_version"] != "1" or row["offline"] is not True for row in report):
+            raise ValueError("operations requires a version 1 offline replay receipt")
+        return {"variants": {
+            row["variant"]: {
+                "project_status": row["project_status"],
+                "campaign_status": row.get("campaign_status"),
+                "delivery_status": ((row.get("external_reports") or {}).get("sponsor") or {})
+                .get("delivery", {}).get("state"),
+                "hold_reason": row.get("reason"),
+                "external_actions": row["external_actions"],
+            }
+            for row in report
+        }}
     if report["schema_version"] != "1":
         raise ValueError(f"{kind} requires a version 1 replay receipt")
     if kind == "agency":
@@ -49,7 +63,7 @@ def aggregate(kind, report):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--measure", action="store_true", help="measure the text evidence fixtures locally")
-    kinds = ("agency", "matching", "engineering", "outcomes", "av_retrieval", "av_analysis")
+    kinds = ("agency", "matching", "engineering", "outcomes", "av_retrieval", "av_analysis", "operations")
     for kind in kinds:
         parser.add_argument(f"--{kind.replace('_', '-')}", type=Path)
     args = parser.parse_args()
