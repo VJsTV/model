@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/audiovisual-programme-window.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "edition", "kind", "sequence", "starts_at", "ends_at", "zone", "state", "evidence"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "edition": {
+      "allOf": [
+        {"$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/key"},
+        {"properties": {"kind": {"const": "event_edition"}}}
+      ]
+    },
+    "kind": {"enum": ["performance", "application"]},
+    "sequence": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "starts_at": {"type": "string", "format": "date-time"},
+    "ends_at": {"type": "string", "format": "date-time"},
+    "zone": {"type": "string", "minLength": 1, "maxLength": 80},
+    "state": {"enum": ["scheduled", "cancelled"]},
+    "evidence": {"$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"}
+  }
+}

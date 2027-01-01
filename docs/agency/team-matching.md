@@ -44,9 +44,16 @@ Sequential greedy assignment missed it in every mode. Shared equipment
 left one role unfilled in the second case. All modes produced zero
 unsupported recommendations in this replay, and changing synthetic
 advertiser spend left both rankings and staffing unchanged. Local cosine
-uses frozen synthetic feature vectors. Learned reranking is
-`NOT_EXECUTED` pending approved labeled training and independent
-evaluation data. These are development results. Production model
+uses frozen synthetic feature vectors. It missed one of nine judged
+artist-to-project opportunities. Rules and lexical missed zero. All
+three lanes found all seven judged project-to-artist recommendations and
+all six relevant items across the two cold-start cases. The report
+counts missed references per query and checks each complete team's
+verified roles, skills, distinct members, costs and equipment.
+
+Native embedding inference and learned reranking are both
+`NOT_EXECUTED` pending approved weights and independent evaluation
+data. These are development results. Production model
 selection and promotion require independent qualification.
 [Frozen cases](../../evals/agency/matching-cases.v1.json) · [Independent evaluation issue #70](https://github.com/VJsTV/model/issues/70)
 

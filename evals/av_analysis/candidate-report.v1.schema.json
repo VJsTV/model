@@ -1,0 +1,755 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/av-candidate-qualification/v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_sha256",
+    "synthetic",
+    "timing_tolerance_ms",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "suite_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "timing_tolerance_ms": {
+      "const": 250
+    },
+    "candidates": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "modality",
+              "state",
+              "reason"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "modality": {
+                "enum": [
+                  "speech",
+                  "vision",
+                  "audio_embedding"
+                ]
+              },
+              "state": {
+                "const": "unqualified"
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "modality",
+              "state",
+              "reason",
+              "route",
+              "resources",
+              "cases",
+              "quality"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+              },
+              "modality": {
+                "enum": [
+                  "speech",
+                  "vision",
+                  "audio_embedding"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "unqualified",
+                  "synthetic_measurement",
+                  "local_measurement",
+                  "incomplete_measurement"
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "route": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "manifest_sha256",
+                  "engine",
+                  "hardware_target",
+                  "quantization",
+                  "packages",
+                  "limits"
+                ],
+                "properties": {
+                  "manifest_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "engine": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "hardware_target": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "quantization": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+                  },
+                  "packages": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "limits": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "context_tokens",
+                      "output_tokens",
+                      "timeout_ms",
+                      "cpu_threads",
+                      "ram_mib",
+                      "gpu_memory_mib",
+                      "gpu_fraction_percent",
+                      "gpu_layers",
+                      "gpu_device"
+                    ],
+                    "properties": {
+                      "context_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "output_tokens": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "timeout_ms": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "cpu_threads": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ram_mib": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "gpu_memory_mib": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "gpu_fraction_percent": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "gpu_layers": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "gpu_device": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "resources": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "requests",
+                  "completed",
+                  "failures",
+                  "median_wall_ms",
+                  "median_load_ms",
+                  "median_first_token_ms",
+                  "output_tokens_per_wall_second",
+                  "output_tokens",
+                  "peak_worker_rss_bytes",
+                  "peak_process_tree_rss_bytes",
+                  "peak_device_bytes"
+                ],
+                "properties": {
+                  "requests": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "completed": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "failures": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "median_wall_ms": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "median_load_ms": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "median_first_token_ms": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "output_tokens_per_wall_second": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "output_tokens": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "peak_worker_rss_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "peak_process_tree_rss_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "peak_device_bytes": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "cases": {
+                "type": "array",
+                "maxItems": 256,
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/speechCase"
+                    },
+                    {
+                      "$ref": "#/$defs/visionCase"
+                    }
+                  ]
+                }
+              },
+              "quality": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "overall",
+                      "by_domain"
+                    ],
+                    "properties": {
+                      "overall": {
+                        "$ref": "#/$defs/speechSummary"
+                      },
+                      "by_domain": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "$ref": "#/$defs/speechSummary"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "overall",
+                      "by_domain"
+                    ],
+                    "properties": {
+                      "overall": {
+                        "$ref": "#/$defs/visionSummary"
+                      },
+                      "by_domain": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "$ref": "#/$defs/visionSummary"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "speechCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "domain",
+        "status",
+        "reference_cues",
+        "output_cues",
+        "backend_cues",
+        "window_cues",
+        "timed_match_count",
+        "start_error_ms_sum",
+        "end_error_ms_sum",
+        "false_speech",
+        "speech_abstained",
+        "gated_without_request",
+        "errors_by_language"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "domain": {
+          "enum": [
+            "abstract_visuals",
+            "audiovisual_concert",
+            "digital_art",
+            "experimental_installation",
+            "projection_mapping",
+            "vj_performance"
+          ]
+        },
+        "status": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "enum": [
+              "cancelled",
+              "capability_unavailable",
+              "completed",
+              "context_budget",
+              "disabled",
+              "input_budget",
+              "invalid_input",
+              "invalid_output",
+              "model_unavailable",
+              "out_of_memory",
+              "output_budget",
+              "purpose_denied",
+              "queue_saturated",
+              "runtime_error",
+              "timeout",
+              "worker_failed"
+            ]
+          }
+        },
+        "reference_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backend_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timed_match_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start_error_ms_sum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_error_ms_sum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_speech": {
+          "type": "boolean"
+        },
+        "speech_abstained": {
+          "type": "boolean"
+        },
+        "gated_without_request": {
+          "type": "boolean"
+        },
+        "errors_by_language": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unit",
+              "reference_units",
+              "edits"
+            ],
+            "properties": {
+              "unit": {
+                "enum": [
+                  "character",
+                  "word"
+                ]
+              },
+              "reference_units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "edits": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "visionCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "domain",
+        "status",
+        "ocr_reference_chars",
+        "ocr_edits",
+        "tag_match",
+        "false_visible_text",
+        "vision_abstained",
+        "invalid_observation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+        },
+        "domain": {
+          "enum": [
+            "abstract_visuals",
+            "audiovisual_concert",
+            "digital_art",
+            "experimental_installation",
+            "projection_mapping",
+            "vj_performance"
+          ]
+        },
+        "status": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "enum": [
+              "cancelled",
+              "capability_unavailable",
+              "completed",
+              "context_budget",
+              "disabled",
+              "input_budget",
+              "invalid_input",
+              "invalid_output",
+              "model_unavailable",
+              "out_of_memory",
+              "output_budget",
+              "purpose_denied",
+              "queue_saturated",
+              "runtime_error",
+              "timeout",
+              "worker_failed"
+            ]
+          }
+        },
+        "ocr_reference_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ocr_edits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tag_match": {
+          "type": "boolean"
+        },
+        "false_visible_text": {
+          "type": "boolean"
+        },
+        "vision_abstained": {
+          "type": "boolean"
+        },
+        "invalid_observation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "speechSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "gated_without_request",
+        "false_speech_cases",
+        "speech_abstentions",
+        "reference_cues",
+        "timed_matches",
+        "window_cues",
+        "backend_cues",
+        "mean_start_error_ms",
+        "mean_end_error_ms",
+        "language_error_rates"
+      ],
+      "properties": {
+        "cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gated_without_request": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_speech_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speech_abstentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reference_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timed_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "backend_cues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_start_error_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mean_end_error_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language_error_rates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unit",
+              "reference_units",
+              "edits",
+              "error_rate"
+            ],
+            "properties": {
+              "unit": {
+                "enum": [
+                  "character",
+                  "word"
+                ]
+              },
+              "reference_units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "edits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "error_rate": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "visionSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "tag_matches",
+        "ocr_reference_chars",
+        "ocr_edits",
+        "false_visible_text_cases",
+        "vision_abstentions",
+        "ocr_character_error_rate"
+      ],
+      "properties": {
+        "cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tag_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ocr_reference_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ocr_edits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_visible_text_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vision_abstentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ocr_character_error_rate": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

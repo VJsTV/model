@@ -491,17 +491,21 @@ class ClearanceEngine:
         now = self.clock()
         if (brief.fingerprint != creative.campaign_digest or (brand.id, brand.revision)
                 != (creative.brand_id, creative.brand_revision)
-                or (brief.fit.format, brief.fit.territory) != (creative.format, creative.territory)
+                or creative.format not in brief.formats or brief.fit.territory != creative.territory
                 or not brief.window.covers(creative.window)
                 or set(brief.creative_restrictions) & set(creative.tags)):
             return blocked(Decision.DENY, Code.SCOPE)
         if not self.prospects.current(scope, (creative.programme_evidence,)):
             return blocked(Decision.REVIEW, Code.UNAVAILABLE)
-        compatible_surface = {
-            Format.CHANNEL_UNDERWRITING: Surface.BROADCAST, Format.PLATFORM_CARD: Surface.PLATFORM,
-            Format.COMMISSIONED_INSTALLATION: Surface.VENUE,
-        }.get(creative.format, creative.surface)
-        if compatible_surface is not creative.surface or (
+        permitted_surfaces = {
+            Format.CHANNEL_UNDERWRITING: (Surface.BROADCAST,),
+            Format.PLATFORM_CARD: (Surface.PLATFORM,),
+            Format.PROMOTED_EVENT: (Surface.PLATFORM,),
+            Format.COMMISSIONED_INSTALLATION: (Surface.VENUE,),
+            Format.VENUE_PARTNERSHIP: (Surface.VENUE,),
+            Format.FESTIVAL_PARTNERSHIP: (Surface.BROADCAST, Surface.PLATFORM, Surface.VENUE),
+        }.get(creative.format, (creative.surface,))
+        if creative.surface not in permitted_surfaces or (
             creative.format is Format.CHANNEL_UNDERWRITING and creative.use is not Use.UNDERWRITING
         ):
             return blocked(Decision.DENY, Code.SCOPE)
@@ -515,6 +519,7 @@ class ClearanceEngine:
             return blocked(Decision.REVIEW, Code.DISCLOSURE)
         if creative.use is Use.UNDERWRITING and creative.format not in {
             Format.CHANNEL_UNDERWRITING, Format.SPONSORED_PROJECT, Format.SPONSORED_PERFORMANCE,
+            Format.FESTIVAL_PARTNERSHIP, Format.VENUE_PARTNERSHIP,
         }:
             return blocked(Decision.DENY, Code.SCOPE)
         for placement in snapshot.placements:

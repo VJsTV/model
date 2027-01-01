@@ -54,7 +54,8 @@ class GoogleDriveSource:
     def page(self, cursor: str | None) -> tuple[list[ResearchRecord], str | None]:
         if cursor is not None:
             raise ContractError("invalid Google Drive snapshot cursor")
-        self._available = {}
+        scan = {}
+        self._available = scan
         folders = deque([self._root])
         discovered: dict[str, str | None] = {self._root: None}
         records: list[ResearchRecord] = []
@@ -69,6 +70,8 @@ class GoogleDriveSource:
                 seen.add(token)
                 batch, token = self._reader.list_children(parent, token)
                 pages += 1
+                if not isinstance(batch, list):
+                    raise ContractError("invalid Drive page")
                 entries += len(batch)
                 if entries > 10_000:
                     raise ContractError("Drive inventory exceeds record bound")
@@ -106,17 +109,22 @@ class GoogleDriveSource:
             previous = candidates.setdefault(record.source_id, record)
             if previous != record:
                 conflicts.add(record.source_id)
+        if self._available is not scan:
+            raise ContractError("Drive inventory changed during scan")
         self._available = {key: record.revision for key, record in candidates.items()
                            if record.issue is None and record.rights is not RightsState.DENIED
                            and key not in conflicts}
         return records, None
 
     def read_revision(self, source_id: str, revision: str, max_bytes: int) -> RevisionContent:
-        if self._available.get(source_id) != revision:
+        inventory = self._available
+        if inventory.get(source_id) != revision:
             raise PermissionError("source revision is outside the current inventory")
         if type(max_bytes) is not int or max_bytes < 1:
             raise ContractError("invalid source byte limit")
         result = self._reader.read_revision(self._root, source_id, revision, max_bytes)
+        if inventory is not self._available:
+            raise ContractError("Drive inventory changed during read")
         if not isinstance(result, RevisionContent) or result.revision != revision:
             raise ContractError("source revision changed during read")
         if len(result.content) > max_bytes:

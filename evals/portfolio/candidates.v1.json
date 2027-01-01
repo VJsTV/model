@@ -1,0 +1,168 @@
+{
+  "schema_version": "1",
+  "candidates": [
+    {
+      "id": "qwen3-coder-a3b",
+      "role": "coding",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "paths": [
+        "llama.cpp/GGUF",
+        "MLX/safetensors",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "qwen25-coder-small",
+      "role": "coding",
+      "upstream": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "paths": [
+        "llama.cpp/GGUF",
+        "MLX/safetensors",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen14",
+      "role": "reasoning",
+      "upstream": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "paths": [
+        "llama.cpp/GGUF",
+        "MLX/safetensors",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "qwen3-thinking-small",
+      "role": "reasoning",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507",
+      "paths": [
+        "llama.cpp/GGUF",
+        "MLX/safetensors",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "qwen3-vl-8b",
+      "role": "vision",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct",
+      "paths": [
+        "PyTorch/NVIDIA",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "qwen3-vl-2b",
+      "role": "vision",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct",
+      "paths": [
+        "PyTorch/NVIDIA",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "whisper-turbo",
+      "role": "speech",
+      "upstream": "https://huggingface.co/openai/whisper-large-v3-turbo",
+      "paths": [
+        "PyTorch/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "parakeet-v3",
+      "role": "speech",
+      "upstream": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+      "paths": [
+        "NVIDIA transducer adapter needed"
+      ],
+      "state": "unqualified",
+      "reason": "adapter_and_artifact_review_pending"
+    },
+    {
+      "id": "qwen3-embedding",
+      "role": "embedding",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B",
+      "paths": [
+        "llama.cpp/GGUF",
+        "PyTorch/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "qwen3-vl-embedding",
+      "role": "multimodal_embedding",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B",
+      "paths": [
+        "multimodal embedding adapter needed"
+      ],
+      "state": "unqualified",
+      "reason": "adapter_and_artifact_review_pending"
+    },
+    {
+      "id": "clap-htsat",
+      "role": "audio_embedding",
+      "upstream": "https://huggingface.co/laion/clap-htsat-unfused",
+      "paths": [
+        "PyTorch/NVIDIA audio projection"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "qwen3-reranker",
+      "role": "rerank",
+      "upstream": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B",
+      "paths": [
+        "Generative yes/no scoring adapter needed"
+      ],
+      "state": "unqualified",
+      "reason": "adapter_and_artifact_review_pending"
+    },
+    {
+      "id": "qwen25-small",
+      "role": "text",
+      "upstream": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct",
+      "paths": [
+        "llama.cpp/GGUF",
+        "MLX/safetensors",
+        "vLLM/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "whisper-small",
+      "role": "speech",
+      "upstream": "https://huggingface.co/openai/whisper-small",
+      "paths": [
+        "PyTorch/NVIDIA"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    },
+    {
+      "id": "bge-reranker-base",
+      "role": "rerank",
+      "upstream": "https://huggingface.co/BAAI/bge-reranker-base",
+      "paths": [
+        "PyTorch/NVIDIA single-logit classifier"
+      ],
+      "state": "unqualified",
+      "reason": "artifact_license_hardware_not_reviewed"
+    }
+  ]
+}

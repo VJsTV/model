@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/industry-research-coverage.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "inventory_current", "domains", "missing_domains"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "inventory_current": {"type": "boolean"},
+    "domains": {
+      "type": "object",
+      "minProperties": 7,
+      "maxProperties": 7,
+      "propertyNames": {"$ref": "#/$defs/domain"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eligible", "duplicates"],
+        "properties": {
+          "eligible": {"type": "integer", "minimum": 0},
+          "duplicates": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "missing_domains": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/domain"}}
+  },
+  "$defs": {
+    "domain": {"enum": ["artists-studios", "projects-festivals", "production-techniques", "advertising-sponsorship",
+      "representation-commerce", "broadcast", "international-markets"]}
+  }
+}

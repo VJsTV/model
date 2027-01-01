@@ -97,6 +97,23 @@ class ClearanceTests(unittest.TestCase):
     def setUp(self):
         self.f = Fixture()
 
+    def test_extra_campaign_format_requires_its_own_surface_and_current_campaign_revision(self):
+        f = self.f
+        request = replace(f.request, additional_formats=(Format.VENUE_PARTNERSHIP,))
+        f.advertiser.catalogue = replace(f.advertiser.catalogue, campaigns=(request,))
+        self.assertEqual(f.evaluate().code, Code.SCOPE)
+        venue = replace(f.creative, campaign_digest=request.fingerprint, format=Format.VENUE_PARTNERSHIP,
+                        surface=Surface.VENUE, channel="facade-venue",
+                        disclosure=replace(f.creative.disclosure, placement=Surface.VENUE))
+        f.review(approvals=f.approvals(venue))
+        f.rights(f.policy(venue))
+        self.assertEqual(f.evaluate(venue).result, Decision.ALLOW)
+        self.assertEqual(f.evaluate(replace(venue, surface=Surface.BROADCAST)).code, Code.SCOPE)
+        self.assertEqual(f.evaluate(replace(venue, format=Format.PROMOTED_EVENT)).code, Code.SCOPE)
+        revised = replace(request, revision=2, additional_formats=())
+        f.advertiser.catalogue = replace(f.advertiser.catalogue, campaigns=(request, revised))
+        self.assertEqual(f.evaluate(venue).code, Code.CAMPAIGN)
+
     def test_allowed_review_is_cited_and_draft_excludes_private_data(self):
         receipt = self.f.evaluate()
         self.assertEqual(receipt.result, Decision.ALLOW)

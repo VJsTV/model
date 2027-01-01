@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/media-job-receipt.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "input_asset_id",
+    "output",
+    "processing",
+    "agreement_revision",
+    "rights_citations",
+    "policy_head"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "input_asset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "output": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/media-asset-manifest.schema.json#/$defs/object"
+    },
+    "processing": {
+      "$ref": "https://github.com/VJsTV/model/schemas/v1/media-processing-result.schema.json"
+    },
+    "agreement_revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "source_evidence": {
+      "type": "object",
+      "required": ["evidence_id", "source_revision"],
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "source_revision": {"type": "string", "minLength": 1}
+      }
+    },
+    "rights_citations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "source_revision"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          },
+          "source_revision": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          }
+        }
+      }
+    },
+    "policy_head": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generation",
+        "fingerprint"
+      ],
+      "properties": {
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

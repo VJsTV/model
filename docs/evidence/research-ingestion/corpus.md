@@ -81,3 +81,44 @@ PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_research_ingesti
 make check
 make demo
 ```
+
+## Industry coverage and multilingual evidence
+
+Use `industry_coverage()` for the seven reviewed industry labels in the
+[industry coverage schema](../../../src/vjstv/schemas/v1/industry-research-coverage.schema.json).
+A current inventory reports eligible distinct documents, deduplicated
+copies and domains with no eligible evidence. An unavailable inventory
+reports an unknown state with no missing-domain assertions. The shareable
+projection carries only fixed labels and eligible counts. Use the private
+operator report for stale and quarantined counts.
+
+The search index uses Unicode compatibility and case folding, including
+full-width forms and decomposed accents. Evidence keeps the cited text and
+original byte digest. A stored corpus rebuilds its search postings once
+without downloading the documents again. Search results follow stable source
+order within the authorized set, so unrelated private rows do not contribute
+to a shared relevance score.
+
+For a structured claim, an optional `claim_scope` identifies the reviewed
+market, edition or time boundary. An optional `claim_language` identifies
+the language of the literal statement reviewed. Different statements for
+the same claim, domain, scope and language still require reconciliation.
+A translation and regional figure need independent factual review.
+
+Use a separate checkpointed `RevocationLog` for restore-safe source withdrawal.
+Open the corpus with the live authority, call `withdraw(id, owner_receipt=...)`
+with an independently verified receipt and publish the returned checkpoint
+outside the corpus backup. A stale or unavailable checkpoint withholds
+retrieval and refresh. Reopening an older corpus against the current log
+reapplies the tombstones before it can read the prior evidence.
+
+```sh
+PYTHONPATH=src python3.12 examples/research_coverage.py
+PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_industry_research.py -v
+```
+
+The example shows coverage for artists and studios, production techniques
+and broadcasting. It has fixture gaps in projects and festivals, advertiser
+and sponsor evidence, representation and commerce, and international markets.
+Actual coverage requires the owner-selected Drive root and a configured
+read-only transport. [Admission and inventory review](inventory.md)

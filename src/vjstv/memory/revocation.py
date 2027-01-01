@@ -11,7 +11,7 @@ import sqlite3
 
 from ..contracts import opaque_id
 
-_TARGETS = frozenset({"record", "evidence", "reviewer", "receipt"})
+_TARGETS = frozenset({"record", "evidence", "reviewer", "receipt", "research-source"})
 
 
 @dataclass(frozen=True, slots=True)

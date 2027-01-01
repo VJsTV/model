@@ -15,10 +15,19 @@ from .snapshot import (
 )
 from .source import Reference, analyze, chunks
 
+_ANALYSIS_VERSION = 2
 _DDL = """
 CREATE TABLE IF NOT EXISTS repo_snapshot (
     repository TEXT NOT NULL, revision TEXT NOT NULL, manifest_digest TEXT NOT NULL,
     PRIMARY KEY (repository, revision)
+);
+CREATE TABLE IF NOT EXISTS repo_snapshot_analysis (
+    repository TEXT NOT NULL, revision TEXT NOT NULL, version INTEGER NOT NULL,
+    PRIMARY KEY (repository, revision),
+    FOREIGN KEY (repository, revision) REFERENCES repo_snapshot(repository, revision)
+);
+CREATE TABLE IF NOT EXISTS repo_blob_analysis (
+    blob INTEGER PRIMARY KEY REFERENCES repo_blob(id), version INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS repo_blob (
     id INTEGER PRIMARY KEY, digest TEXT NOT NULL, language TEXT NOT NULL,
@@ -124,7 +133,8 @@ class RepositoryIndex:
             return None
         return revision
 
-    def _add_blob(self, entry: ManifestEntry, language: str, read: Callable[[ManifestEntry], bytes]) -> int:
+    def _scan_blob(self, entry: ManifestEntry, language: str, read: Callable[[ManifestEntry], bytes],
+                   blob_id: int | None = None) -> int:
         data = read(entry)
         if type(data) is not bytes or len(data) != entry.size or sha256(data) != entry.blob_digest:
             raise ValueError("blob does not match the reviewed manifest")
@@ -137,12 +147,21 @@ class RepositoryIndex:
         if "\r" in text.replace("\r\n", ""):
             raise ValueError("selected source contains bare carriage returns")
         spans, refs = analyze(language, text.replace("\r\n", "\n"))
-        cursor = self.db.execute("INSERT INTO repo_blob(digest, language, size, refs) VALUES (?, ?, ?, ?)",
-                                 (entry.blob_digest, language, entry.size, _encoded([asdict(ref) for ref in refs])))
-        blob_id = cursor.lastrowid
-        self.db.executemany("""INSERT INTO repo_unit(blob, kind, symbol, first, last, text)
-            VALUES (?, ?, ?, ?, ?, ?)""", ((blob_id, span.kind, span.symbol, span.first, span.last, part)
-                                          for span, part in chunks(text, spans, refs)))
+        encoded = _encoded([asdict(ref) for ref in refs])
+        if blob_id is None:
+            cursor = self.db.execute("INSERT INTO repo_blob(digest, language, size, refs) VALUES (?, ?, ?, ?)",
+                                     (entry.blob_digest, language, entry.size, encoded))
+            blob_id = cursor.lastrowid
+        else:
+            self.db.execute("UPDATE repo_blob SET refs=? WHERE id=?", (encoded, blob_id))
+        existing = set(self.db.execute("SELECT kind, symbol, first, last FROM repo_unit WHERE blob=?", (blob_id,)))
+        for span, part in chunks(text, spans, refs):
+            unit = (span.kind, span.symbol, span.first, span.last)
+            if unit not in existing:
+                self.db.execute("INSERT INTO repo_unit(blob,kind,symbol,first,last,text) VALUES (?,?,?,?,?,?)",
+                                (blob_id, *unit, part))
+                existing.add(unit)
+        self.db.execute("INSERT OR REPLACE INTO repo_blob_analysis VALUES (?, ?)", (blob_id, _ANALYSIS_VERSION))
         return blob_id
 
     def ingest(self, snapshot: RepositorySnapshot, read: Callable[[ManifestEntry], bytes]) -> ScanResult:
@@ -159,32 +178,40 @@ class RepositoryIndex:
         self.db.execute("BEGIN IMMEDIATE")
         with self.db:
             key = (self.repository, snapshot.revision)
-            previous = self.db.execute("SELECT manifest_digest FROM repo_snapshot WHERE repository=? AND revision=?", key).fetchone()
+            previous = self.db.execute("""SELECT s.manifest_digest, a.version FROM repo_snapshot s
+                LEFT JOIN repo_snapshot_analysis a USING(repository, revision)
+                WHERE s.repository=? AND s.revision=?""", key).fetchone()
             if previous:
                 if previous[0] != fingerprint:
                     raise ValueError("manifest drift for an indexed revision")
-                return ScanResult(indexed, excluded, 0, True)
-            self.db.execute("INSERT INTO repo_snapshot VALUES (?, ?, ?)", (*key, fingerprint))
+                if previous[1] == _ANALYSIS_VERSION:
+                    return ScanResult(indexed, excluded, 0, True)
+            else:
+                self.db.execute("INSERT INTO repo_snapshot VALUES (?, ?, ?)", (*key, fingerprint))
             new_blobs = 0
             for entry, language in selected:
-                prior = self.db.execute("SELECT id, size FROM repo_blob WHERE digest=? AND language=?",
+                prior = self.db.execute("""SELECT b.id, b.size, a.version FROM repo_blob b
+                    LEFT JOIN repo_blob_analysis a ON a.blob=b.id WHERE b.digest=? AND b.language=?""",
                                         (entry.blob_digest, language)).fetchone()
                 if prior:
-                    blob_id, size = prior
+                    blob_id, size, version = prior
                     if size != entry.size:
                         raise ValueError("blob size does not match the reviewed manifest")
+                    if version != _ANALYSIS_VERSION:
+                        self._scan_blob(entry, language, read, blob_id)
                 else:
-                    blob_id = self._add_blob(entry, language, read)
+                    blob_id = self._scan_blob(entry, language, read)
                     new_blobs += 1
-                self.db.execute("INSERT INTO repo_file VALUES (?, ?, ?, ?)", (*key, entry.path, blob_id))
+                self.db.execute("INSERT OR IGNORE INTO repo_file VALUES (?, ?, ?, ?)", (*key, entry.path, blob_id))
                 units = self.db.execute("SELECT id, kind, symbol, first, last FROM repo_unit WHERE blob=?", (blob_id,))
-                self.db.executemany("INSERT INTO repo_citation VALUES (?, ?, ?, ?, ?)", (
+                self.db.executemany("INSERT OR IGNORE INTO repo_citation VALUES (?, ?, ?, ?, ?)", (
                     ("repo:" + sha256(_encoded([*key, entry.path, entry.blob_digest, *unit[1:]])),
                      *key, entry.path, unit[0]) for unit in units
                 ))
             if snapshot.revision != self._head() or any(not self._permit(snapshot.revision, entry.path)
                                                          for entry, _ in selected):
                 raise PermissionError("source authority changed during ingestion")
+            self.db.execute("INSERT OR REPLACE INTO repo_snapshot_analysis VALUES (?, ?, ?)", (*key, _ANALYSIS_VERSION))
             return ScanResult(indexed, excluded, new_blobs, False)
 
     def _hits(self, rows: Iterator[tuple], limit: int) -> list[SourceHit]:
@@ -310,7 +337,10 @@ class RepositoryIndex:
                                   (self.repository, revision))
         citations = [SourceCitation(*fields) for *fields, _ in anchors if fields[3] in files]
         graph = build_graph(files, citations)
-        return graph if historical or revision == self._head() else ()
+        if (not historical and revision != self._head()
+                or any(not self._permit(revision, path) for path in files)):
+            return ()
+        return graph
 
     def impact(self, node: Node, *, revision: str | None = None) -> tuple[Edge, ...]:
         """Return direct incoming and outgoing dependencies for a graph node."""

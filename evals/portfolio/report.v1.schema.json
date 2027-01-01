@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/evals/portfolio/report.v1.schema.json",
+  "title": "Local model portfolio report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "platform",
+    "architecture",
+    "python_version",
+    "visible_cpu_count",
+    "case_digest",
+    "image_frames_per_case",
+    "runs",
+    "candidate_inventory"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "platform": {
+      "type": "string",
+      "minLength": 1
+    },
+    "architecture": {
+      "type": "string",
+      "minLength": 1
+    },
+    "python_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visible_cpu_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "case_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "image_frames_per_case": {
+      "const": 1
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_id",
+          "model_digest",
+          "engine",
+          "target",
+          "quantization",
+          "context_limit",
+          "fixture_padding",
+          "state",
+          "ranking",
+          "cases",
+          "attempts",
+          "expected_outcomes",
+          "metrics"
+        ],
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "engine": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantization": {
+            "type": "string",
+            "minLength": 1
+          },
+          "context_limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fixture_padding": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "synthetic_measured",
+              "unqualified_measurement"
+            ]
+          },
+          "ranking": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attempts",
+              "correct"
+            ],
+            "properties": {
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "correct": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "capability",
+                    "state"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "capability": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "const": "not_run"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "capability",
+                    "state",
+                    "attempts",
+                    "expected_outcomes",
+                    "statuses",
+                    "metrics"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "capability": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "state": {
+                      "const": "measured"
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expected_outcomes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "statuses": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "metrics": {
+                      "$ref": "#/$defs/metrics"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expected_outcomes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/metrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "candidate_inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "upstream",
+          "paths",
+          "state",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "upstream": {
+            "type": "string",
+            "format": "uri"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "state": {
+            "const": "unqualified"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "p50_wall_ms",
+        "p95_wall_ms",
+        "load_ms",
+        "first_token_ms",
+        "input_tokens",
+        "output_tokens",
+        "peak_worker_rss_bytes",
+        "peak_process_tree_rss_bytes",
+        "peak_device_bytes",
+        "output_tokens_per_second_end_to_end"
+      ],
+      "properties": {
+        "p50_wall_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "p95_wall_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "load_ms": {
+          "$ref": "#/$defs/distribution"
+        },
+        "first_token_ms": {
+          "$ref": "#/$defs/distribution"
+        },
+        "input_tokens": {
+          "$ref": "#/$defs/distribution"
+        },
+        "output_tokens": {
+          "$ref": "#/$defs/distribution"
+        },
+        "peak_worker_rss_bytes": {
+          "$ref": "#/$defs/distribution"
+        },
+        "peak_process_tree_rss_bytes": {
+          "$ref": "#/$defs/distribution"
+        },
+        "peak_device_bytes": {
+          "$ref": "#/$defs/distribution"
+        },
+        "output_tokens_per_second_end_to_end": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "distribution": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "p50",
+            "p95",
+            "max"
+          ],
+          "properties": {
+            "p50": {
+              "type": "number",
+              "minimum": 0
+            },
+            "p95": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

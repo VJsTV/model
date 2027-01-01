@@ -1,0 +1,39 @@
+{
+  "schema_version": "1",
+  "catalogue_revision": "graph-fixture-v1",
+  "as_of": "2026-01-01",
+  "k": 3,
+  "cases": [
+    {"id": "fulldome", "class": "experience", "query": "artists experienced in fulldome projection", "relevance": {"artist-aurora-a": 1, "artist-near": 1, "artist-import": 1}},
+    {"id": "real-time-alias", "class": "experience", "query": "live graphics", "relevance": {"artist-aurora-a": 1, "artist-near": 1, "artist-import": 1}},
+    {"id": "interactive", "class": "experience", "query": "interactive installations", "relevance": {"artist-aurora-a": 2}},
+    {"id": "large-scale", "class": "experience", "query": "large-scale audiovisual productions", "relevance": {"artist-aurora-a": 2}},
+    {"id": "taxonomy", "class": "experience", "query": "immersive environments", "relevance": {"artist-aurora-a": 1, "artist-near": 1, "artist-import": 1}},
+    {"id": "named-and-credited", "class": "experience", "query": "Fold Pattern fulldome projection", "relevance": {"artist-import": 3}},
+    {"id": "venue-path", "class": "experience", "query": "Fixture Planetarium", "relevance": {"artist-aurora-a": 1, "artist-near": 1, "artist-import": 1}},
+    {"id": "festival-programme", "class": "experience", "query": "Night Light Festival", "relevance": {"artist-aurora-a": 1, "artist-near": 1, "artist-import": 1}},
+    {"id": "role-and-date", "class": "experience", "query": "live graphics", "role": "vj", "since": "2026-01-01", "relevance": {"artist-aurora-a": 2}},
+    {"id": "namesakes", "class": "identity", "query": "Auróra Grid", "relevance": {"artist-aurora-a": 1, "artist-aurora-b": 1}},
+    {"id": "exact-id", "class": "identity", "query": "artist-near", "relevance": {"artist-near": 2}},
+    {"id": "multilingual-alias", "class": "identity", "query": "オーロラ・グリッド", "relevance": {"artist-aurora-a": 2}},
+    {"id": "requirements-only", "class": "abstention", "query": "interactive installations", "kind": "studio", "relevance": {}},
+    {"id": "reported-use-only", "class": "abstention", "query": "Multichannel audio system", "relevance": {}},
+    {"id": "compatibility-only", "class": "abstention", "query": "Synthetic lighting control", "relevance": {}},
+    {"id": "private-tech", "class": "abstention", "query": "Hidden synthetic search term", "kind": "software", "relevance": {}},
+    {"id": "withdrawn-evidence", "class": "abstention", "query": "fulldome projection", "denied_evidence": ["graph:performance-1-demonstrates-fulldome"], "relevance": {}},
+    {"id": "missing-middle", "class": "abstention", "query": "Night Light Festival", "denied_evidence": ["graph:node-festival-2025"], "relevance": {}}
+  ],
+  "source_inventories": {
+    "jekyll_search_fixture": [
+      {"kind": "person", "id": "artist-aurora-a"},
+      {"kind": "project", "id": "project-1"},
+      {"kind": "performance", "id": "performance-1"},
+      {"kind": "performance", "id": "legacy-performance"}
+    ],
+    "jekyll_sitemap_fixture": [
+      {"kind": "project", "id": "project-1"},
+      {"kind": "event_edition", "id": "festival-2025"},
+      {"kind": "event_edition", "id": "retired-fixture-edition"}
+    ]
+  }
+}

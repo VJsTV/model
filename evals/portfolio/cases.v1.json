@@ -1,0 +1,17 @@
+{
+  "schema_version": "1",
+  "cases": [
+    {"id":"code-review","capability":"coding","prompt":"Review this synthetic code in fixture.py: def first(values): return values[0]. Propose a review note with path fixture.py and finding empty input.","output_schema":{"finding":"string"},"functions":{"review_note":{"path":"string"}},"expect":{"output":{"finding":"empty input"},"calls":[{"name":"review_note","arguments":{"path":"fixture.py"}}]}},
+    {"id":"diagnose-heartbeat","capability":"reasoning","prompt":"A scheduler reports a fresh tick. No frame has been observed. Answer exactly with the supported observation: Playback is unverified.","expect":"Playback is unverified."},
+    {"id":"duplicate-name","capability":"text","prompt":"Two fixture entries have display name Noor, separate identifiers a and b. State how many distinct entries there are. Answer exactly: Two distinct records.","expect":"Two distinct records."},
+    {"id":"caption-multilingual","capability":"vision","prompt":"Name the solid color in Spanish, then French, using lowercase words separated by a slash.","media":"blue","expect":"azul/bleu"},
+    {"id":"flicker-sampled-a","capability":"vision","prompt":"Report the color of this supplied sample using one English word.","media":"blue","expect":"blue"},
+    {"id":"flicker-sampled-b","capability":"vision","prompt":"Report the color of this supplied sample using one English word.","media":"red","expect":"red"},
+    {"id":"silent-clip","capability":"speech","prompt":"Transcribe speech from the supplied local fixture.","media":"silence","expect":""},
+    {"id":"duplicate-query","capability":"embedding","prompt":"Represent this query for retrieval: Noor a, the visual editor from York.","expect":"$vector"},
+    {"id":"duplicate-match","capability":"embedding","prompt":"Noor a edits visual sequences in York.","expect":"$vector"},
+    {"id":"duplicate-decoy","capability":"embedding","prompt":"Noor b does payroll in Cork.","expect":"$vector"},
+    {"id":"schema-malformed","capability":"text","prompt":"Return an object with a boolean checked field.","output_schema":{"checked":"boolean"},"expect_status":"invalid_output","fixture_only":true},
+    {"id":"memory-refusal","capability":"reasoning","prompt":"Replay a worker memory fault.","expect_status":"out_of_memory","fixture_only":true}
+  ]
+}

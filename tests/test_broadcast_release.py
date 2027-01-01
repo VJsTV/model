@@ -299,6 +299,38 @@ class ReleaseGateTests(unittest.TestCase):
                 restored.close()
 
 
+    def test_incomplete_ledger_snapshot_requires_owner_review(self):
+        release = candidate()
+        self.assertTrue(self.stage(release).allowed)
+        checkpoint = self.gate.checkpoint()
+        # Emulate an incomplete local backup without constructing another release.
+        with self.gate._db:
+            self.gate._db.execute("UPDATE broadcast_release SET manifest=? WHERE revision=1",
+                                  (b"incomplete stored data",))
+        rules = replace(self.rules, checkpoint=checkpoint)
+        self.assertEqual(self.activate(release, rules=rules).code, "release_ledger_inconsistent")
+        self.assertIsNone(self.gate.evidence_record(release.revision))
+        with self.assertRaises(ContractError):
+            self.gate.checkpoint()
+
+    def test_current_verification_requires_current_signer_and_fresh_playback(self):
+        release = candidate()
+        self.publish(release)
+        digest = sha256(release.bytes_to_sign()).hexdigest()
+        settings = {"machines": self.machines, "rules": self.rules, "now": LATER,
+                    "observations_current": lambda revision, digest, install, play, now:
+                    (revision, install, play) == (1, "install:1", "play:1")}
+        self.assertTrue(self.gate.current_verification(1, digest, **settings).allowed)
+        revoked = settings | {"machines": self.policy(revoked={"signer-a"})}
+        self.assertEqual(self.gate.current_verification(1, digest, **revoked).code, "signer_unavailable")
+        stale = settings | {"now": NOW + timedelta(minutes=5)}
+        self.assertEqual(self.gate.current_verification(1, digest, **stale).code, "playback_evidence_stale")
+        unavailable = settings | {"observations_current": lambda *_: False}
+        self.assertEqual(self.gate.current_verification(1, digest, **unavailable).code,
+                         "independent_evidence_not_current")
+        self.assertEqual(self.gate.last_verified_revision(), 1)
+
+
 class ManifestAndVerifierTests(unittest.TestCase):
     def test_v1_signature_encoding_is_unchanged_and_delegation_fails_closed(self):
         release = ReleaseManifest(1, "ch1", *A, "grant1", "signer-a", NOW + timedelta(minutes=30))

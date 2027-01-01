@@ -1,0 +1,1246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "identity_snapshot_digest",
+    "nodes",
+    "aliases",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "revision": {
+      "$ref": "#/$defs/id"
+    },
+    "identity_snapshot_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nodes": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "$ref": "#/$defs/alias"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 50000,
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "studio",
+            "collective",
+            "team",
+            "client",
+            "project",
+            "work",
+            "performance",
+            "recording",
+            "media_edition",
+            "asset",
+            "scene",
+            "loop_pack",
+            "reference",
+            "festival",
+            "event_edition",
+            "venue",
+            "location",
+            "installation",
+            "exhibition",
+            "software",
+            "hardware",
+            "system",
+            "protocol",
+            "technique",
+            "aesthetic",
+            "format",
+            "capability",
+            "institution",
+            "museum"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "visibility",
+        "proof"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "proof": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/proof"
+        },
+        "period": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/period"
+        }
+      }
+    },
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "text",
+        "visibility",
+        "proof"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "text": {
+          "$ref": "#/$defs/label"
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "proof": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/proof"
+        },
+        "period": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/period"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "relation",
+        "target",
+        "visibility",
+        "proof"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/key"
+        },
+        "relation": {
+          "enum": [
+            "part_of_project",
+            "performance_of",
+            "recording_of",
+            "media_edition_of",
+            "asset_of",
+            "scene_of",
+            "part_of_pack",
+            "references",
+            "edition_of_festival",
+            "programmed_at",
+            "held_at",
+            "located_in",
+            "commissioned_by",
+            "verified_use",
+            "reported_use",
+            "compatible_with",
+            "demonstrates",
+            "has_aesthetic",
+            "has_format",
+            "requires",
+            "narrower_than",
+            "hosted_by",
+            "operated_by"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/key"
+        },
+        "visibility": {
+          "enum": [
+            "PUBLIC",
+            "RESTRICTED",
+            "PRIVATE"
+          ]
+        },
+        "proof": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/proof"
+        },
+        "period": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/creative-identities.schema.json#/$defs/period"
+        },
+        "occurred_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "specification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/specification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "part_of_project"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "project"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "performance_of"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "performance"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "installation",
+                      "work"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "recording_of"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "recording"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "performance"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "media_edition_of"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "media_edition"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "recording"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "asset_of"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "asset"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "loop_pack",
+                      "media_edition",
+                      "recording"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "scene_of"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "scene"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "media_edition",
+                      "recording"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "part_of_pack"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "recording",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "loop_pack"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "references"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "recording",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "reference"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "edition_of_festival"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "event_edition"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "festival"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "programmed_at"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "event_edition"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "held_at"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "event_edition",
+                      "exhibition",
+                      "installation",
+                      "performance"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "venue"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "located_in"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "location",
+                      "venue",
+                      "institution",
+                      "museum"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "location"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "commissioned_by"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "client",
+                      "collective",
+                      "studio",
+                      "institution",
+                      "museum"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "verified_use"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "reported_use"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "compatible_with"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "demonstrates"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "capability",
+                      "technique"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "has_aesthetic"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "aesthetic"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "has_format"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "format"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "requires"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "capability",
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "narrower_than"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "aesthetic",
+                      "capability",
+                      "format",
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system",
+                      "technique"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "aesthetic",
+                      "capability",
+                      "format",
+                      "hardware",
+                      "protocol",
+                      "software",
+                      "system",
+                      "technique"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "not": {
+                  "const": "requires"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "specification": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "hosted_by"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "event_edition",
+                      "exhibition",
+                      "installation",
+                      "performance",
+                      "project",
+                      "work"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "institution",
+                      "museum"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "relation": {
+                "const": "operated_by"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "venue"
+                    ]
+                  }
+                }
+              },
+              "target": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "institution",
+                      "museum"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "specification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metric",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "metric": {
+          "enum": [
+            "width",
+            "height",
+            "frame_rate",
+            "projector_count",
+            "audio_channels",
+            "luminous_flux",
+            "latency"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000000
+        },
+        "unit": {
+          "enum": [
+            "Hz",
+            "count",
+            "lm",
+            "ms",
+            "px"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "width"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "px"
+              },
+              "value": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "height"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "px"
+              },
+              "value": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "frame_rate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "Hz"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "projector_count"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "count"
+              },
+              "value": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "audio_channels"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "count"
+              },
+              "value": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "luminous_flux"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "lm"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "metric": {
+                "const": "latency"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "unit": {
+                "const": "ms"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

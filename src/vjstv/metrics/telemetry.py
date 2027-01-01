@@ -11,7 +11,7 @@ _SERIES = ("queue_wait_ms", "service_ms", "load_ms", "first_token_ms", "worker_c
            "decode_tokens_per_second")
 _OUTCOMES = frozenset({"completed", "health", "cancelled", "timeout", "queue_saturated", "disabled",
     "model_unavailable", "invalid_input", "invalid_output", "input_budget", "context_budget", "output_budget",
-    "purpose_denied", "capability_unavailable", "out_of_memory", "runtime_error", "worker_failed"})
+    "purpose_denied", "capability_unavailable", "out_of_memory", "model_load_failed", "runtime_error", "worker_failed"})
 
 
 def distribution(samples):

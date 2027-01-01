@@ -92,6 +92,7 @@ def _country(value):
 class OrganizationKind(StrEnum):
     COMPANY = "company"
     AGENCY = "agency"
+    PRODUCTION_COMPANY = "production_company"
 
 
 class Objective(StrEnum):
@@ -106,6 +107,9 @@ class Format(StrEnum):
     SPONSORED_PERFORMANCE = "sponsored_performance"
     PLATFORM_CARD = "platform_card"
     COMMISSIONED_INSTALLATION = "commissioned_installation"
+    FESTIVAL_PARTNERSHIP = "festival_partnership"
+    VENUE_PARTNERSHIP = "venue_partnership"
+    PROMOTED_EVENT = "promoted_event"
 
 
 class Intent(StrEnum):
@@ -275,6 +279,7 @@ class CampaignBrief:
     creative_restrictions: tuple[str, ...]
     required_approvers: tuple[str, ...]
     intake: EvidenceRef
+    additional_formats: tuple[Format, ...] = ()
 
     def __post_init__(self):
         for value in (self.tenant, self.id, self.brand_id, self.requester_org):
@@ -296,25 +301,43 @@ class CampaignBrief:
         _refs((self.intake,))
         if self.intake.classification is Visibility.PUBLIC:
             raise ContractError("current advertising intent requires separately verified intake")
+        if (
+            not isinstance(self.additional_formats, tuple) or len(self.additional_formats) >= len(Format)
+            or any(not isinstance(item, Format) or item is self.fit.format for item in self.additional_formats)
+            or len(set(self.additional_formats)) != len(self.additional_formats)
+        ):
+            raise ContractError("invalid additional campaign formats")
+        object.__setattr__(self, "additional_formats", tuple(sorted(self.additional_formats)))
+
+    @property
+    def formats(self):
+        return frozenset((self.fit.format, *self.additional_formats))
 
     def to_wire(self):
-        return {
+        wire = {
             "schema_version": "1", **asdict(self), "received_at": _stamp(self.received_at),
             "respond_by": _stamp(self.respond_by), "window": self.window.to_wire(), "fit": self.fit.to_wire(),
             "exclusivity_categories": list(self.exclusivity_categories),
             "creative_restrictions": list(self.creative_restrictions),
             "required_approvers": list(self.required_approvers),
         }
+        if self.additional_formats:
+            wire["additional_formats"] = list(self.additional_formats)
+        else:
+            wire.pop("additional_formats")
+        return wire
 
     @classmethod
     def parse(cls, raw):
-        _wire_object(raw, {"schema_version", *cls.__dataclass_fields__})
+        _wire_object(raw, {"schema_version", *cls.__dataclass_fields__} - {"additional_formats"},
+                     {"additional_formats"})
         require_version(raw["schema_version"])
         return cls(raw["tenant"], raw["id"], raw["revision"], raw["brand_id"], raw["requester_org"],
                    _time(raw["received_at"]), _time(raw["respond_by"]), Window.parse(raw["window"]),
                    Fit.parse(raw["fit"]), raw["currency"], raw["budget_minor"],
                    _tuple(raw["exclusivity_categories"]), _tuple(raw["creative_restrictions"]),
-                   _tuple(raw["required_approvers"]), EvidenceRef.parse(raw["intake"]))
+                   _tuple(raw["required_approvers"]), EvidenceRef.parse(raw["intake"]),
+                   _tuple(raw.get("additional_formats", []), lambda item: _enum(Format, item), limit=len(Format) - 1))
 
     @property
     def fingerprint(self):
@@ -382,7 +405,7 @@ class Catalogue:
         object.__setattr__(self, "observations", merge_observations(self.observations))
         for company in companies.values():
             self.lineage(company.id, companies)
-        if any(brand.company_id not in companies or companies[brand.company_id].kind is not OrganizationKind.COMPANY
+        if any(brand.company_id not in companies or companies[brand.company_id].kind is OrganizationKind.AGENCY
                for brand in brands.values()):
             raise ContractError("brand requires a reviewed owning company")
         if any(row.tenant != self.tenant or row.brand_id not in brands or row.requester_org not in companies
@@ -437,7 +460,7 @@ class Catalogue:
             if company_id in seen or company_id not in available or len(chain) >= 32:
                 raise ContractError("invalid company ancestry")
             company = available[company_id]
-            if chain and company.kind is not OrganizationKind.COMPANY:
+            if chain and company.kind is OrganizationKind.AGENCY:
                 raise ContractError("a parent organization must be a company")
             chain.append(company)
             seen.add(company_id)
@@ -549,6 +572,17 @@ class Prospects:
         return None
 
     def rank(self, scope, desired: Fit, *, limit=10, history_days=1095):
+        day, rows = self._rank(scope, desired, limit, history_days, by_organization=False)
+        return {"schema_version": "1", "kind": "organization_prospects", "method": "partnership-fit-v1",
+                "as_of": day.isoformat(), "prospects": rows}
+
+    def prioritize_organizations(self, scope, desired: Fit, *, limit=10, history_days=1095):
+        """Return at most one reviewed brand opportunity per ultimate corporate owner."""
+        day, rows = self._rank(scope, desired, limit, history_days, by_organization=True)
+        return {"schema_version": "1", "kind": "prioritized_organizations", "method": "organization-fit-v1",
+                "as_of": day.isoformat(), "organizations": rows}
+
+    def _rank(self, scope, desired: Fit, limit, history_days, *, by_organization):
         if not isinstance(desired, Fit) or type(limit) is not int or not 1 <= limit <= 50 or (
             type(history_days) is not int or not 1 <= history_days <= 3650
         ):
@@ -611,7 +645,8 @@ class Prospects:
                         requester = companies[newest.requester_org]
                         authority = mandates.get((requester.id, brand.id, newest.id, newest.revision))
                         intent_refs += requester.evidence + (authority.evidence if authority is not None else ())
-                        if matched := fit_reasons(newest.fit, desired):
+                        fit = replace(newest.fit, format=desired.format) if desired.format in newest.formats else newest.fit
+                        if matched := fit_reasons(fit, desired):
                             verified = (sum(points for _, points in matched), newest.id, False, matched, intent_refs)
                             fit_sources.append(verified)
             fit_sources = [row for row in fit_sources if any(name != "territory" for name, _ in row[3])]
@@ -627,25 +662,39 @@ class Prospects:
                 Intent.REVIEW: "verify_intake",
             }[state]
             evidence = refs + fit_refs + intent_refs
-            ranked.append((brand, state, evidence, reported_campaign, {
+            ranked.append((brand, chain[-1], state, evidence, reported_campaign, {
                 "company_id": chain[0].id, "company_name": chain[0].name, "parent_companies": [row.id for row in chain[1:]],
                 "brand_id": brand.id, "brand_name": brand.name, "category": brand.category, "score": best[0],
                 "signals": [name for name, _ in best[3]], "confidence": confidence, "intent": state.value,
                 "relevant_sponsorship_history": historical_fit, "next_human_action": next_action,
                 "citations": citations(evidence),
             }))
+        def order(entry):
+            brand, _, _, _, campaign, row = entry
+            relevant_inbound = campaign is not None and (
+                campaign.fit.objective, campaign.fit.format, campaign.fit.territory
+            ) == (desired.objective, desired.format, desired.territory)
+            return (-row["score"], by_organization and not relevant_inbound, brand.id)
+
         result = []
-        for brand, state, evidence, campaign, row in sorted(ranked, key=lambda entry: (-entry[4]["score"], entry[0].id)):
+        seen = set()
+        for brand, parent, state, evidence, campaign, row in sorted(ranked, key=order):
+            if by_organization and parent.id in seen:
+                continue
             if (self._identity(scope, catalogue, brand, companies) and self.current(scope, evidence)
                     and (state is Intent.SPECULATIVE or self.permitted(scope, Access.CAMPAIGN))
                     and (campaign is None or self.campaign(scope, campaign.id, campaign.revision) == (campaign, brand))):
-                result.append(row)
+                if by_organization:
+                    row = {"organization_id": parent.id, "organization_name": parent.name,
+                           "organization_kind": parent.kind.value, "representative_prospect": row}
+                    seen.add(parent.id)
+                result.append((state, row))
                 if len(result) == limit:
                     break
         if not self.permitted(scope, Access.PROSPECT):
             raise PermissionError("partnership scope unavailable")
-        return {"schema_version": "1", "kind": "organization_prospects", "method": "partnership-fit-v1",
-                "as_of": day.isoformat(), "prospects": result}
+        private_allowed = self.permitted(scope, Access.CAMPAIGN)
+        return day, [row for state, row in result if state is Intent.SPECULATIVE or private_allowed]
 
     def programming(self, scope, campaign_id, revision, programmes, *, limit=5):
         if type(limit) is not int or not 1 <= limit <= 20:
@@ -655,10 +704,10 @@ class Prospects:
         if verified:
             brief, brand = verified
             for item in _records(programmes, Programme, lambda row: row.id).values():
-                if (item.fit.format != brief.fit.format or item.fit.territory != brief.fit.territory
+                if (item.fit.format not in brief.formats or item.fit.territory != brief.fit.territory
                         or not self.current(scope, item.evidence)):
                     continue
-                signals = fit_reasons(item.fit, brief.fit)
+                signals = fit_reasons(item.fit, replace(brief.fit, format=item.fit.format))
                 if any(key in {"audience", "programming", "objective"} for key, _ in signals):
                     rows.append((item, {"programme_id": item.id, "programme_revision": item.revision,
                                         "score": sum(points for _, points in signals),

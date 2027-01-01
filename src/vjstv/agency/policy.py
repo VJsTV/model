@@ -218,9 +218,40 @@ class RecordRef:
         _ids(self.record_id, self.project_revision)
 
 
+@dataclass(frozen=True, slots=True)
+class AgencyPolicyHead:
+    """Trusted checkpoint published separately from private database backups."""
+
+    tenant_id: str
+    revision: int
+    snapshot_id: str
+
+    def __post_init__(self):
+        _ids(self.tenant_id, self.snapshot_id)
+        if type(self.revision) is not int or not 1 <= self.revision < 2**53:
+            raise ContractError("invalid agency policy revision")
+
+    def to_wire(self) -> dict:
+        return {"schema_version": "1", "tenant_id": self.tenant_id,
+                "revision": self.revision, "snapshot_id": self.snapshot_id}
+
+    @classmethod
+    def parse(cls, raw: Mapping) -> AgencyPolicyHead:
+        if not isinstance(raw, Mapping) or raw.keys() != {"schema_version", "tenant_id", "revision", "snapshot_id"}:
+            raise ContractError("invalid agency policy checkpoint")
+        require_version(raw["schema_version"])
+        return cls(raw["tenant_id"], raw["revision"], raw["snapshot_id"])
+
+
 _SQL = """
 CREATE TABLE IF NOT EXISTS agency_epoch (
   tenant TEXT PRIMARY KEY, revision INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS agency_epoch_head (
+  tenant TEXT PRIMARY KEY, snapshot_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS agency_epoch_guard (
+  singleton INTEGER PRIMARY KEY CHECK (singleton=1)
 );
 CREATE TABLE IF NOT EXISTS agency_project (
   tenant TEXT, project TEXT, revision TEXT NOT NULL, PRIMARY KEY (tenant, project)
@@ -287,14 +318,25 @@ class AgencyPolicy:
 
     def __init__(
         self, path: str | Path = ":memory:", *, clock: Callable[[], datetime] | None = None,
+        current_head: Callable[[str], AgencyPolicyHead | None] | None = None,
     ) -> None:
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._lock = RLock()
         self._contexts: dict[str, tuple[AgencyContext, Action]] = {}
+        self._current_head = current_head
         self._db = sqlite3.connect(_private_database(path), isolation_level=None, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA temp_store=MEMORY")
-        self._db.executescript(_SQL)
+        try:
+            self._db.executescript(_SQL)
+            with self._transaction() as db:
+                if current_head is not None:
+                    db.execute("INSERT OR IGNORE INTO agency_epoch_guard VALUES (1)")
+                elif db.execute("SELECT 1 FROM agency_epoch_guard").fetchone():
+                    raise ContractError("agency database requires its current policy authority")
+        except BaseException:
+            self._db.close()
+            raise
 
     def close(self) -> None:
         with self._lock:
@@ -317,6 +359,34 @@ class AgencyPolicy:
             "INSERT INTO agency_epoch VALUES (?, 1) ON CONFLICT(tenant) "
             "DO UPDATE SET revision = revision + 1", (tenant,),
         )
+        db.execute(
+            "INSERT INTO agency_epoch_head VALUES (?, ?) ON CONFLICT(tenant) "
+            "DO UPDATE SET snapshot_id=excluded.snapshot_id", (tenant, uuid4().hex),
+        )
+
+    @staticmethod
+    def _policy_head(db, tenant: str) -> AgencyPolicyHead | None:
+        row = db.execute(
+            "SELECT revision, snapshot_id FROM agency_epoch JOIN agency_epoch_head USING(tenant) WHERE tenant=?",
+            (tenant,),
+        ).fetchone()
+        return AgencyPolicyHead(tenant, row["revision"], row["snapshot_id"]) if row else None
+
+    def checkpoint(self, tenant: str) -> AgencyPolicyHead | None:
+        """Read the local head for trusted publication after an authorized change."""
+        _ids(tenant)
+        with self._transaction() as db:
+            return self._policy_head(db, tenant)
+
+    def _current(self, db, tenant: str) -> bool:
+        if self._current_head is None:
+            return True
+        local = self._policy_head(db, tenant)
+        try:
+            live = self._current_head(tenant)
+        except Exception:
+            return False
+        return isinstance(live, AgencyPolicyHead) and local == live
 
     @staticmethod
     def _epoch(db: sqlite3.Connection, tenant: str) -> str | None:
@@ -396,8 +466,9 @@ class AgencyPolicy:
             (*scope.key, scope.purpose, actor, owner, *AgencyPolicy._scope_values(scope)),
         )
 
-    @staticmethod
-    def _require_owner(db, scope: Scope, principal: str):
+    def _require_owner(self, db, scope: Scope, principal: str):
+        if not self._current(db, scope.tenant_id):
+            raise AgencyDenied()
         subject = AgencyPolicy._subject(db, scope.tenant_id, scope.subject_id)
         if subject is None or subject["owner"] != principal or subject["status"] != "verified":
             raise AgencyDenied()
@@ -529,6 +600,7 @@ class AgencyPolicy:
             principal != context.actor_id or now >= _instant(context.expires_at)
             or self._contexts.get(context.context_id) != (context, action)
             or self._epoch(db, tenant) != context.policy_revision
+            or not self._current(db, tenant)
         ):
             return None
         project_row = db.execute(
@@ -547,6 +619,7 @@ class AgencyPolicy:
             action not in _ROLE_ACTIONS[role] or purpose not in _ROLE_PURPOSES[role]
             or not fields <= _ROLE_FIELDS[role] or (role == Role.ARTIST and principal != owner)
             or (action == Action.EXPORT and purpose != Purpose.PRIVACY)
+            or (purpose == Purpose.PRIVACY and Field.BRIEF in fields)
             or (Field.CONTACT in fields and purpose != Purpose.PRIVACY)
         ):
             return None
@@ -567,7 +640,7 @@ class AgencyPolicy:
             ).fetchone()
             if not self._active(mandate, fields, now, owner):
                 return None
-        return project_row["revision"]
+        return project_row["revision"] if self._current(db, tenant) else None
 
     @staticmethod
     def _audit(db, principal, context, action, allowed):

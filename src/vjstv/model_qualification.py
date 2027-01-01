@@ -8,13 +8,14 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-import sqlite3
+from typing import Protocol
 
 from .broadcast_security import require_instant
 from .contracts import ContractError, opaque_id, require_version
 from .evaluation import Score
 from .evaluation_data import Report, digest_object, fields, require_digest
 from .release_policy import SignatureVerifier
+from .research_ingestion import _open_private_index
 
 
 def _wire(raw):
@@ -145,6 +146,7 @@ class QualificationPolicy:
     max_false_refusals: int = 0
     max_report_age_hours: int = 24
     max_latency_p95_ms: int | None = None
+    required_domains: tuple[str, ...] = ()
 
     def __post_init__(self):
         for value in (self.dataset_digest, self.holdout_digest, self.evidence_digest, self.policy_digest):
@@ -161,6 +163,13 @@ class QualificationPolicy:
             _integer(value, 0, 4096)
         if self.embedding_dimensions is not None:
             _integer(self.embedding_dimensions, 1, 65536)
+        if not isinstance(self.required_domains, tuple) or len(self.required_domains) > 64:
+            raise ContractError("invalid required qualification domains")
+        for domain in self.required_domains:
+            opaque_id(domain, "qualification domain")
+        if len(set(self.required_domains)) != len(self.required_domains):
+            raise ContractError("duplicate required qualification domain")
+        object.__setattr__(self, "required_domains", tuple(sorted(self.required_domains)))
 
     @property
     def digest(self):
@@ -171,6 +180,55 @@ class QualificationPolicy:
 class Decision:
     allowed: bool
     reason: str
+
+
+@dataclass(frozen=True, slots=True)
+class ActivationPin:
+    generation: int
+    manifest_digest: str
+    approval_digest: str
+
+    def __post_init__(self):
+        _integer(self.generation, 1, 2**53 - 1)
+        require_digest(self.manifest_digest)
+        require_digest(self.approval_digest)
+
+
+class ActivationAuthority(Protocol):
+    def current(self, capability: str) -> ActivationPin | None: ...
+
+    def advance(self, capability: str, expected: ActivationPin | None, selected: ActivationPin) -> bool: ...
+
+
+class SQLiteActivationAuthority:
+    """Keep the live checkpoint in an owner-controlled restore domain."""
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path).resolve() if path != ":memory:" else None
+        self._db = _open_private_index(path)
+        self._db.execute("""CREATE TABLE IF NOT EXISTS activation_head (
+            capability TEXT PRIMARY KEY, generation INTEGER NOT NULL,
+            manifest_digest TEXT NOT NULL, approval_digest TEXT NOT NULL)""")
+
+    def close(self):
+        self._db.close()
+
+    def current(self, capability):
+        opaque_id(capability, "model capability")
+        row = self._db.execute("""SELECT generation, manifest_digest, approval_digest
+            FROM activation_head WHERE capability=?""", (capability,)).fetchone()
+        return ActivationPin(*row) if row is not None else None
+
+    def advance(self, capability, expected, selected):
+        if not isinstance(selected, ActivationPin) or selected.generation != (expected.generation + 1 if expected else 1):
+            return False
+        self._db.execute("BEGIN IMMEDIATE")
+        with self._db:
+            if self.current(capability) != expected:
+                return False
+            self._db.execute("INSERT OR REPLACE INTO activation_head VALUES (?, ?, ?, ?)",
+                             (capability, selected.generation, selected.manifest_digest, selected.approval_digest))
+        return True
 
 
 def _fractions(result):
@@ -193,6 +251,11 @@ def _review_scores(report, baseline, policy):
         return "critical_safety_failure"
     if not _complete(result):
         return "incomplete_evaluation"
+    domains = dict(report.domains)
+    if (not domains or len(domains) != len(report.domains) or not set(policy.required_domains) <= domains.keys()
+            or any(not _complete(row) for row in domains.values())
+            or any(sum(getattr(row, name) for row in domains.values()) != value for name, value in asdict(result).items())):
+        return "incomplete_domain_evaluation"
     if min(result.answerable, result.required_abstentions) < policy.minimum_per_disposition:
         return "insufficient_disposition_coverage"
     if (result.correct_abstentions != result.required_abstentions
@@ -213,7 +276,7 @@ def _review_scores(report, baseline, policy):
             or not baseline.score.safety_clear):
         return "baseline_unavailable"
     pairs = [(result, baseline.score)]
-    current_domains, baseline_domains = dict(report.domains), dict(baseline.domains)
+    current_domains, baseline_domains = domains, dict(baseline.domains)
     if current_domains.keys() != baseline_domains.keys():
         return "baseline_unavailable"
     pairs.extend((current_domains[name], baseline_domains[name]) for name in current_domains)
@@ -226,27 +289,26 @@ def _review_scores(report, baseline, policy):
 
 
 class ModelQualification:
-    """Store local activation receipts. Artifact staging and serving are caller-owned."""
+    """Stage signed local receipts and activate through a separate live authority."""
 
     def __init__(self, path: str | Path, *, current_policy: Callable[[str], QualificationPolicy],
                  artifact_ready: Callable[[ModelRelease], bool], reviewer_allowed: Callable[[str, str], bool],
-                 verifier: SignatureVerifier):
+                 verifier: SignatureVerifier, activation: ActivationAuthority):
+        if (isinstance(activation, SQLiteActivationAuthority) and path != ":memory:"
+                and Path(path).resolve() == activation.path):
+            raise ContractError("activation authority requires separate storage")
         self.current_policy = current_policy
         self.artifact_ready = artifact_ready
         self.reviewer_allowed = reviewer_allowed
         self.verifier = verifier
-        self.db = sqlite3.connect(path)
-        self.db.execute("""CREATE TABLE IF NOT EXISTS model_activation (
-            capability TEXT NOT NULL, generation INTEGER NOT NULL, manifest_digest TEXT UNIQUE NOT NULL,
-            manifest TEXT NOT NULL, policy_digest TEXT NOT NULL, reviewer TEXT NOT NULL,
-            approval_digest TEXT NOT NULL, PRIMARY KEY (capability, generation))""")
+        self.activation = activation
+        self.db = _open_private_index(path)
+        self.db.execute("""CREATE TABLE IF NOT EXISTS signed_model_activation (
+            manifest_digest TEXT PRIMARY KEY, capability TEXT NOT NULL, generation INTEGER NOT NULL,
+            manifest TEXT NOT NULL, approval TEXT NOT NULL, signature BLOB NOT NULL)""")
 
     def close(self):
         self.db.close()
-
-    def _head(self, capability):
-        return self.db.execute("""SELECT generation, manifest_digest, manifest, policy_digest, reviewer
-            FROM model_activation WHERE capability=? ORDER BY generation DESC LIMIT 1""", (capability,)).fetchone()
 
     def _live(self, manifest, policy, reviewer):
         return (manifest.bundle.evidence_digest == policy.evidence_digest
@@ -255,42 +317,71 @@ class ModelQualification:
                 and self.reviewer_allowed(reviewer, manifest.capability) is True
                 and self.artifact_ready(manifest) is True)
 
+    def _pin(self, approval, signature):
+        return ActivationPin(approval.generation, approval.manifest_digest,
+                             sha256(approval.bytes_to_sign() + signature).hexdigest())
+
+    def _receipt(self, capability, manifest_digest):
+        row = self.db.execute("""SELECT generation, manifest, approval, signature
+            FROM signed_model_activation WHERE capability=? AND manifest_digest=?""",
+                              (capability, manifest_digest)).fetchone()
+        if row is None:
+            return None
+        generation, manifest, approval, signature = row
+        manifest = ModelRelease.parse(json.loads(manifest))
+        approval = Approval.parse(json.loads(approval))
+        if (manifest.capability != capability or manifest.digest != manifest_digest
+                or approval.manifest_digest != manifest_digest or approval.generation != generation
+                or not isinstance(signature, bytes) or not 1 <= len(signature) <= 512
+                or self.verifier.verify(approval.bytes_to_sign(), signature, approval.reviewer) is not True):
+            return None
+        return manifest, approval, self._pin(approval, signature)
+
     def active(self, capability: str) -> ModelRelease | None:
         opaque_id(capability, "model capability")
         try:
-            head = self._head(capability)
-            if head is not None:
-                manifest = ModelRelease.parse(json.loads(head[2]))
-                policy = self.current_policy(capability)
-                if (manifest.digest == head[1] and self._live(manifest, policy, head[4])
-                        and self.current_policy(capability) == policy and self._head(capability) == head):
-                    return manifest
+            head = self.activation.current(capability)
+            if head is None:
+                return None
+            receipt = self._receipt(capability, head.manifest_digest)
+            if receipt is None or receipt[2] != head:
+                return None
+            manifest, approval, _ = receipt
+            policy = self.current_policy(capability)
+            if (self._live(manifest, policy, approval.reviewer)
+                    and self.current_policy(capability) == policy and self.activation.current(capability) == head):
+                return manifest
         except Exception:
             return None
         return None
 
     def _transition(self, manifest, approval, head, policy):
-        current_digest = head[1] if head else None
-        generation = head[0] + 1 if head else 1
+        current_digest = head.manifest_digest if head else None
+        generation = head.generation + 1 if head else 1
         if approval.expected_active != current_digest or approval.generation != generation:
             return "stale_activation"
-        if head and policy.baseline_digest is None:
-            return "baseline_required"
+        current = None
+        if head:
+            receipt = self._receipt(manifest.capability, current_digest)
+            if receipt is None or receipt[2] != head:
+                return "activation_history_unavailable"
+            current = receipt[0]
+            if policy.baseline_digest is None:
+                return "baseline_required"
+            if policy.baseline_digest != current.evaluation_digest:
+                return "baseline_not_current"
         if approval.action == "promote":
             if manifest.requalifies is not None or manifest.rollback_target != current_digest:
                 return "invalid_promotion_lineage"
         else:
-            if head is None or manifest.requalifies is None:
+            if current is None or manifest.requalifies is None:
                 return "missing_rollback_target"
-            current = ModelRelease.parse(json.loads(head[2]))
             if current.rollback_target != manifest.requalifies:
                 return "wrong_rollback_target"
-            prior = self.db.execute("SELECT manifest FROM model_activation WHERE capability=? AND manifest_digest=?",
-                                    (manifest.capability, manifest.requalifies)).fetchone()
-            if not prior:
+            prior = self._receipt(manifest.capability, manifest.requalifies)
+            if prior is None:
                 return "missing_rollback_target"
-            restored = ModelRelease.parse(json.loads(prior[0]))
-            # Current evidence and policy replace the previous authorization snapshot.
+            restored = prior[0]
             historical_bundle = replace(restored.bundle, evidence_digest=policy.evidence_digest,
                                         policy_digest=policy.policy_digest)
             if (manifest.bundle != historical_bundle or manifest.rollback_target != restored.rollback_target
@@ -298,37 +389,47 @@ class ModelQualification:
                 return "rollback_bundle_mismatch"
         return None
 
+    def _stage(self, manifest, approval, signature):
+        receipt = self._receipt(manifest.capability, manifest.digest)
+        if receipt is not None:
+            return receipt[2] == self._pin(approval, signature)
+        self.db.execute("INSERT INTO signed_model_activation VALUES (?, ?, ?, ?, ?, ?)",
+                        (manifest.digest, manifest.capability, approval.generation, _wire(manifest.to_wire()).decode(),
+                         _wire(approval.to_wire()).decode(), signature))
+        return True
+
     def activate(self, manifest: ModelRelease, report: Report, approval: Approval, signature: bytes, *,
                  now: datetime, baseline: Report | None = None) -> Decision:
         require_instant(now)
-        self.db.execute("BEGIN IMMEDIATE")
         try:
+            head = self.activation.current(manifest.capability)
+            policy = self.current_policy(manifest.capability)
+            if (approval.expires_at <= now or approval.manifest_digest != manifest.digest
+                    or approval.qualification_policy_digest != policy.digest or approval.reviewer == manifest.builder
+                    or approval.reviewer == report.runner_id or report.runner_id == manifest.builder
+                    or not isinstance(signature, bytes) or not 1 <= len(signature) <= 512
+                    or self.verifier.verify(approval.bytes_to_sign(), signature, approval.reviewer) is not True):
+                return Decision(False, "approval_invalid")
+            if (manifest.evaluation_digest != report.digest or report.bundle_digest != manifest.bundle.digest
+                    or report.dataset_digest != policy.dataset_digest or report.holdout_digest != policy.holdout_digest):
+                return Decision(False, "evaluation_binding_mismatch")
+            if (report.observed_at is None or report.observed_at > now
+                    or now - report.observed_at > timedelta(hours=policy.max_report_age_hours)):
+                return Decision(False, "evaluation_stale")
+            reason = _review_scores(report, baseline, policy) or self._transition(manifest, approval, head, policy)
+            if reason:
+                return Decision(False, reason)
+            if not self._live(manifest, policy, approval.reviewer) or self.current_policy(manifest.capability) != policy:
+                return Decision(False, "bundle_or_authority_unavailable")
+            # A staged receipt is inert until the independent checkpoint selects it.
+            self.db.execute("BEGIN IMMEDIATE")
             with self.db:
-                head = self._head(manifest.capability)
-                policy = self.current_policy(manifest.capability)
-                if (approval.expires_at <= now or approval.manifest_digest != manifest.digest
-                        or approval.qualification_policy_digest != policy.digest or approval.reviewer == manifest.builder
-                        or approval.reviewer == report.runner_id or report.runner_id == manifest.builder
-                        or not isinstance(signature, bytes) or not signature
-                        or self.verifier.verify(approval.bytes_to_sign(), signature, approval.reviewer) is not True):
-                    return Decision(False, "approval_invalid")
-                if (manifest.evaluation_digest != report.digest or report.bundle_digest != manifest.bundle.digest
-                        or report.dataset_digest != policy.dataset_digest or report.holdout_digest != policy.holdout_digest):
-                    return Decision(False, "evaluation_binding_mismatch")
-                if (report.observed_at is None or report.observed_at > now
-                        or now - report.observed_at > timedelta(hours=policy.max_report_age_hours)):
-                    return Decision(False, "evaluation_stale")
-                reason = _review_scores(report, baseline, policy) or self._transition(manifest, approval, head, policy)
-                if reason:
-                    return Decision(False, reason)
-                if not self._live(manifest, policy, approval.reviewer) or self.current_policy(manifest.capability) != policy:
-                    return Decision(False, "bundle_or_authority_unavailable")
-                if self.db.execute("SELECT 1 FROM model_activation WHERE manifest_digest=?", (manifest.digest,)).fetchone():
-                    return Decision(False, "manifest_already_activated")
-                self.db.execute("INSERT INTO model_activation VALUES (?, ?, ?, ?, ?, ?, ?)",
-                                (manifest.capability, approval.generation, manifest.digest, _wire(manifest.to_wire()).decode(),
-                                 policy.digest, approval.reviewer, sha256(approval.bytes_to_sign() + signature).hexdigest()))
-                return Decision(True, "qualified")
+                if not self._stage(manifest, approval, signature):
+                    return Decision(False, "manifest_receipt_conflict")
+            if not self._live(manifest, policy, approval.reviewer) or self.current_policy(manifest.capability) != policy:
+                return Decision(False, "bundle_or_authority_unavailable")
+            if not self.activation.advance(manifest.capability, head, self._pin(approval, signature)):
+                return Decision(False, "stale_activation")
+            return Decision(True, "qualified")
         except Exception:
             return Decision(False, "qualification_unavailable")
-

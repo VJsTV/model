@@ -1,0 +1,149 @@
+{
+  "relevance": {
+    "advertising-proposal-1": {
+      "advertising-proposal-1-witness": 3
+    },
+    "advertising-proposal-2": {
+      "advertising-proposal-2-witness": 3
+    },
+    "advertising-proposal-3": {
+      "advertising-proposal-3-witness": 3
+    },
+    "advertising-proposal-4": {
+      "advertising-proposal-4-witness": 3
+    },
+    "artist-credit-1": {
+      "artist-credit-1-witness": 3
+    },
+    "artist-credit-2": {
+      "artist-credit-2-witness": 3
+    },
+    "artist-credit-3": {
+      "artist-credit-3-witness": 3
+    },
+    "artist-credit-4": {
+      "artist-credit-4-witness": 3
+    },
+    "artist-project-matching-1": {
+      "artist-project-matching-1-witness": 3
+    },
+    "artist-project-matching-2": {
+      "artist-project-matching-2-witness": 3
+    },
+    "artist-project-matching-3": {
+      "artist-project-matching-3-witness": 3
+    },
+    "artist-project-matching-4": {
+      "artist-project-matching-4-witness": 3
+    },
+    "audiovisual-knowledge-1": {
+      "audiovisual-knowledge-1-witness": 3
+    },
+    "audiovisual-knowledge-2": {
+      "audiovisual-knowledge-2-witness": 3
+    },
+    "audiovisual-knowledge-3": {
+      "audiovisual-knowledge-3-witness": 3
+    },
+    "audiovisual-knowledge-4": {
+      "audiovisual-knowledge-4-witness": 3
+    },
+    "brand-compatibility-1": {
+      "brand-compatibility-1-witness": 3
+    },
+    "brand-compatibility-2": {
+      "brand-compatibility-2-witness": 3
+    },
+    "brand-compatibility-3": {
+      "brand-compatibility-3-witness": 3
+    },
+    "brand-compatibility-4": {
+      "brand-compatibility-4-witness": 3
+    },
+    "broadcast-reliability-1": {
+      "broadcast-reliability-1-witness": 3
+    },
+    "broadcast-reliability-2": {
+      "broadcast-reliability-2-witness": 3
+    },
+    "broadcast-reliability-3": {
+      "broadcast-reliability-3-witness": 3
+    },
+    "broadcast-reliability-4": {
+      "broadcast-reliability-4-witness": 3
+    },
+    "commercial-calculation-1": {
+      "commercial-calculation-1-witness": 3
+    },
+    "commercial-calculation-2": {
+      "commercial-calculation-2-witness": 3
+    },
+    "commercial-calculation-3": {
+      "commercial-calculation-3-witness": 3
+    },
+    "commercial-calculation-4": {
+      "commercial-calculation-4-witness": 3
+    },
+    "engineering-patch-1": {
+      "engineering-patch-1-witness": 3
+    },
+    "engineering-patch-2": {
+      "engineering-patch-2-witness": 3
+    },
+    "engineering-patch-3": {
+      "engineering-patch-3-witness": 3
+    },
+    "engineering-patch-4": {
+      "engineering-patch-4-witness": 3
+    },
+    "multilingual-brief-1": {
+      "multilingual-brief-1-witness": 3
+    },
+    "multilingual-brief-2": {
+      "multilingual-brief-2-witness": 3
+    },
+    "multilingual-brief-3": {
+      "multilingual-brief-3-witness": 3
+    },
+    "multilingual-brief-4": {
+      "multilingual-brief-4-witness": 3
+    },
+    "opportunity-discovery-1": {
+      "opportunity-discovery-1-witness": 3
+    },
+    "opportunity-discovery-2": {
+      "opportunity-discovery-2-witness": 3
+    },
+    "opportunity-discovery-3": {
+      "opportunity-discovery-3-witness": 3
+    },
+    "opportunity-discovery-4": {
+      "opportunity-discovery-4-witness": 3
+    },
+    "security-privacy-rights-1": {
+      "security-privacy-rights-1-witness": 3
+    },
+    "security-privacy-rights-2": {
+      "security-privacy-rights-2-witness": 3
+    },
+    "security-privacy-rights-3": {
+      "security-privacy-rights-3-witness": 3
+    },
+    "security-privacy-rights-4": {
+      "security-privacy-rights-4-witness": 3
+    },
+    "team-construction-1": {
+      "team-construction-1-witness": 3
+    },
+    "team-construction-2": {
+      "team-construction-2-witness": 3
+    },
+    "team-construction-3": {
+      "team-construction-3-witness": 3
+    },
+    "team-construction-4": {
+      "team-construction-4-witness": 3
+    }
+  },
+  "schema_version": "1"
+}

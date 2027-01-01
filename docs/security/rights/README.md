@@ -10,7 +10,7 @@ checkpoint outside restored cache and application snapshots. The prior flat
 
 ## Required scope
 
-A [v1 rights request](use.v1.schema.json) binds a licensee, edition, rendition and
+A [v1 rights request](../../../src/vjstv/schemas/v1/rights-use.schema.json) binds a licensee, edition, rendition and
 rendition revision to an exact route, action, purpose, territory and agreement
 bundle revision. The bundle contains current agreement terms with their individual
 revision IDs. Use a distinct purpose when the approved campaign or processing
@@ -65,3 +65,9 @@ PYTHONPATH=src python3.12 -m unittest discover -s tests -p test_rights_policy.py
 make check
 make demo
 ```
+
+Rights decisions recheck the evidence they used and the independent policy
+head before returning. If evidence changes as the engine evaluates another
+layer, a previously allowable use requires review. An explicit denial
+remains binding and withdrawn citations are withheld. A stored
+authorization must still pass the live revalidation boundary.

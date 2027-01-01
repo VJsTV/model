@@ -201,3 +201,19 @@ class RightsPolicyTests(unittest.TestCase):
         engine = RightsEngine(lambda: stale, lambda: self.authority, admit_evidence=revoke_during_read,
                               verify_consent_review=lambda _: False)
         self.assertIs(engine.decide(self.use, NOW).code, RightsReason.POLICY_STALE)
+
+    def test_source_withdrawal_during_other_layers_needs_no_policy_revision_change(self):
+        active = True
+
+        def admit(ref, _):
+            nonlocal active
+            if ref.evidence_id.startswith("evidence-"):
+                active = False
+            return active or ref.evidence_id != "rendition-lineage"
+
+        engine = RightsEngine(lambda: self.snapshot, lambda: self.authority, admit_evidence=admit,
+                              verify_consent_review=lambda _: False)
+        result = engine.decide(self.use, NOW)
+        self.assertIs(result.code, RightsReason.EVIDENCE_UNAVAILABLE)
+        self.assertIsNone(result.authorization)
+        self.assertFalse(result.citations)

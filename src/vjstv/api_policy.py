@@ -223,7 +223,8 @@ class ApiGate:
     def __init__(self, *, origins: frozenset[str], audience: str,
                  authenticate: Callable[[Authentication, ApiRequest, datetime], AuthenticatedRequest | None],
                  quota: Callable[[str, str, datetime], bool | None],
-                 moderate: Callable[[ApiRequest, dict], Moderation] | None = None):
+                 moderate: Callable[[ApiRequest, dict], Moderation] | None = None,
+                 proof_current: Callable[[AuthenticatedRequest], bool] | None = None):
         for origin in origins:
             try:
                 url = urlsplit(origin)
@@ -238,6 +239,19 @@ class ApiGate:
         self._authenticate = authenticate
         self._quota = quota
         self._moderate = moderate
+        self._proof_current = proof_current
+
+    def _proof_error(self, proof: AuthenticatedRequest | None) -> ApiDecision | None:
+        if proof is not None and self._proof_current is not None:
+            try:
+                current = self._proof_current(proof)
+            except Exception:
+                current = None
+            if current is False:
+                return ApiDecision(401, "authentication_denied")
+            if current is not True:
+                return ApiDecision(503, "authentication_unavailable")
+        return None
 
     def authorize(self, request: ApiRequest, now: datetime) -> ApiDecision:
         require_api_instant(now)
@@ -281,6 +295,8 @@ class ApiGate:
                     or not proof.issued_at <= now < proof.expires_at):
                 return ApiDecision(401, "authentication_denied")
             principal = proof.principal
+            if error := self._proof_error(proof):
+                return error
 
         if rule.quota is not None:
             try:
@@ -301,12 +317,16 @@ class ApiGate:
             if (rule.authentication is Authentication.SCHEDULER and proof.resource_id != body["channel_id"]
                     or rule.authentication is Authentication.CONFIRMATION and proof.resource_id != query["confirmation_id"]):
                 return ApiDecision(403, "resource_denied")
+        if error := self._proof_error(proof):
+            return error
         admission = ApiAdmission(rule.intent, principal, fingerprint, tuple(sorted({**query, **body}.items())))
         if rule.moderation:
             try:
                 finding = self._moderate(request, body) if self._moderate is not None else Moderation.UNAVAILABLE
             except Exception:
                 finding = Moderation.UNAVAILABLE
+            if error := self._proof_error(proof):
+                return error
             if finding is Moderation.CLEAR:
                 code = "review_required"
             elif finding is Moderation.FLAGGED:

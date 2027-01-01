@@ -12,6 +12,9 @@
       "$ref": "#/$defs/prospects"
     },
     {
+      "$ref": "#/$defs/organizations"
+    },
+    {
       "$ref": "#/$defs/programme"
     }
   ],
@@ -35,6 +38,18 @@
         }
       }
     },
+    "format": {
+      "enum": [
+        "channel_underwriting",
+        "sponsored_project",
+        "sponsored_performance",
+        "platform_card",
+        "commissioned_installation",
+        "festival_partnership",
+        "venue_partnership",
+        "promoted_event"
+      ]
+    },
     "fit": {
       "type": "object",
       "additionalProperties": false,
@@ -53,15 +68,7 @@
             "commissioned_visuals"
           ]
         },
-        "format": {
-          "enum": [
-            "channel_underwriting",
-            "sponsored_project",
-            "sponsored_performance",
-            "platform_card",
-            "commissioned_installation"
-          ]
-        },
+        "format": {"$ref": "#/$defs/format"},
         "territory": {
           "type": "string",
           "pattern": "^[A-Z]{2}$"
@@ -121,7 +128,8 @@
         "kind": {
           "enum": [
             "company",
-            "agency"
+            "agency",
+            "production_company"
           ]
         },
         "evidence": {
@@ -367,6 +375,12 @@
           },
           "maxItems": 32
         },
+        "additional_formats": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 7,
+          "items": {"$ref": "#/$defs/format"}
+        },
         "intake": {
           "$ref": "#/$defs/reviewedEvidence",
           "properties": {
@@ -433,6 +447,32 @@
             "$ref": "#/$defs/mandate"
           },
           "maxItems": 10000
+        }
+      }
+    },
+    "organizations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "kind", "method", "as_of", "organizations"],
+      "properties": {
+        "schema_version": {"const": "1"},
+        "kind": {"const": "prioritized_organizations"},
+        "method": {"const": "organization-fit-v1"},
+        "as_of": {"type": "string", "format": "date"},
+        "organizations": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["organization_id", "organization_name", "organization_kind", "representative_prospect"],
+            "properties": {
+              "organization_id": {"$ref": "common.schema.json#/$defs/opaqueId"},
+              "organization_name": {"type": "string", "minLength": 1, "maxLength": 160},
+              "organization_kind": {"enum": ["company", "production_company"]},
+              "representative_prospect": {"$ref": "#/$defs/prospects/properties/prospects/items"}
+            }
+          }
         }
       }
     },
