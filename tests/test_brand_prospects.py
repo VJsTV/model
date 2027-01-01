@@ -83,6 +83,34 @@ class ProspectTests(unittest.TestCase):
     def setUp(self):
         self.f = Fixture()
 
+    def test_organization_queue_ranks_corporate_groups_and_keeps_brand_evidence(self):
+        f = self.f
+        company = Company("studio", "Synthetic AV Production", OrganizationKind.PRODUCTION_COMPANY,
+                          (proof("production-identity"),))
+        brand = Brand("signal", company.id, "Signal", "av-production", "signal-r1", (proof("signal-identity"),))
+        request = brief(brand="spectrum")
+        f.catalogue = replace(f.catalogue, companies=(*f.catalogue.companies, company),
+                              brands=(*f.catalogue.brands, brand), campaigns=(request,),
+                              observations=(*f.catalogue.observations, observation("second-brand", "spectrum"),
+                                            observation("festival-installation", brand.id)))
+        self.assertEqual(len(f.rows()), 3)
+        queue = f.prospects.prioritize_organizations(SCOPE, FIT, limit=2)
+        group, independent = queue["organizations"]
+        self.assertEqual(group["organization_id"], "parent")
+        self.assertEqual(group["representative_prospect"]["brand_id"], "spectrum")
+        self.assertEqual(group["representative_prospect"]["intent"], Intent.INBOUND)
+        self.assertEqual(independent["organization_kind"], "production_company")
+        self.assertEqual(independent["representative_prospect"]["intent"], Intent.SPECULATIVE)
+        self.assertEqual(independent["representative_prospect"]["score"], 100)
+        self.assertNotIn("budget", json.dumps(queue))
+        f.campaign_access = False
+        queue = f.prospects.prioritize_organizations(SCOPE, FIT)
+        self.assertEqual(queue["organizations"][0]["representative_prospect"]["brand_id"], "prism")
+        self.assertNotIn("private-intake", json.dumps(queue))
+        f.withdrawn.add("parent-identity")
+        queue = f.prospects.prioritize_organizations(SCOPE, FIT)
+        self.assertEqual([row["organization_id"] for row in queue["organizations"]], ["studio"])
+
     def test_public_history_never_implies_active_intent_or_budget(self):
         row, = self.f.rows()
         self.assertEqual(row["intent"], Intent.SPECULATIVE)
