@@ -267,6 +267,22 @@ class Budget:
 
 
 @dataclass(frozen=True, slots=True)
+class Handoff:
+    source_task: str
+    approval_id: str
+    proposal_digest: str
+
+    def __post_init__(self):
+        identifier(self.source_task, self.approval_id)
+        require_digest(self.proposal_digest)
+
+    @classmethod
+    def parse(cls, raw):
+        _wire_object(raw, set(cls.__dataclass_fields__))
+        return cls(**raw)
+
+
+@dataclass(frozen=True, slots=True)
 class Request:
     task_id: str
     trace_id: str
@@ -274,24 +290,26 @@ class Request:
     instruction: str
     mode: Mode
     budget: Budget
+    handoff: Handoff | None = None
 
     def __post_init__(self):
         identifier(self.task_id, self.trace_id)
         if (not isinstance(self.scope, Scope) or not isinstance(self.mode, Mode) or not isinstance(self.budget, Budget)
                 or not isinstance(self.instruction, str) or not self.instruction.strip() or len(self.instruction) > 1024
+                or self.handoff is not None and (not isinstance(self.handoff, Handoff) or self.handoff.source_task == self.task_id)
                 or any(ord(char) < 32 and char not in "\r\n\t" for char in self.instruction)):
             raise ContractError("invalid local workflow request")
 
     @classmethod
     def parse(cls, raw):
-        _wire_object(raw, {"schema_version", *cls.__dataclass_fields__})
+        _wire_object(raw, {"schema_version", *cls.__dataclass_fields__} - {"handoff"}, {"handoff"})
         require_version(raw["schema_version"])
         try:
             mode = Mode(raw["mode"])
         except (ValueError, TypeError):
             raise ContractError("unknown agent execution mode") from None
         return cls(raw["task_id"], raw["trace_id"], Scope.parse(raw["scope"]), raw["instruction"], mode,
-                   Budget.parse(raw["budget"]))
+                   Budget.parse(raw["budget"]), Handoff.parse(raw["handoff"]) if raw.get("handoff") is not None else None)
 
 
 @dataclass(frozen=True, slots=True)
