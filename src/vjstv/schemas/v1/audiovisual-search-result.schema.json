@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/VJsTV/model/schemas/v1/audiovisual-search-result.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalogue_revision",
+    "mode",
+    "eligible_nodes",
+    "indexed_labels",
+    "hits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "catalogue_revision": {
+      "anyOf": [
+        {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/id"
+        },
+        {
+          "const": ""
+        }
+      ]
+    },
+    "mode": {
+      "enum": [
+        "lexical",
+        "hybrid"
+      ]
+    },
+    "eligible_nodes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "indexed_labels": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/hit"
+      },
+      "maxItems": 20
+    }
+  },
+  "$defs": {
+    "hit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "label",
+        "exact_id",
+        "lexical_label",
+        "experience",
+        "evidence"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/key"
+        },
+        "label": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/label"
+        },
+        "exact_id": {
+          "type": "boolean"
+        },
+        "semantic_model": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "lexical_label": {
+          "anyOf": [
+            {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/label"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "maxItems": 5
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feature",
+        "links",
+        "evidence"
+      ],
+      "properties": {
+        "feature": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/key"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "minItems": 2,
+          "maxItems": 5
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "relation",
+        "target",
+        "claim_id",
+        "evidence",
+        "occurred_on",
+        "version",
+        "specification",
+        "role",
+        "source_identity_id"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/key"
+        },
+        "relation": {
+          "enum": [
+            "part_of_project",
+            "performance_of",
+            "recording_of",
+            "media_edition_of",
+            "asset_of",
+            "scene_of",
+            "part_of_pack",
+            "references",
+            "edition_of_festival",
+            "programmed_at",
+            "held_at",
+            "hosted_by",
+            "operated_by",
+            "located_in",
+            "commissioned_by",
+            "verified_use",
+            "reported_use",
+            "compatible_with",
+            "demonstrates",
+            "has_aesthetic",
+            "has_format",
+            "requires",
+            "narrower_than",
+            "credited_on",
+            "member",
+            "collaborator",
+            "client"
+          ]
+        },
+        "target": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/key"
+        },
+        "claim_id": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/id"
+        },
+        "evidence": {
+          "$ref": "https://github.com/VJsTV/model/schemas/v1/evidence-ref.schema.json"
+        },
+        "occurred_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "specification": {
+          "anyOf": [
+            {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/specification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "enum": [
+                "vj",
+                "visual_artist",
+                "creative_director",
+                "developer",
+                "projection_mapping_specialist",
+                "audiovisual_technician",
+                "filmmaker",
+                "production_crew",
+                "production_studio"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_identity_id": {
+          "anyOf": [
+            {
+              "$ref": "https://github.com/VJsTV/model/schemas/v1/audiovisual-graph.schema.json#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
