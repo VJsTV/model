@@ -39,3 +39,26 @@ Synthetic cases cover malformed Liquid, dependency resolution, stale generated o
 missing logs and stale or withdrawn evidence. The sandbox test runs a heartbeat regression baseline and the proposed
 fix against the same oracle. Ruby, Node, browser and product API checks remain planned until run separately on
 operator-approved inputs. [CI issue #14](https://github.com/VJsTV/model/issues/14)
+
+## Independent patch qualification
+
+A passing reproducer establishes the behavior of one fixture plan. Run a
+separate registered holdout on the exact proposed bytes before calling a
+repair qualified for review. The qualification API uses the existing broker,
+requires the same target path and function with disjoint arguments, and
+compares source SHA, patch digest, fixture digest, limits and cleanup
+receipts. Authority is rechecked through execution. Holdout regressions,
+withdrawal, unavailable isolation and inconsistent receipts block fixture
+qualification.
+
+```sh
+PYTHONPATH=src python3.12 examples/engineering/repair_qualification.py --require-complete > repair-scorecard.json
+```
+
+The versioned, SHA-pinned suite freezes six fixture decisions. The replay
+classified all six correctly, withheld three proposals, and tested three
+deterministic repair candidates. Two passed the independent holdout. One
+constant-return shortcut passed the reproducer and failed the holdout. The
+scores concern synthetic fixtures. Human acceptance and broader native
+product regression tests remain unexecuted. Any proposed website edit still
+requires product review. [Acceptance audit](foundation-audit.md) · [Report schema](../../src/vjstv/schemas/v1/engineering-repair-qualification.schema.json)
