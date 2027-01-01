@@ -177,8 +177,8 @@ class TeamMatcher:
         }
 
 
-def calendar_team_review(ledger, plan_for, evidence_for):
-    """Check a concrete team plan through Session 19's read-only availability surface."""
+def calendar_team_review(ledger, plan_for, evidence_for, *, equipment_group=None):
+    """Check every person and required equipment unit against the read-only calendar."""
     def review(scope, project, rows):
         from .calendar import Plan, ResourceKind
 
@@ -191,6 +191,21 @@ def calendar_team_review(ledger, plan_for, evidence_for):
             != people
         ):
             return None
+        by_seat = {role.seat_id: role for role in project.roles}
+        required = Counter()
+        for row in rows:
+            if row.project != project.pin or row.seat_id not in by_seat:
+                return None
+            required.update(_demand(by_seat[row.seat_id], row))
+        if required:
+            # Each physical unit can satisfy only one equipment group in an availability plan.
+            scheduled = Counter(
+                item.resource.resource_id if equipment_group is None
+                else equipment_group(scope, project, item.resource)
+                for item in plan.demands if item.resource.kind is ResourceKind.EQUIPMENT
+            )
+            if any(scheduled[key] < count for key, count in required.items()):
+                return None
         availability = ledger.availability(scope.principal, plan)
         decision = {"available": Decision.ALLOW, "unavailable": Decision.DENY}.get(availability, Decision.REVIEW)
         evidence = evidence_for(scope, project, plan)

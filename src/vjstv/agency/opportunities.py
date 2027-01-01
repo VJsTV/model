@@ -566,6 +566,22 @@ class Watchlist:
             and skills is not None and (skills == ("none",) or set(skills) <= scope.verified_skills)
         )
 
+    def brief_for_match(self, scope: MatchScope, project: str, revision: str) -> BriefRevision | None:
+        """Resolve a saved opportunity to its current typed brief under matching authority."""
+        _ids(project, revision)
+        if not isinstance(scope, MatchScope):
+            raise ContractError("invalid matching scope")
+        if not _allow(self._opted_in, scope) or not _allow(self._matching_allowed, scope, project):
+            return None
+        candidate = self._candidate(scope.tenant_id, project, self._time())
+        if (
+            candidate is None or candidate.status != "active" or candidate.revision != revision
+            or not self._fits(scope, candidate.brief)
+            or not _allow(self._matching_allowed, scope, project) or not _allow(self._opted_in, scope)
+        ):
+            return None
+        return candidate.brief
+
     def matching(
         self, scope: MatchScope, *, query: DiscoveryQuery | None = None,
         soon: timedelta = timedelta(days=2), limit: int = 20,

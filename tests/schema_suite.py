@@ -58,7 +58,8 @@ class SchemaTests(unittest.TestCase):
         profile = view.public_profile("artist-aurora-a")
         Draft202012Validator(schemas["creative-public-profile"], registry=registry).validate(profile.to_wire())
 
-        replay = run_path(str(Path(__file__).resolve().parents[1] / "evals/agency/opportunity_replay.py"))
+        agency_evals = Path(__file__).resolve().parents[1] / "evals/agency"
+        replay = run_path(str(agency_evals / "opportunity_replay.py"))
         notices = json.loads(replay["FIXTURE"].read_bytes())
         _, _, _, feeds = replay["load"](notices)
         for pages in feeds.values():
@@ -69,6 +70,9 @@ class SchemaTests(unittest.TestCase):
                     )
         watchlist = replay["replay"](notices, query=DiscoveryQuery(venue_countries=frozenset({"FR"})))["watchlist"]
         Draft202012Validator(schemas["agency-opportunity-watchlist"], registry=registry).validate(watchlist)
+        report = run_path(str(agency_evals / "project_workflow_replay.py"))["run"]()
+        for key in ("manager_checklist", "client_draft", "private_compensation_estimate", "private_partial_settlement"):
+            Draft202012Validator(schemas["agency-project-report"], registry=registry).validate(report[key])
 
 
 if __name__ == "__main__":
