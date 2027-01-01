@@ -133,3 +133,53 @@ class InferenceTests(unittest.TestCase):
         for kwargs in ({"model_digest": "unqualified"}, {"model_digest": DIGEST, "timeout_seconds": float("nan")}):
             with self.assertRaises(ValueError):
                 InferencePolicy(**kwargs)
+
+    def test_revoked_first_input_during_assembly_never_reaches_transport(self):
+        ref = EvidenceRef("e2", "rev1", "fixture#L2", Visibility.PUBLIC, True)
+        self.index.upsert(ref, "Synthetic second source.")
+
+        def allow(candidate, _purpose):
+            if candidate.evidence_id == "e2":
+                self.index.remove("e1")
+            return True
+
+        request = ModelRequest("Check both sources", "t1", ("e1", "e2"))
+        result = self.gateway(allowed=allow).answer(request)
+        self.assertEqual(result.stop_reason, "evidence_changed")
+        self.assertFalse(result.result.citations)
+        self.assertEqual(self.fake.calls, 0)
+
+    def test_unix_wait_stops_on_withdrawal_without_releasing_a_reply(self):
+        revoked = threading.Event()
+        peer_closed = threading.Event()
+        with tempfile.TemporaryDirectory() as directory:
+            path = directory + "/authority.sock"
+            try:
+                listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            except PermissionError:
+                self.skipTest("local socket creation prohibited by environment")
+            with listener:
+                listener.bind(path)
+                listener.listen(1)
+                listener.settimeout(4.0)
+
+                def withhold():
+                    with listener.accept()[0] as conn:
+                        conn.settimeout(4.0)
+                        with conn.makefile("rb") as stream:
+                            size = struct.unpack("!I", stream.read(4))[0]
+                            stream.read(size)
+                            revoked.set()
+                            if stream.read(1) == b"":
+                                peer_closed.set()
+
+                thread = threading.Thread(target=withhold, daemon=True)
+                thread.start()
+                gateway = self.gateway(allowed=lambda *_: not revoked.is_set(), transport=UnixTransport(path),
+                                       policy=InferencePolicy(DIGEST, timeout_seconds=2))
+                result = gateway.answer(self.req)
+                thread.join(4)
+                self.assertTrue(peer_closed.is_set())
+                self.assertEqual(result.stop_reason, "evidence_changed")
+                self.assertTrue(result.result.abstained)
+                self.assertFalse(result.result.citations)
