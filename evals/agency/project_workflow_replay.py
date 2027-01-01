@@ -92,7 +92,8 @@ def run():
             matching_allowed=agency_authorizer(
                 policy, lambda sc, project: context(sc.principal, sc.creator_id, Action.SHORTLIST, fields)
             ),
-            opted_in=lambda sc: sc.creator_id == selected[0] and register.read(tenant, sc.creator_id) is not None,
+            opted_in=lambda sc: (profile := register.read(tenant, sc.creator_id)) is not None
+            and profile.opt_in_until > now,
             clock=lambda: now,
         )
         stack.callback(watch.close)
@@ -246,7 +247,9 @@ def run():
             if card is None:
                 return None
             eligibility = card["fields"]["fit"]["result"]
-            active = watch.brief_for_match(search, scope.project, lead["revision"])
+            applicant = replace(search, creator_id=person, country=row["country"],
+                                verified_skills=frozenset({row["skill"]}))
+            active = watch.brief_for_match(applicant, scope.project, lead["revision"])
             availability = calendar_gate(ledger, sc.principal, build_plan(brief, (person,)),
                                          (proof(f"calendar-check-{person}", brief.revision),))
             verdicts = {
